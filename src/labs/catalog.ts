@@ -1,3 +1,13 @@
+import { acidBaseTitration } from "./equipment/acid-base-titration";
+import { beamBending } from "./equipment/beam-bending";
+import { hohmannTransfer } from "./equipment/hohmann-transfer";
+import { modulationLab } from "./equipment/modulation-lab";
+import { pcrThermocycler } from "./equipment/pcr-thermocycler";
+import { pendulum } from "./equipment/pendulum";
+import { rlcCircuit } from "./equipment/rlc-circuit";
+import { rsaKeys } from "./equipment/rsa-keys";
+import { subnetCalculator } from "./equipment/subnet-calculator";
+import { thinLens } from "./equipment/thin-lens";
 import { aluBoard } from "./equipment/alu-board";
 import { amphoraLab } from "./equipment/amphora-lab";
 import { dnaHelix } from "./equipment/dna-helix";
@@ -11,7 +21,10 @@ import { robotArm } from "./equipment/robot-arm";
 import { createEquipment, type Equipment, type LabId, type Spec } from "./kit";
 
 /** Tout le matériel virtuel fourni par la plateforme. Ajouter un équipement = ajouter un fichier dans equipment/ et l'inscrire ici. */
-export const CATALOG: readonly Spec[] = [robotArm, orbitSystem, nozzleEngine, moleculeLab, dnaHelix, amphoraLab, aluBoard, radioLink, networkLab, passwordVault];
+export const CATALOG: readonly Spec[] = [
+  robotArm, orbitSystem, nozzleEngine, moleculeLab, dnaHelix, amphoraLab, aluBoard, radioLink, networkLab, passwordVault,
+  pendulum, rlcCircuit, thinLens, beamBending, acidBaseTitration, pcrThermocycler, hohmannTransfer, rsaKeys, subnetCalculator, modulationLab,
+];
 
 export const inLab = (lab: LabId): Spec[] => CATALOG.filter((s) => s.lab === lab);
 

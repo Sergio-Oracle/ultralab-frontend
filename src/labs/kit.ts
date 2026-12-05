@@ -2,10 +2,11 @@ import * as THREE from "three";
 import { makeFrame, nextId } from "../objects/frame";
 import type { SceneObject } from "../objects/types";
 
-export type LabId = "robotique" | "spatial" | "chimie" | "biologie" | "archeologie" | "informatique" | "telecoms" | "reseaux" | "cybersecurite";
+export type LabId = "robotique" | "physique" | "spatial" | "chimie" | "biologie" | "archeologie" | "informatique" | "telecoms" | "reseaux" | "cybersecurite" | "batiment";
 
 export const LABS: readonly { id: LabId; name: string; blurb: string }[] = [
   { id: "robotique", name: "Robotique", blurb: "Bras articulés, cinématique" },
+  { id: "physique", name: "Physique", blurb: "Mécanique, électricité, optique" },
   { id: "spatial", name: "Spatial", blurb: "Orbites, propulsion" },
   { id: "chimie", name: "Chimie", blurb: "Molécules, géométrie" },
   { id: "biologie", name: "Biologie", blurb: "ADN, génétique" },
@@ -13,7 +14,8 @@ export const LABS: readonly { id: LabId; name: string; blurb: string }[] = [
   { id: "informatique", name: "Informatique", blurb: "Logique, binaire" },
   { id: "telecoms", name: "Télécoms", blurb: "Liaisons radio" },
   { id: "reseaux", name: "Réseaux", blurb: "Routage, pannes" },
-  { id: "cybersecurite", name: "Cybersécurité", blurb: "Mots de passe, attaques" },
+  { id: "cybersecurite", name: "Cybersécurité", blurb: "Mots de passe, chiffrement" },
+  { id: "batiment", name: "Bâtiment", blurb: "Structures, résistance" },
 ];
 
 /** Un paramètre réglable de l'expérience. Avec `options`, la valeur est l'indice dans la liste. */

@@ -40,8 +40,18 @@ Les utilisateurs n'ont rien à ouvrir : ils choisissent un équipement dans « L
 | Télécoms | Liaison radio point à point | fréquence, distance, puissance, diamètre | gain, faisceau, affaiblissement, marge | espace libre, parabole (η = 0,55) |
 | Réseaux | Réseau routé | lien coupé, latence | chemin, sauts, latence, injoignabilité | Dijkstra |
 | Cybersécurité | Coffre à code | longueur, alphabet, vitesse d'attaque | entropie, temps moyen | force brute |
+| Physique | Pendule simple | longueur, astre, amplitude, frottement | périodes (exacte, mesurée, petits angles), vitesse, énergie | Runge-Kutta 4 sans approximation, période exacte par moyenne arithmético-géométrique |
+| Physique | Circuit RLC série | R, L, C, fréquence et tension du générateur | f₀, Q, bande passante, impédance, déphasage, surtension | régime sinusoïdal exact |
+| Physique | Lentille mince sur banc d'optique | type, focale, distance de l'objet | position, nature et taille de l'image, vérification 1/f | optique géométrique paraxiale, 3 rayons principaux |
+| Spatial | Transfert orbital de Hohmann | altitudes, impulsion spécifique, masse | Δv, durée, masse d'ergols, rapport de masses | mécanique képlérienne, équation de Tsiolkovsky |
+| Chimie | Dosage acide-base (burette) | acide, concentrations, volumes, indicateur | pH, volume équivalent, saut de pH, erreur de l'indicateur | bilan de charges résolu sans approximation (25 °C, solutions diluées) |
+| Biologie | Thermocycleur PCR (6 dilutions) | copies, cycles, efficacité, longueur, hybridation | copies, Ct de chaque tube, durée | amplification logistique, Tm par règle de Wallace |
+| Télécoms | Modulation numérique et bruit | schéma (BPSK à 64-QAM), Eb/N0, tirage | taux d'erreur théorique, symboles faux simulés, limite de Shannon | canal à bruit blanc gaussien, codage de Gray |
+| Réseaux | Adressage IPv4 et sous-réseaux | adresse, préfixe | réseau, diffusion, plage, nombre de machines | arithmétique 32 bits non signée (RFC 1918, 3021) |
+| Cybersécurité | Chiffrement RSA | p, q, e, message | n, φ, clé privée, chiffré, déchiffré, nombre d'essais de l'attaque | arithmétique exacte en BigInt (très petits nombres : pédagogique) |
+| Bâtiment | Poutre en flexion | portée, section, matériau, appuis, charge | flèche, moment, contrainte, coefficient de sécurité | Euler-Bernoulli, petites déformations, poids propre négligé |
 
-Reste à fournir (par laboratoire) : plus de matériel (chimie : verrerie et réactions ; physique : circuits, optique ; robotique : bras à 6 axes, robot mobile ; réseaux : pare-feu, VLAN ; cybersécurité : chiffrement, journaux d'intrusion ; télécoms : modulation, antennes réseau), la manipulation des pièces et le réglage des paramètres aux gestes, et les scénarios de TP notés.
+Inventaire complet visé par laboratoire, avancement et niveau de précision de chaque modèle : [catalogue-labos.md](catalogue-labos.md). Reste aussi la manipulation des pièces et le réglage des paramètres aux gestes, et les scénarios de TP notés.
 
 ## Par discipline
 

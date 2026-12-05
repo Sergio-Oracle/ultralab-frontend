@@ -58,6 +58,9 @@ export class Stage {
     grid.rotation.x = Math.PI / 2;
     grid.position.z = -0.6;
     this.scene.add(grid);
+    const sun = new THREE.DirectionalLight(0xffffff, 2.4);
+    sun.position.set(3, 4, 5);
+    this.scene.add(new THREE.AmbientLight(0xffffff, 1.6), sun);
     this.annotations = new AnnotationLayer(this.scene, this.camera);
 
     this.resize();
@@ -66,9 +69,9 @@ export class Stage {
 
   // ---- objets -------------------------------------------------------------------------------
 
-  add(obj: SceneObject): void {
+  add(obj: SceneObject, x = 0): void {
     // Chaque nouvel objet est légèrement plus en avant : il passe devant les précédents et est visé en premier.
-    obj.root.position.set(0, 0, this.objects.length * 0.02);
+    obj.root.position.set(x, 0, this.objects.length * 0.02);
     this.homes.set(obj.id, { position: obj.root.position.clone(), scale: 1 });
     this.objects.push(obj);
     this.scene.add(obj.root);
@@ -335,7 +338,13 @@ export class Stage {
     return o ? o.root.scale.x : null;
   }
 
+  private lastRender = performance.now();
+
   render(): void {
+    const now = performance.now();
+    const dt = Math.min(0.1, (now - this.lastRender) / 1000); // plafonné : un onglet en veille ne fait pas « sauter » les animations
+    this.lastRender = now;
+    for (const o of this.objects) o.update?.(dt);
     for (const o of this.objects) if (o.spins && !this.touched.has(o.id)) applySpin(o.root.quaternion, 0.008);
     this.annotations.update();
     this.renderer.render(this.scene, this.camera);

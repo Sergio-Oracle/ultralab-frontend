@@ -27,5 +27,7 @@ export interface SceneObject {
   readonly annotatable: boolean;
   readonly pages?: Pageable;
   setState(state: ObjectState): void;
+  /** Appelé à chaque image avec le temps écoulé (secondes) : animations propres à l'objet (équipement de labo). */
+  update?(dt: number): void;
   dispose(): void;
 }

@@ -3,6 +3,7 @@ import { GestureEngine, type HandFrame } from "./gesture-engine";
 import { createCube } from "./objects/cube";
 import { Stage } from "./three/stage";
 import { setupCalibration } from "./ui/calibration-ui";
+import { setupLabsPanel } from "./ui/labs-panel";
 import { setupToolbar } from "./ui/toolbar";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -17,6 +18,7 @@ const engine = new GestureEngine();
 stage.add(createCube());
 setupToolbar(stage);
 const calibration = setupCalibration(engine);
+setupLabsPanel(stage);
 
 /** Moyenne glissante simple pour des mesures lisibles. */
 class Avg {

@@ -24,6 +24,25 @@ Tout contenu est une donnée (un fichier), jamais du code propre à une discipli
 | Multi-écrans | prévu (phase 3) | toutes |
 | Hologramme (aspect, puis relief avec suivi de tête) | prévu (phase 4) | toutes |
 
+## Catalogue de matériel virtuel (fourni par la plateforme)
+
+Les utilisateurs n'ont rien à ouvrir : ils choisissent un équipement dans « Laboratoires », le posent, règlent ses paramètres et lisent les mesures. Chaque équipement a un énoncé d'expérience. Modèles pédagogiques simplifiés, hypothèses indiquées.
+
+| Laboratoire | Équipement | Ce qu'on y règle | Ce qu'on y mesure | Modèle de calcul |
+|---|---|---|---|---|
+| Robotique | Bras 3 axes + cible | base, épaule, coude | position de la pince, portée, distance à la cible, contact avec le sol | cinématique directe |
+| Spatial | Orbite autour du Soleil | a, excentricité, vitesse du temps | période, périhélie/aphélie, distance, vitesse | Kepler, vis-viva |
+| Spatial | Moteur-fusée (tuyère de Laval) | col, rapport de sections, pression chambre, milieu | Mach et pression de sortie, Cf, poussée, adaptation | écoulement isentropique 1D, γ = 1,2 |
+| Chimie | Molécules (eau, CO₂, méthane, ammoniac) | molécule, agitation | longueur de liaison, angles, masse molaire | géométrie expérimentale, mesures sur les positions |
+| Biologie | ADN double hélice | paires, part de G–C | longueur, tours, masse, température de fusion | forme B (0,34 nm, 10,5 paires/tour) |
+| Archéologie | Amphore | hauteur, panse, col, paroi, remplissage | capacité, contenu, masse d'argile | volume de révolution |
+| Informatique | UAL 8 bits | A, B, opération | résultat, indicateurs Z C N V | arithmétique en complément à deux |
+| Télécoms | Liaison radio point à point | fréquence, distance, puissance, diamètre | gain, faisceau, affaiblissement, marge | espace libre, parabole (η = 0,55) |
+| Réseaux | Réseau routé | lien coupé, latence | chemin, sauts, latence, injoignabilité | Dijkstra |
+| Cybersécurité | Coffre à code | longueur, alphabet, vitesse d'attaque | entropie, temps moyen | force brute |
+
+Reste à fournir (par laboratoire) : plus de matériel (chimie : verrerie et réactions ; physique : circuits, optique ; robotique : bras à 6 axes, robot mobile ; réseaux : pare-feu, VLAN ; cybersécurité : chiffrement, journaux d'intrusion ; télécoms : modulation, antennes réseau), la manipulation des pièces et le réglage des paramètres aux gestes, et les scénarios de TP notés.
+
 ## Par discipline
 
 | Discipline | Objets typiques | Source → format | Ce qui manque en plus |

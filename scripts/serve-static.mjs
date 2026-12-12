@@ -11,7 +11,7 @@ const PORT = Number(process.env.PORT ?? 8443);
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".json": "application/json", ".wasm": "application/wasm", ".task": "application/octet-stream",
-  ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".map": "application/json",
+  ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json", ".ico": "image/x-icon", ".map": "application/json",
 };
 const COMPRESSIBLE = new Set([".html", ".js", ".mjs", ".css", ".json", ".wasm", ".task", ".svg", ".map"]);
 
@@ -53,7 +53,7 @@ createServer({ cert: readFileSync(process.env.CERT), key: readFileSync(process.e
   res.writeHead(200, {
     "Content-Type": f.type,
     "Content-Length": body.length,
-    "Cache-Control": path.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "no-cache",
+    "Cache-Control": (path.startsWith("/assets/") || path.startsWith("/img/")) ? "public, max-age=31536000, immutable" : "no-cache",
     Vary: "Accept-Encoding",
     ...(useGz ? { "Content-Encoding": "gzip" } : {}),
     ...HEADERS,

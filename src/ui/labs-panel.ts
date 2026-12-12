@@ -1,4 +1,4 @@
-import { build, inLab } from "../labs/catalog";
+import { build, CATALOG, inLab } from "../labs/catalog";
 import { LABS, type Equipment, type LabId, type ParamSpec } from "../labs/kit";
 import type { Stage } from "../three/stage";
 import { say } from "./toast";
@@ -153,6 +153,15 @@ export function setupLabsPanel(stage: Stage): void {
     }
     panel.replaceChildren(...kids);
     refreshReadout();
+  }
+
+  // Lien profond depuis l'accueil : lab.html?poser=<clé de l'équipement> ouvre le panneau et pose l'équipement.
+  const wanted = new URLSearchParams(location.search).get("poser");
+  const spec = wanted ? CATALOG.find((s) => s.key === wanted) : undefined;
+  if (spec) {
+    lab = spec.lab;
+    show(true);
+    pose(spec.key);
   }
 
   // Mesures en direct (vitesse, position d'une orbite…) et prise en compte d'un « Tout retirer ».

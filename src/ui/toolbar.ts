@@ -68,6 +68,8 @@ export function setupToolbar(stage: Stage): void {
   let asking = false;
   canvas.addEventListener("click", async (e) => {
     if (!annotating || asking) return;
+    const r = canvas.getBoundingClientRect();
+    if (stage.overPanel((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height)) return; // le panneau de commande est devant
     const note = stage.pickNote(e.clientX, e.clientY);
     if (note) {
       stage.annotations.remove(note);

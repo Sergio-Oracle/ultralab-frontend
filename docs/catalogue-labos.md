@@ -66,10 +66,19 @@ Légende : ✅ fourni · ⬜ prévu.
 - ✅ Poutre en flexion (Euler-Bernoulli, petites déformations, poids propre négligé : simplifié)
 - ⬜ Treillis · ⬜ Flambement d'un poteau (Euler) · ⬜ Thermique d'une paroi · ⬜ Béton armé · ⬜ Ensoleillement
 
+## Réalisme des instruments
+
+Un équipement peut être **fonctionnel** (le calcul est juste, la forme est schématique) ou **réaliste** (il ressemble à l'instrument de paillasse : matières, verrerie, appareils de mesure, afficheurs). Pièces communes : `src/labs/parts.ts` ; matières (verre, liquide, métal, plastique) : `BuildCtx` dans `kit.ts`.
+
+| Réaliste (lot 9) | Reste à refaire |
+|---|---|
+| dosage acide-base, pendule simple, lentille sur banc d'optique | circuit RLC (platine d'essai + oscilloscope), poutre en flexion (presse d'essai), thermocycleur PCR, molécule, ADN, bras robot, transfert de Hohmann, orbite, tuyère, amphore, ALU, liaison radio, modulation, réseau, sous-réseaux, RSA, coffre |
+
 ## Avancement
 
 | Lot | Contenu | État |
 |---|---|---|
 | 6 | 10 équipements, 9 laboratoires | livré |
 | 7 | + 10 équipements, + Physique et Bâtiment (20 / 11) | livré |
+| 9 | salle réaliste, panneau de commande 3D, 3 instruments réalistes | livré ; 17 instruments à refaire |
 | suivants | un lot = environ dix équipements ⬜ de cette liste, par ordre de priorité de l'université | à planifier avec les enseignants |

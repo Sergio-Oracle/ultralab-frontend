@@ -4,13 +4,17 @@ import type { ObjectState } from "./types";
 const COLORS: Record<ObjectState, number> = { idle: 0x5ee0d0, hover: 0xffffff, active: 0xf0b24a };
 
 /** Cadre filaire autour d'un objet : montre qu'il est visé (blanc) ou saisi (ambre). */
-export function makeFrame(w: number, h: number, d: number) {
+export function makeFrame(w: number, h: number, d: number, hideIdle = false) {
   const geo = new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, d));
   const mat = new THREE.LineBasicMaterial({ color: COLORS.idle });
   const line = new THREE.LineSegments(geo, mat);
+  line.visible = !hideIdle;
   return {
     line,
-    setState: (s: ObjectState) => mat.color.set(COLORS[s]),
+    setState: (s: ObjectState) => {
+      mat.color.set(COLORS[s]);
+      if (hideIdle) line.visible = s !== "idle";
+    },
     dispose: () => {
       geo.dispose();
       mat.dispose();

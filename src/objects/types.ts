@@ -26,6 +26,8 @@ export interface SceneObject {
   /** Accepte des étiquettes posées sur sa surface. Faux pour un document à pages : une étiquette ne dit pas sur quelle page elle est. */
   readonly annotatable: boolean;
   readonly pages?: Pageable;
+  /** Se pose sur la paillasse (équipement de laboratoire) au lieu de flotter. */
+  readonly rests?: boolean;
   setState(state: ObjectState): void;
   /** Appelé à chaque image avec le temps écoulé (secondes) : animations propres à l'objet (équipement de labo). */
   update?(dt: number): void;

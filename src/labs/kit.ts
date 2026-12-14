@@ -62,6 +62,16 @@ export interface BuildCtx {
   label(text: string, height: number, color?: string): THREE.Sprite;
   /** Matière opaque simple. */
   mat(color: number, opts?: { emissive?: number; opacity?: number; metal?: number; rough?: number; double?: boolean }): THREE.MeshStandardMaterial;
+  /** Verre : transparent, très lisse, il reflète l'environnement. Ne cache pas ce qu'il contient. */
+  glass(opacity?: number, tint?: number): THREE.MeshPhysicalMaterial;
+  /** Liquide : un peu plus opaque que le verre, légèrement brillant. */
+  liquid(color: number, opacity?: number): THREE.MeshPhysicalMaterial;
+  /** Métal poli (acier, laiton, aluminium) : ne se voit bien qu'avec un environnement à refléter. */
+  metal(color: number, rough?: number): THREE.MeshStandardMaterial;
+  /** Plastique ou peinture mate / satinée. */
+  plastic(color: number, rough?: number): THREE.MeshStandardMaterial;
+  /** Texture dessinée (graduations, écran…) ; libérée avec l'équipement. */
+  canvas(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void): THREE.CanvasTexture;
 }
 
 export interface Behaviour {
@@ -131,10 +141,26 @@ export function createEquipment(spec: Spec): Equipment {
       g.fillText(text, 256, 64, 500);
       const tex = track(new THREE.CanvasTexture(canvas));
       tex.colorSpace = THREE.SRGBColorSpace;
-      const sprite = new THREE.Sprite(track(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true })));
+      const sprite = new THREE.Sprite(track(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, toneMapped: false })));
       sprite.scale.set(height * 4, height, 1);
       sprite.renderOrder = 5;
       return sprite;
+    },
+    glass: (opacity = 0.2, tint = 0xdff1f7) =>
+      track(new THREE.MeshPhysicalMaterial({ color: tint, transparent: true, opacity, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05, ior: 1.5, envMapIntensity: 1.6, depthWrite: false, side: THREE.DoubleSide })),
+    liquid: (color, opacity = 0.78) =>
+      track(new THREE.MeshPhysicalMaterial({ color, transparent: true, opacity, roughness: 0.08, metalness: 0, clearcoat: 0.6, envMapIntensity: 1.2, depthWrite: false })),
+    metal: (color, rough = 0.3) => track(new THREE.MeshStandardMaterial({ color, metalness: 1, roughness: rough })),
+    plastic: (color, rough = 0.45) => track(new THREE.MeshStandardMaterial({ color, metalness: 0, roughness: rough })),
+    canvas(w, h, draw) {
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      draw(c.getContext("2d")!);
+      const t = track(new THREE.CanvasTexture(c));
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 4;
+      return t;
     },
     mat: (color, o = {}) =>
       track(
@@ -156,7 +182,7 @@ export function createEquipment(spec: Spec): Equipment {
   const c = spec.center ?? [0, 0, 0];
   content.scale.setScalar(k);
   content.position.set(-c[0] * k, -c[1] * k, -c[2] * k);
-  const frame = makeFrame(spec.size[0] * k, spec.size[1] * k, spec.size[2] * k);
+  const frame = makeFrame(spec.size[0] * k, spec.size[1] * k, spec.size[2] * k, true); // le cadre n'apparaît qu'au survol ou à la saisie
   const root = new THREE.Group();
   root.add(content, frame.line);
   behaviour.apply(values);
@@ -166,6 +192,7 @@ export function createEquipment(spec: Spec): Equipment {
     name: spec.name,
     root,
     spins: false,
+    rests: true,
     orbitable: true,
     annotatable: true,
     lab: spec.lab,

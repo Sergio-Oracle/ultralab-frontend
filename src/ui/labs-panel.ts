@@ -3,7 +3,7 @@ import { LABS, type Equipment, type LabId, type ParamSpec } from "../labs/kit";
 import type { Stage } from "../three/stage";
 import { say } from "./toast";
 
-const SLOTS = [0, -3.4, 3.4]; // positions de départ, pour ne pas empiler plusieurs équipements
+const SLOTS = [-1.4, -3.6, 0.6]; // positions de départ (le panneau de commande 3D occupe la droite de l'écran)
 
 const isEquipment = (o: unknown): o is Equipment => typeof (o as Equipment).getParam === "function" && "lab" in (o as object);
 
@@ -23,7 +23,7 @@ export function setupLabsPanel(stage: Stage): void {
   let lab: LabId = "robotique";
   let active: Equipment | null = null;
   let readoutKey = "";
-  let justPosed = false; // l'énoncé de l'expérience s'ouvre à la pose, puis reste replié
+  let justPanelSeen: Equipment | null = null;
 
   const show = (on: boolean) => {
     panel.hidden = !on;
@@ -43,11 +43,11 @@ export function setupLabsPanel(stage: Stage): void {
       say(`Impossible de créer cet équipement : ${(e as Error).message}`, true);
       return;
     }
-    stage.add(eq, SLOTS[present().length % SLOTS.length]);
+    stage.add(eq, stage.narrow ? 0 : SLOTS[present().length % SLOTS.length]);
     active = eq;
-    justPosed = true;
-    say(`${eq.name} posé. Règle ses paramètres dans le panneau ; saisis-le, tourne-le, agrandis-le comme n'importe quel objet.`, false, 6000);
+    say(`${eq.name} posé sur la paillasse. Règle-le avec le panneau 3D à droite (pince ou clique) ; saisis-le, tourne-le, agrandis-le comme n'importe quel objet.`, false, 7000);
     render();
+    show(false); // le catalogue se referme : la paillasse et le panneau 3D prennent la place ; « Laboratoires » le rouvre
   }
 
   function remove(eq: Equipment) {
@@ -85,11 +85,10 @@ export function setupLabsPanel(stage: Stage): void {
     });
   }
 
-  function expBox(eq: Equipment) {
-    const d = el("details", { class: "exp" }, el("summary", {}, "Expérience à mener"), el("p", {}, eq.experiment));
-    d.open = justPosed;
-    justPosed = false;
-    return d;
+  /** Le panneau de commande vit dans la scène 3D (pas dans la page) : il se règle à la main comme à la souris. */
+  function showPanel(eq: Equipment) {
+    stage.setPanel(eq, { onRemove: () => remove(eq), onClose: () => { stage.setPanel(null); render(); } });
+    render();
   }
 
   function render() {
@@ -146,13 +145,19 @@ export function setupLabsPanel(stage: Stage): void {
       }
       const rm = el("button", { class: "rm" }, "Retirer");
       rm.onclick = () => remove(eq);
-      kids.push(
-        el("div", { class: "active" }, el("div", { class: "head" }, el("b", {}, eq.name), rm), expBox(eq), ...eq.params.map((p) => sliderRow(eq, p)), readoutBox),
-      );
+      const reopen = el("button", {}, "Afficher le panneau de commande 3D");
+      reopen.onclick = () => showPanel(eq);
+      const acc = el("details", { class: "exp" }, el("summary", {}, "Réglages en HTML (clavier, lecteur d'écran)"), ...eq.params.map((p) => sliderRow(eq, p)), readoutBox);
+      kids.push(el("div", { class: "active" }, el("div", { class: "head" }, el("b", {}, eq.name), rm), ...(stage.panelFor === eq ? [] : [reopen]), acc));
       readoutKey = "";
     }
     panel.replaceChildren(...kids);
     refreshReadout();
+    if (active && stage.panelFor !== active && justPanelSeen !== active) {
+      justPanelSeen = active; // ouvert une fois par équipement ; refermé, il ne revient que sur demande
+      stage.setPanel(active, { onRemove: () => remove(active!), onClose: () => { stage.setPanel(null); render(); } });
+    }
+    if (!active && stage.panelFor) stage.setPanel(null);
   }
 
   // Lien profond depuis l'accueil : lab.html?poser=<clé de l'équipement> ouvre le panneau et pose l'équipement.

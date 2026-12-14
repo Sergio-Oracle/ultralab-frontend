@@ -101,7 +101,7 @@ export default function HomePage() {
           <div className="trio">
             <Link className="choice reveal" href="/lab?poser=pendule"><span className="ico" aria-hidden="true">⚗</span><b>Essayer un laboratoire</b><span>Un pendule posé pour vous, en un clic.</span></Link>
             <a className="choice reveal" href="#catalogue"><span className="ico" aria-hidden="true">▦</span><b>Parcourir le catalogue</b><span>Tout le matériel, par discipline.</span></a>
-            <a className="choice reveal" href="https://github.com/Sergio-Oracle/spatial-ai-frontend/tree/main/docs" rel="noopener"><span className="ico" aria-hidden="true">≣</span><b>Lire la documentation</b><span>Cas d'usage, modèles, inventaire visé.</span></a>
+            <a className="choice reveal" href="https://github.com/Sergio-Oracle/ultralab-frontend/tree/main/docs" rel="noopener"><span className="ico" aria-hidden="true">≣</span><b>Lire la documentation</b><span>Cas d'usage, modèles, inventaire visé.</span></a>
           </div>
           <p className="center small">Chaque modèle de calcul est vérifié par des tests ; aucun n'est certifié pour la conception réelle.</p>
         </div>
@@ -125,7 +125,7 @@ export default function HomePage() {
           <p className="section-lead">{N} équipements aujourd'hui, par discipline. Chacun s'ouvre en un clic dans le laboratoire.</p>
           <Library />
           <p className="center small">Bientôt : bras à 6 axes, piston à gaz, fusée multi-étages, génétique, algorithmes de tri, pare-feu, hachage, treillis…
-            <a href="https://github.com/Sergio-Oracle/spatial-ai-frontend/blob/main/docs/catalogue-labos.md" rel="noopener">Inventaire complet visé</a></p>
+            <a href="https://github.com/Sergio-Oracle/ultralab-frontend/blob/main/docs/catalogue-labos.md" rel="noopener">Inventaire complet visé</a></p>
         </div>
       </section>
       <section className="section navy" id="fonctionnement">
@@ -168,7 +168,7 @@ export default function HomePage() {
           <p>Laboratoires virtuels pour l'Université Numérique Cheikh Hamidou Kane (UN-CHK).</p>
         </div>
         <div><h3>Plateforme</h3><Link href="/lab">Laboratoire</Link><a href="#catalogue">Catalogue</a><a href="#fonctionnement">Fonctionnement</a></div>
-        <div><h3>Projet</h3><a href="https://github.com/Sergio-Oracle/spatial-ai-frontend" rel="noopener">Code (front)</a><a href="https://github.com/Sergio-Oracle/spatial-ai-frontend/tree/main/docs" rel="noopener">Documentation</a><a href="https://github.com/Sergio-Oracle/spatial-ai-frontend/blob/main/LICENSE" rel="noopener">Licence MIT</a></div>
+        <div><h3>Projet</h3><a href="https://github.com/Sergio-Oracle/ultralab-frontend" rel="noopener">Code (front)</a><a href="https://github.com/Sergio-Oracle/ultralab-frontend/tree/main/docs" rel="noopener">Documentation</a><a href="https://github.com/Sergio-Oracle/ultralab-frontend/blob/main/LICENSE" rel="noopener">Licence MIT</a></div>
       </div>
       <div className="wrap copy">© 2026 {BRAND.full} · Logiciel libre sous licence MIT</div>
     </footer>

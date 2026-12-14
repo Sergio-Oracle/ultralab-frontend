@@ -1,6 +1,6 @@
 # Laboratoires virtuels : couverture par discipline
 
-UnidacLab ne code pas « un labo » : il fournit des **briques** que chaque discipline assemble.
+UltraLab ne code pas « un labo » : il fournit des **briques** que chaque discipline assemble.
 Un labo = des objets (modèles 3D, documents) + des interactions (saisir, agrandir, tourner, changer de page…) + plus tard des données.
 Tout contenu est une donnée (un fichier), jamais du code propre à une discipline. Les fichiers restent dans le navigateur de l'utilisateur.
 

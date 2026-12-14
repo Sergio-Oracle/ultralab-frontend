@@ -1,9 +1,9 @@
 /** Nom et icône de la plateforme : un seul endroit à changer. */
 export const BRAND = {
-  /** Nom en deux parties (la seconde en couleur). Pour adopter « UltraLab » : first = "Ultra", full = "UltraLab". */
-  first: "Unidac",
+  /** Nom en deux parties (la seconde en couleur). Pour changer de nom : first et full. */
+  first: "Ultra",
   second: "Lab",
-  full: "UnidacLab",
+  full: "UltraLab",
   tagline: "Laboratoires virtuels que l'on manipule à la main",
 };
 

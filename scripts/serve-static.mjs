@@ -77,4 +77,4 @@ createServer({ cert: readFileSync(process.env.CERT), key: readFileSync(process.e
     ...HEADERS,
   });
   res.end(req.method === "HEAD" ? undefined : body);
-}).listen(PORT, () => console.log(`SPATIAL AI aperçu : https://0.0.0.0:${PORT} (${files.size} fichiers depuis ${ROOT})`));
+}).listen(PORT, () => console.log(`UltraLab aperçu : https://0.0.0.0:${PORT} (${files.size} fichiers depuis ${ROOT})`));

@@ -40,6 +40,8 @@ interface HandleDrag {
   p0: THREE.Vector2;
   dir: THREE.Vector2;
   ends: [number, number];
+  /** Bouton tourné comme un vrai : angle du pointeur autour du centre du bouton. */
+  rot?: { c: THREE.Vector2; r: number; last: number; fv: number };
 }
 
 /** Ce que la scène dit au reste de l'application. */
@@ -685,14 +687,51 @@ export class Stage {
     if (spec.reach) dir.setLength(spec.reach);
     spec.hold?.(true);
     this.setHandleHover(h);
-    this.handleDrag = { hand, eq, spec, v0, p0: this.pointerOf(x, y), dir, ends: spec.ends ?? [pspec.min, pspec.max] };
+    const p0 = this.pointerOf(x, y);
+    this.handleDrag = { hand, eq, spec, v0, p0, dir, ends: spec.ends ?? [pspec.min, pspec.max], rot: this.rotaryOf(spec, p0, v0) };
     this.touched.add(eq.id);
     return true;
+  }
+
+  /**
+   * Un bouton saisi sur son pourtour se tourne comme un vrai : un tour de 270° parcourt toute la plage.
+   * Saisi près de son centre, il se règle par un glissé (comme avant).
+   */
+  private rotaryOf(spec: HandleSpec, p: THREE.Vector2, v0: number): HandleDrag["rot"] {
+    if (!spec.parts.some((o) => o.userData.knob)) return undefined;
+    const b = new THREE.Box3();
+    for (const part of spec.parts) b.union(new THREE.Box3().setFromObject(part));
+    const xs: number[] = [];
+    const ys: number[] = [];
+    for (const cx of [b.min.x, b.max.x]) for (const cy of [b.min.y, b.max.y]) for (const cz of [b.min.z, b.max.z]) {
+      const w = new THREE.Vector3(cx, cy, cz).project(this.camera);
+      xs.push(w.x * this.camera.aspect);
+      ys.push(w.y);
+    }
+    const c = new THREE.Vector2((Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2);
+    const r = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) / 2;
+    const off = p.clone().sub(c);
+    if (r <= 0 || off.length() < 0.5 * r) return undefined;
+    return { c, r, last: Math.atan2(off.y, off.x), fv: v0 };
   }
 
   private dragHandle(x: number, y: number): void {
     const d = this.handleDrag;
     if (!d) return;
+    if (d.rot) {
+      const off = this.pointerOf(x, y).sub(d.rot.c);
+      if (off.length() < 0.3 * d.rot.r) return; // trop près de l'axe : l'angle n'a plus de sens
+      const a = Math.atan2(off.y, off.x);
+      let da = a - d.rot.last;
+      if (da > Math.PI) da -= 2 * Math.PI;
+      if (da < -Math.PI) da += 2 * Math.PI;
+      d.rot.last = a;
+      const lo = Math.min(d.ends[0], d.ends[1]);
+      const hi = Math.max(d.ends[0], d.ends[1]);
+      d.rot.fv = Math.min(hi, Math.max(lo, d.rot.fv + (-da / (1.5 * Math.PI)) * (d.ends[1] - d.ends[0]))); // sens horaire = valeur croissante
+      d.eq.setParam(d.spec.param, d.rot.fv);
+      return;
+    }
     const t = this.pointerOf(x, y).sub(d.p0).dot(d.dir) / d.dir.lengthSq();
     d.eq.setParam(d.spec.param, d.v0 + t * (d.ends[1] - d.ends[0]));
   }

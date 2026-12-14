@@ -15,7 +15,7 @@ Tout contenu est une donnée (un fichier), jamais du code propre à une discipli
 | Plusieurs objets en même temps | fait | toutes |
 | Rotation 3D libre (orbite) d'un modèle, à l'index pointé | fait (à valider avec une vraie main) | chimie, archéologie, robotique, bâtiment |
 | Étiquettes / annotations sur un modèle importé | retiré au lot 10 avec l'import | — |
-| Pièces saisissables d'un instrument (robinet, masse, cavalier), souris et pincement | fait (26 instruments sur 26) | physique, chimie |
+| Pièces saisissables d'un instrument (robinet, masse, cavalier), souris et pincement | fait (31 instruments sur 31) | physique, chimie |
 | Animations glTF, calques (afficher/masquer), transparence, coupe | à faire | robotique, bâtiment, anatomie des systèmes |
 | Mesure (distance, angle) | à faire | archéologie, bâtiment, chimie |
 | Gros modèles (> 200 Mo) : compression Draco/Meshopt/KTX2, niveaux de détail | à faire | archéologie, bâtiment |

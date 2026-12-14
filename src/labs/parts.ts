@@ -73,6 +73,7 @@ export function knob(ctx: BuildCtx, r: number, depth: number): THREE.Group {
   const mark = new THREE.Mesh(ctx.track(new THREE.BoxGeometry(r * 0.12, r * 0.7, 0.012)), ctx.plastic(0xf0f3f4, 0.5));
   mark.position.set(0, r * 0.45, depth + 0.003);
   g.add(body, mark);
+  g.userData.knob = true; // la scène le saisit par un geste de rotation autour de son centre
   return g;
 }
 

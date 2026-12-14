@@ -9,3 +9,4 @@ public/models/
 out/
 next-env.d.ts
 *.tsbuildinfo
+public/v86/

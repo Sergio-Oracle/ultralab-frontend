@@ -15,9 +15,9 @@ Objectif : que l'étudiant retrouve devant l'écran ce qui se passe physiquement
 | Phénomène physique ou protocole | **Modèles de calcul en TypeScript pur**, vérifiés par des tests contre des valeurs de référence (formules des normes et des manuels) | **utilisé**, tous les équipements |
 | Rendu 3D réaliste | Three.js : matériaux physiques, verre, métal, réflexions, ombres ; écrans dessinés en canevas (OTDR, tables, afficheurs) | **utilisé** |
 | Mains | MediaPipe : pincement pour saisir une pièce réelle (bouton, levier, disque, câble) | **utilisé** |
-| Corps rigides (chocs, plan incliné, bras robot, effondrement) | **Rapier** (Rust compilé en WebAssembly, Apache-2.0) ou cannon-es (JavaScript, MIT) | **proposé**, à décider |
-| Circuits analogiques réels (diode, transistor, amplificateur) | **ngspice en WebAssembly** (projet EEcircuit, MIT) : un vrai simulateur SPICE dans le navigateur, sans serveur | **proposé**, à décider |
-| Vraie ligne de commande Linux d'un serveur ou d'un routeur | **v86** (émulateur x86 en WebAssembly, BSD-2) : démarrage de 10 à 30 s, systèmes 32 bits seulement, image de plusieurs Mo | **proposé**, à décider |
+| Corps rigides (chocs, plan incliné, bras robot, effondrement) | **Rapier** (Rust compilé en WebAssembly, Apache-2.0), pas de 1/120 s | **utilisé** (lot 15) : plan incliné, rail à coussin d'air ; bras robot à venir |
+| Circuits analogiques réels (diode, transistor, amplificateur) | **ngspice 45 en WebAssembly** (projet EEcircuit, MIT) : un vrai simulateur SPICE dans le navigateur, sans serveur | **utilisé** (lot 15) : redresseur, amplificateur à transistor |
+| Vraie ligne de commande Linux d'un serveur ou d'un routeur | **v86** (émulateur x86 en WebAssembly, BSD-2) : démarrage de 15 à 50 s selon la machine, systèmes 32 bits seulement, noyau de 10 Mo | **utilisé** (lot 15) : serveur Linux ; routeur à venir |
 | Commandes de routeur et de commutateur (Cisco-like) | Interpréteur écrit pour UltraLab sur nos modèles de protocoles (pas d'image Cisco) | **proposé** |
 
 Ce qui est **réel** dans les six équipements du lot 14 :
@@ -31,6 +31,17 @@ Ce qui est **réel** dans les six équipements du lot 14 :
 
 Limites dites à l'écran ou dans le catalogue : pluie sur un seul trajet, dispersion de la fibre non modélisée, éléments d'antenne isotropes, pas de STP ni de trunk 802.1Q sur le commutateur.
 
+## Poids et chargement (lot 15)
+
+Les trois moteurs sont des modules séparés, chargés seulement quand on ouvre un équipement qui en a besoin : la page du laboratoire n'en télécharge rien. Tailles : Rapier ≈ 4 Mo, ngspice ≈ 20 Mo (avant compression), v86 ≈ 2,5 Mo + noyau Linux 10 Mo.
+
+## Ce que le lot 15 montre, mesuré
+
+- Plan incliné (Rapier) : à 30° sans frottement, 4,90 m/s² mesurés, soit g·sin 30° ; la bille mesure 3,50 m/s², soit 5/7·g·sin 30°. Avec frottement, le solveur de contact s'écarte de la loi de Coulomb de 10 à 15 % : l'écart est visible à l'écran, valeur théorique à côté de la valeur mesurée.
+- Rail à coussin d'air (Rapier) : choc élastique de masses égales, les vitesses s'échangent ; choc mou, les chariots repartent à p/(m₁+m₂) ; la quantité de mouvement se conserve.
+- Redresseur et transistor (ngspice) : chute de la diode, ondulation proche de Vmax/(R·f·C), pont qui divise l'ondulation par deux, Schottky qui chute moins, saturation et écrêtage du transistor ; 11 tests contre le simulateur réel.
+- Serveur Linux (v86) : noyau 6.8.12, journal de démarrage, invite, commandes « uname -a », « ls / »… Le système repart de zéro à chaque allumage (rien n'est conservé entre deux allumages).
+
 ## Matériel prévu ensuite (par priorité proposée)
 
 - **Informatique** : baie de brassage, onduleur, routeur et pare-feu à ACL, serveur (charge, température), stockage SAN/NAS, mémoire cache, pipeline de processeur, cartes Arduino et capteurs.
@@ -39,6 +50,6 @@ Limites dites à l'écran ou dans le catalogue : pluie sur un seul trajet, dispe
 - **Cybersécurité** : hachage, sniffer de paquets, pare-feu, journaux d'intrusion.
 - **Physique, chimie, biologie, robotique, spatial, bâtiment, archéologie** : oscilloscope et générateur de fonctions, spectromètre, microscope, centrifugeuse, électrophorèse, bras à 6 axes, robot mobile, fusée multi-étages, treillis, théodolite et stratigraphie. L'inventaire détaillé est dans [catalogue-labos.md](catalogue-labos.md).
 
-## Décisions qui appartiennent à l'université
+## Décision prise
 
-Rapier, ngspice-WebAssembly et v86 ajoutent des dépendances de plusieurs Mo et un temps de chargement : ils ne sont pas intégrés sans accord. Les trois sont libres de droits.
+L'utilisateur a validé l'emploi de Rapier, ngspice-WebAssembly et v86 (14/12). Les trois sont libres de droits ; le noyau Linux est sous GPL-2.0, fourni par le projet v86.

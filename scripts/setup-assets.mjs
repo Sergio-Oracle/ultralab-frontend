@@ -22,3 +22,24 @@ if (!existsSync(model) || statSync(model).size < 1_000_000) {
   writeFileSync(model, Buffer.from(await res.arrayBuffer()));
   console.log("Modèle Hand Landmarker téléchargé");
 }
+
+// v86 : émulateur x86 en WebAssembly (BSD-2). Le moteur vient de node_modules ; les BIOS et le noyau Linux
+// (Buildroot 6.8, 32 bits) sont ceux du projet v86 (github.com/copy/v86), téléchargés une fois.
+const V86_SRC = "node_modules/v86/build";
+if (existsSync(V86_SRC)) {
+  mkdirSync("public/v86", { recursive: true });
+  for (const f of ["libv86.mjs", "v86.wasm"]) copyFileSync(join(V86_SRC, f), join("public/v86", f));
+  const ASSETS = [
+    ["seabios.bin", "https://raw.githubusercontent.com/copy/v86/master/bios/seabios.bin", 100_000],
+    ["vgabios.bin", "https://raw.githubusercontent.com/copy/v86/master/bios/vgabios.bin", 30_000],
+    ["linux.bin", "https://i.copy.sh/buildroot-bzimage68.bin", 5_000_000],
+  ];
+  for (const [name, url, min] of ASSETS) {
+    const dest = join("public/v86", name);
+    if (existsSync(dest) && statSync(dest).size >= min) continue;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Téléchargement impossible (${name}) : HTTP ${res.status}`);
+    writeFileSync(dest, Buffer.from(await res.arrayBuffer()));
+    console.log(`v86 : ${name} téléchargé`);
+  }
+}

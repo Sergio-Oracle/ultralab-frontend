@@ -24,6 +24,11 @@ import { vsatTerminal } from "./equipment/vsat-terminal";
 import { radioBridge } from "./equipment/radio-bridge";
 import { fiberOtdr } from "./equipment/fiber-otdr";
 import { antennaArray } from "./equipment/antenna-array";
+import { rectifier } from "./equipment/rectifier";
+import { bjtAmplifier } from "./equipment/bjt-amplifier";
+import { inclinedPlane } from "./equipment/inclined-plane";
+import { airTrack } from "./equipment/air-track";
+import { linuxServer } from "./equipment/linux-server";
 import { createEquipment, type Equipment, type LabId, type Spec } from "./kit";
 
 /** Tout le matériel virtuel fourni par la plateforme. Ajouter un équipement = ajouter un fichier dans equipment/ et l'inscrire ici. */
@@ -31,6 +36,7 @@ export const CATALOG: readonly Spec[] = [
   robotArm, orbitSystem, nozzleEngine, moleculeLab, dnaHelix, amphoraLab, aluBoard, radioLink, networkLab, passwordVault,
   pendulum, rlcCircuit, thinLens, beamBending, acidBaseTitration, pcrThermocycler, hohmannTransfer, rsaKeys, subnetCalculator, modulationLab,
   raidServer, ethernetSwitch, vsatTerminal, radioBridge, fiberOtdr, antennaArray,
+  rectifier, bjtAmplifier, inclinedPlane, airTrack, linuxServer,
 ];
 
 export const inLab = (lab: LabId): Spec[] => CATALOG.filter((s) => s.lab === lab);

@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { BRAND } from "@/brand";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ManipLab — Laboratoires virtuels que l'on manipule à la main",
+  title: `${BRAND.full} — ${BRAND.tagline}`,
   description:
     "Laboratoires virtuels en 3D pour l'Université Numérique Cheikh Hamidou Kane : robotique, physique, chimie, biologie, réseaux, cybersécurité, bâtiment. Dans le navigateur, avec la webcam. Libre (MIT).",
   openGraph: {
-    title: "ManipLab — Laboratoires virtuels",
+    title: `${BRAND.full} — Laboratoires virtuels`,
     description: "Posez un équipement, réglez-le, mesurez, et manipulez-le du bout des doigts avec la webcam.",
     type: "website",
   },

@@ -1,9 +1,9 @@
 /** Nom et icône de la plateforme : un seul endroit à changer. */
 export const BRAND = {
-  /** Nom en deux parties : « Manip » (manipulation, en TP) et « Lab » (laboratoire). */
-  first: "Manip",
+  /** Nom en deux parties (la seconde en couleur). Pour adopter « UltraLab » : first = "Ultra", full = "UltraLab". */
+  first: "Unidac",
   second: "Lab",
-  full: "ManipLab",
+  full: "UnidacLab",
   tagline: "Laboratoires virtuels que l'on manipule à la main",
 };
 

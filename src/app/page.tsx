@@ -1,4 +1,4 @@
-import { BrandMark, BrandName } from "@/brand";
+import { BRAND, BrandMark, BrandName } from "@/brand";
 import Link from "next/link";
 import { CATALOG } from "@/labs/catalog";
 import { LABS } from "@/labs/kit";
@@ -46,7 +46,7 @@ export default function HomePage() {
       </section>
       <section className="section" id="pourquoi">
         <div className="wrap">
-          <h2>ManipLab fait toucher la science</h2>
+          <h2>{BRAND.full} fait toucher la science</h2>
           <p className="section-lead">Une plateforme pensée pour une université numérique : les étudiants manipulent, les chercheurs explorent, les enseignants n'ont rien à préparer.</p>
           <div className="pastels">
             <article className="pastel p-yellow reveal">
@@ -170,7 +170,7 @@ export default function HomePage() {
         <div><h3>Plateforme</h3><Link href="/lab">Laboratoire</Link><a href="#catalogue">Catalogue</a><a href="#fonctionnement">Fonctionnement</a></div>
         <div><h3>Projet</h3><a href="https://github.com/Sergio-Oracle/spatial-ai-frontend" rel="noopener">Code (front)</a><a href="https://github.com/Sergio-Oracle/spatial-ai-frontend/tree/main/docs" rel="noopener">Documentation</a><a href="https://github.com/Sergio-Oracle/spatial-ai-frontend/blob/main/LICENSE" rel="noopener">Licence MIT</a></div>
       </div>
-      <div className="wrap copy">© 2026 ManipLab · Logiciel libre sous licence MIT</div>
+      <div className="wrap copy">© 2026 {BRAND.full} · Logiciel libre sous licence MIT</div>
     </footer>
     </RevealRoot>
   );

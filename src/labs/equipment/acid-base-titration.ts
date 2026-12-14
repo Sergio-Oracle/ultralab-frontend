@@ -236,8 +236,22 @@ export const acidBaseTitration: Spec = {
           g.fillText("AUTO", 14, H * 0.2);
         });
       },
+      handles: [
+        {
+          id: "robinet",
+          label: "Robinet de la burette : tire le levier vers le bas pour verser, vers le haut pour reprendre",
+          parts: [handle, key],
+          param: "v",
+          // glisser vers le bas verse de la soude : 60 mL sur environ 4 unités de glissé
+          track: () => [new THREE.Vector3(AX + 0.12, TIP + 0.5, 0.33), new THREE.Vector3(AX + 0.12, TIP + 0.5 - 4.2, 0.33)],
+          ends: [0, VMAX],
+        },
+      ],
       tick(dt) {
         bar.rotation.y += dt * 14; // l'agitateur tourne en permanence
+        // le levier du robinet se met en travers du tube pendant que la burette coule, puis se referme
+        handle.rotation.z = (-Math.PI / 2) * Math.min(1, Math.max(0, flow) / 0.4);
+        handle.position.set(AX + 0.12 * Math.cos(handle.rotation.z), TIP + 0.5 + 0.12 * Math.sin(handle.rotation.z), 0.33); // pivote autour de l'axe de la clé
         if (flow > 0) {
           flow -= dt;
           drop.visible = true;

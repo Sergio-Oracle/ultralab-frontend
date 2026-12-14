@@ -39,6 +39,27 @@ export interface Reading {
   warn?: boolean;
 }
 
+/**
+ * Une pièce que l'on saisit pour de vrai : le robinet de la burette, la masse du pendule, le cavalier d'un banc d'optique.
+ * La saisir et la glisser (souris ou pincement) règle le paramètre lié, comme on tourne ou on pousse la pièce réelle.
+ */
+export interface HandleSpec {
+  id: string;
+  /** Nom de la pièce, affiché au survol. */
+  label: string;
+  /** Formes qui composent la pièce (repère du contenu de l'équipement). */
+  parts: THREE.Object3D[];
+  param: string;
+  /** Positions de la pièce pour deux valeurs du paramètre (par défaut min puis max) : donnent le sens et la course du glissé. Repère du contenu. */
+  track: (v: Values) => [THREE.Vector3, THREE.Vector3];
+  /** Valeurs du paramètre aux deux extrémités de `track`. */
+  ends?: [number, number];
+  /** Valeur de départ du glissé, si elle diffère du paramètre (le pendule en mouvement, par exemple). */
+  grabValue?: () => number | null;
+  /** Début et fin de la saisie (figer le mouvement pendant qu'on tient la pièce). */
+  hold?: (on: boolean) => void;
+}
+
 export interface Equipment extends SceneObject {
   readonly lab: LabId;
   readonly key: string;
@@ -46,11 +67,17 @@ export interface Equipment extends SceneObject {
   /** Ce que l'étudiant peut chercher à observer ou à réussir. */
   readonly experiment: string;
   readonly params: readonly ParamSpec[];
+  /** Pièces saisissables à la main ou à la souris. */
+  readonly handles: readonly HandleSpec[];
+  /** Groupe qui porte le contenu : sert à passer des repères du modèle au repère de la scène. */
+  readonly content: THREE.Object3D;
   getParam(id: string): number;
   /** Valeur bornée et arrondie au pas ; renvoie la valeur retenue. */
   setParam(id: string, value: number): number;
   readout(): Reading[];
 }
+
+export const isEquipment = (o: unknown): o is Equipment => typeof (o as Equipment).getParam === "function" && "lab" in (o as object);
 
 /** Outils donnés à chaque constructeur d'équipement. */
 export interface BuildCtx {
@@ -80,6 +107,8 @@ export interface Behaviour {
   /** Animation (dt en secondes). */
   tick?(dt: number, v: Values): void;
   readout(v: Values): Reading[];
+  /** Pièces que l'on peut saisir (voir HandleSpec). */
+  handles?: HandleSpec[];
 }
 
 export interface Spec {
@@ -176,6 +205,17 @@ export function createEquipment(spec: Spec): Equipment {
       ),
   };
   const behaviour = spec.build(ctx);
+  // La matière d'une pièce saisissable est copiée : la mettre en évidence au survol ne doit pas colorer le reste du montage.
+  for (const h of behaviour.handles ?? []) {
+    for (const part of h.parts) {
+      part.traverse((n) => {
+        const m = n as THREE.Mesh;
+        if (!m.isMesh || Array.isArray(m.material)) return;
+        const c = track((m.material as THREE.Material).clone());
+        m.material = c;
+      });
+    }
+  }
 
   const values: Values = Object.fromEntries(spec.params.map((p) => [p.id, p.value]));
   const k = (spec.fit ?? 2.4) / Math.max(...spec.size);
@@ -194,12 +234,13 @@ export function createEquipment(spec: Spec): Equipment {
     spins: false,
     rests: true,
     orbitable: true,
-    annotatable: true,
     lab: spec.lab,
     key: spec.key,
     blurb: spec.blurb,
     experiment: spec.experiment,
     params: spec.params,
+    handles: behaviour.handles ?? [],
+    content,
     getParam: (id) => values[id],
     setParam(id, value) {
       const p = spec.params.find((q) => q.id === id);

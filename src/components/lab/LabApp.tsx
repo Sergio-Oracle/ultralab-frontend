@@ -1,0 +1,174 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { LabController } from "@/lab/controller";
+import { INITIAL } from "@/lab/store";
+import { Drawer } from "./Drawer";
+import styles from "./lab.module.css";
+
+const Logo = () => (
+  <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+    <rect width="32" height="32" rx="7" fill="#003c6e" />
+    <path d="M16 6l9 5v10l-9 5-9-5V11z" fill="none" stroke="#fab40e" strokeWidth="2.4" strokeLinejoin="round" />
+    <path d="M7 11l9 5 9-5M16 16v10" fill="none" stroke="#17b3a3" strokeWidth="2" strokeLinejoin="round" />
+  </svg>
+);
+
+const noop = () => () => {};
+
+export function LabApp() {
+  const host = useRef<HTMLDivElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const overlay = useRef<HTMLCanvasElement>(null);
+  const [ctl, setCtl] = useState<LabController | null>(null);
+  const [drawer, setDrawer] = useState(true);
+  const [help, setHelp] = useState(false);
+  const [diag, setDiag] = useState(false);
+
+  useEffect(() => {
+    const c = new LabController(host.current!);
+    c.attachCamera(video.current, overlay.current);
+    setCtl(c);
+    if (c.store.get().equipment.length) setDrawer(false);
+    return () => {
+      c.dispose();
+      setCtl(null);
+    };
+  }, []);
+
+  const state = useSyncExternalStore(ctl ? ctl.store.subscribe : noop, ctl ? ctl.store.get : () => INITIAL, () => INITIAL);
+  const camOn = state.phase === "running" || state.phase === "loading";
+  const welcome = state.phase === "ready" || state.phase === "error" || state.phase === "loading";
+  const p = state.perf;
+
+  return (
+    <div className={styles.root}>
+      <div className={styles.stage} ref={host} />
+
+      <header className={styles.top}>
+        <Link className={styles.brand} href="/" aria-label="SPATIAL AI, accueil">
+          <Logo />
+          <span>
+            SPATIAL <b>AI</b>
+          </span>
+        </Link>
+        <span className={styles.crumb}>Laboratoire virtuel · {state.equipment.find((e) => e.id === state.activeId)?.name ?? "paillasse vide"}</span>
+        <span className={styles.spacer} />
+        <button type="button" className={`${styles.btn} ${drawer ? styles.on : ""}`} aria-pressed={drawer} onClick={() => setDrawer(!drawer)}>
+          Matériel
+        </button>
+        <button
+          type="button"
+          className={`${styles.btn} ${styles.hideSmall} ${state.calib.active ? styles.on : ""}`}
+          aria-pressed={state.calib.active}
+          disabled={state.phase !== "running"}
+          title="Pince aux deux extrémités de la zone où ta main est à l'aise"
+          onClick={() => ctl?.toggleCalibration()}
+        >
+          Calibrer la zone
+        </button>
+        <button type="button" className={`${styles.btn} ${styles.hideSmall}`} disabled={!state.calib.custom} onClick={() => ctl?.resetCalibration()}>
+          Zone par défaut
+        </button>
+        <button type="button" className={styles.btn} disabled={!state.equipment.length} onClick={() => ctl?.clearAll()}>
+          Tout retirer
+        </button>
+        <button type="button" className={`${styles.btn} ${help ? styles.on : ""}`} aria-pressed={help} aria-label="Aide : gestes et souris" onClick={() => setHelp(!help)}>
+          ?
+        </button>
+      </header>
+
+      {ctl && drawer && <Drawer ctl={ctl} state={state} onClose={() => setDrawer(false)} />}
+
+      {state.toast && (
+        <div className={`${styles.toast} ${state.toast.error ? styles.toastErr : ""}`} role="status">
+          {state.toast.text}
+        </div>
+      )}
+
+      {state.hint && (
+        <div className={styles.hint} style={{ left: `${state.hint.x * 100}%`, top: `${state.hint.y * 100}%` }}>
+          {state.hint.text}
+        </div>
+      )}
+
+      {welcome && state.equipment.length === 0 && (
+        <section className={styles.welcome} aria-labelledby="welcome-title">
+          <h1 id="welcome-title">Bienvenue dans le laboratoire</h1>
+          <p>
+            Choisis un instrument dans le matériel, puis manipule-le à la souris tout de suite, ou active la caméra pour le saisir du bout des doigts : pincer pour attraper une pièce, deux mains pour agrandir ou tourner.
+          </p>
+          <div className={styles.actions}>
+            <button type="button" className={`${styles.btn} ${styles.primary}`} disabled={state.phase === "loading" || !ctl} onClick={() => void ctl?.startCamera()}>
+              {state.phase === "loading" ? state.message || "Chargement…" : "Activer la caméra"}
+            </button>
+            <button type="button" className={styles.btn} onClick={() => ctl?.useMouse()}>
+              Continuer à la souris
+            </button>
+          </div>
+          <p className={styles.err} role="alert">
+            {state.phase === "error" ? state.message : !state.secure ? "Contexte non sécurisé : la caméra n'est autorisée que sur https ou localhost." : ""}
+          </p>
+          <p className={styles.fine}>La vidéo reste dans ton navigateur : rien n'est envoyé.</p>
+        </section>
+      )}
+      {welcome && state.equipment.length > 0 && (
+        <div className={styles.bar} role="region" aria-label="Gestes de la main">
+          <span>{state.phase === "error" ? state.message : "Saisis les pièces à la souris, ou à la main avec la caméra."}</span>
+          <button type="button" className={`${styles.btn} ${styles.primary} ${styles.small}`} disabled={state.phase === "loading" || !ctl} onClick={() => void ctl?.startCamera()}>
+            {state.phase === "loading" ? state.message || "Chargement…" : "Activer la caméra"}
+          </button>
+          <button type="button" className={`${styles.btn} ${styles.small}`} onClick={() => ctl?.useMouse()}>
+            Plus tard
+          </button>
+        </div>
+      )}
+
+      <div className={`${styles.dock} ${drawer ? styles.dockShift : ""}`}>
+        {help && (
+          <div className={styles.pop} role="dialog" aria-label="Aide">
+            <h3>Comment manipuler</h3>
+            <ul>
+              <li>
+                <b>Souris :</b> glisse une pièce (robinet, masse, cavalier) pour la régler ; glisse l'instrument pour le déplacer ; Maj + glisser ou clic droit pour le tourner ; molette pour l'agrandir.
+              </li>
+              <li>
+                <b>Main :</b> pince pour saisir une pièce ou l'instrument ; deux mains pincées : agrandir, tourner à plat ; index pointé : le faire tourner dans tous les sens ; poing 0,6 s : tout remettre en place.
+              </li>
+              <li>Le panneau de commande flottant se règle à la souris comme au pincement.</li>
+            </ul>
+          </div>
+        )}
+        {p && state.phase === "running" && (
+          <div className={styles.pop}>
+            <button type="button" className={styles.chip} aria-expanded={diag} onClick={() => setDiag(!diag)}>
+              {p.fps.toFixed(0)} images/s · diagnostic
+            </button>
+            {diag && (
+              <div className={styles.perf} style={{ marginTop: 8 }}>
+                <div>Détection : <span className={p.fps < 25 ? styles.bad : ""}>{p.fps.toFixed(0)} FPS</span> (cible ≥ 25)</div>
+                <div>Inférence : <span className={p.inferMs > 30 ? styles.bad : ""}>{p.inferMs.toFixed(1)} ms</span> (max {p.inferMax.toFixed(0)})</div>
+                <div>Latence ({p.latencyKind}) : <span className={p.latencyMs > 100 ? styles.bad : ""}>{p.latencyMs.toFixed(0)} ms</span> (cible &lt; 100)</div>
+                <div>Calcul : {p.delegate} · caméra {p.camera}</div>
+                <div>Zone : {p.zone}</div>
+                <div>Mains : {p.hands}</div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className={`${styles.cam} ${camOn ? "" : styles.camHidden}`}>
+        <div className={styles.view}>
+          <video ref={video} playsInline muted />
+          <canvas ref={overlay} />
+        </div>
+        <div className={styles.cap}>
+          <span>Tes mains</span>
+          <span>{state.perf ? `${state.perf.fps.toFixed(0)} FPS` : "…"}</span>
+        </div>
+      </div>
+    </div>
+  );
+}

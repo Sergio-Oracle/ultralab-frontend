@@ -1,6 +1,6 @@
 # SPATIAL AI — frontend
 
-Interface spatiale pilotée par les mains : gestes (MediaPipe), scène 3D (Three.js), multi-écrans, hologrammes.
+Interface spatiale pilotée par les mains : gestes (MediaPipe), scène 3D (Three.js), multi-écrans, hologrammes. Application **Next.js** (React, TypeScript), exportée en site statique.
 Projet de l'Université Numérique Cheikh Hamidou Kane. Dépôt compagnon : `spatial-ai-backend`.
 
 **Licence : [MIT](LICENSE)** — logiciel libre : chacun peut utiliser, modifier et redistribuer ce code, y compris commercialement.
@@ -9,17 +9,18 @@ Projet de l'Université Numérique Cheikh Hamidou Kane. Dépôt compagnon : `spa
 
 - **Phase 0 (validée)** : pincer le cube avec une main et le déplacer.
 - **Phase 1, lot 1** : deux mains pincées sur le cube = agrandir/réduire (écartement) et tourner (angle entre les mains) ; poses stabilisées (paume ouverte, poing, index pointé) ; poing tenu 0,6 s = réinitialiser le cube.
-- **Phase 1, lot 2** : socle générique d'objets. Un PDF (panneau 3D, page par balayage de la paume ouverte ou flèches du clavier) et un modèle 3D `.glb` se manipulent comme le cube. Ouverture par les boutons ou par glisser-déposer ; les fichiers restent dans le navigateur.
+- **Phase 1, lot 2** : socle générique d'objets (`SceneObject`). Le PDF et le modèle `.glb` de ce lot ont été retirés au lot 10 : la plateforme fournit son propre matériel.
 - **Phase 1, lot 3** : rotation 3D libre. Index pointé (autres doigts repliés) posé sur un objet 3D, puis déplacement du doigt : l'objet tourne comme une boule de commande (une largeur de zone = 270°). Un objet qui tourne seul s'arrête dès qu'on le touche ; le poing tenu 0,6 s le remet en place. Les documents (PDF) ne pivotent pas en 3D, pour rester lisibles. La scène n'est plus dessinée qu'une fois par image (elle l'était deux fois).
-- **Phase 1, lot 4** : annotations. Bouton « Annoter » : clic sur un objet 3D pour poser une étiquette (saisie du texte), clic sur une étiquette pour la supprimer. Les étiquettes suivent l'objet, restent lisibles, se mettent en évidence quand le curseur de la main s'en approche. Export / import en `.json` (format versionné et validé, voir [docs/cas-d-usage.md](docs/cas-d-usage.md)). Les documents PDF n'en reçoivent pas.
+- **Phase 1, lot 4** : annotations d'un modèle importé. Retirées au lot 10 avec l'import de fichiers.
 - **Phase 1, lot 5** : calibration de la zone de contrôle. Le rectangle en pointillés sur l'aperçu de la caméra est la zone de la main qui couvre tout l'écran. Bouton « Calibrer la zone » : pincer au coin haut-gauche puis au coin bas-droite de la zone où l'on est à l'aise (à la longueur de son bras, assis ou debout) ; une zone trop petite est refusée. Mémorisée dans le navigateur seulement (rien n'est envoyé), « Zone par défaut » la remet. Échap annule.
 - **Phase 1, lot 6 : laboratoires virtuels fournis par la plateforme.** Bouton « Laboratoires » : 9 laboratoires, 10 équipements au catalogue, rien à ouvrir. On pose un équipement, on règle ses paramètres, on lit les mesures en direct, et on le manipule comme n'importe quel objet (saisir, tourner, agrandir, annoter). Les modèles sont générés par le code (aucun fichier, aucune licence tierce) et chaque mesure vient d'un modèle de calcul testé contre des valeurs de référence. Chaque modèle annonce ses hypothèses (gaz parfait, espace libre…) dans son énoncé et dans [docs/catalogue-labos.md](docs/catalogue-labos.md) ; aucun n'est certifié pour de la conception réelle. Liste et contenu : [docs/cas-d-usage.md](docs/cas-d-usage.md). Ajouter un équipement = un fichier dans `src/labs/equipment/` + une ligne dans `src/labs/catalog.ts`.
 - **Phase 1, lot 7 : le catalogue passe à 20 équipements dans 11 laboratoires** (nouveaux : Physique et Bâtiment). Pendule, circuit RLC, lentille, transfert de Hohmann, dosage acide-base, PCR, modulation numérique, adressage IPv4, RSA, poutre en flexion. Chaque modèle de calcul est vérifié contre des valeurs de référence (94 tests dédiés) et son niveau de précision est documenté dans [docs/catalogue-labos.md](docs/catalogue-labos.md), avec l'inventaire complet du matériel visé pour chaque laboratoire.
 - **Phase 1, lot 8 : une vraie page d'accueil.** `/` est un accueil responsive (bandeau, héros avec aperçu 3D en direct, catalogue filtrable avec vignettes réelles, étapes) ; le laboratoire est sur `/lab.html`, et `lab.html?poser=<équipement>` pose directement un équipement (lien utilisé par les cartes du catalogue). 35 Ko avant l'événement `load`, pas de décalage de mise en page, menu mobile, `prefers-reduced-motion` respecté. Étude des plateformes de référence (Labster, PraxiLabs, VRLab Academy, PhET, Raista, Marghani Labs) et des technologies : [docs/etude-plateformes.md](docs/etude-plateformes.md).
-- **Phase 1, lot 9 : un laboratoire qui ressemble à un laboratoire.** La scène n'est plus une grille sur fond noir mais une salle de travaux pratiques (paillasse en résine, faïence, fenêtre, étagère de réactifs) avec éclairage physique : environnement réfléchi, ombres douces, verre et métal. Les équipements se posent sur la paillasse. Trois équipements sont refaits comme de vrais instruments (**dosage** : potence, burette graduée à robinet, Erlenmeyer sur agitateur magnétique, pH-mètre à électrode, ordinateur d'acquisition ; **pendule** : potence, fil, masse en laiton, rapporteur transparent, chronomètre ; **banc d'optique** : profilé gradué, cavaliers, lentille en monture, écran) ; les 17 autres restent à refaire (voir [docs/catalogue-labos.md](docs/catalogue-labos.md)). Les commandes ne sont plus une page HTML posée sur l'image : un **panneau 3D flottant dans la scène** (onglets Réglages / Mesures / Expérience) se manipule à la souris comme au pincement de la main. Le HTML ne sert plus qu'à choisir l'équipement et, repliées, aux réglages accessibles au clavier. `?salle=0` revient au fond sombre (appareils modestes), `?ombres=0` coupe les ombres.
-- À venir : réglage des paramètres et manipulation des pièces par geste, calques / coupe, mesure sur modèle. Couverture par discipline (physique, chimie, archéologie, informatique, robotique, télécoms, bâtiment) : voir [docs/cas-d-usage.md](docs/cas-d-usage.md).
+- **Phase 1, lot 9 : un laboratoire qui ressemble à un laboratoire.** La scène n'est plus une grille sur fond noir mais une salle de travaux pratiques (paillasse en résine, faïence, fenêtre, étagère de réactifs) avec éclairage physique : environnement réfléchi, ombres douces, verre et métal. Les équipements se posent sur la paillasse. Trois équipements sont refaits comme de vrais instruments (**dosage** : potence, burette graduée à robinet, Erlenmeyer sur agitateur magnétique, pH-mètre à électrode, ordinateur d'acquisition ; **pendule** : potence, fil, masse en laiton, rapporteur transparent, chronomètre ; **banc d'optique** : profilé gradué, cavaliers, lentille en monture, écran) ; les 17 autres restent à refaire (voir [docs/catalogue-labos.md](docs/catalogue-labos.md)). Un **panneau 3D flottant dans la scène** (onglets Réglages / Mesures / Expérience) se manipule à la souris comme au pincement de la main ; l'interface ne sert qu'à choisir l'équipement et, repliés, aux réglages accessibles au clavier. `?salle=0` revient au fond sombre (appareils modestes), `?ombres=0` coupe les ombres.
+- **Phase 1, lot 10 : migration vers Next.js, interface claire, pièces manipulables.** Le frontend n'est plus un ensemble de pages HTML + Vite mais une application **Next.js 16** (App Router, React 19, TypeScript, export statique) : `/` accueil, `/lab` laboratoire (`/lab?poser=<équipement>` pose directement un équipement). L'interface du laboratoire est en composants React sur un thème **clair** (barre blanche, tiroir « Matériel du laboratoire » avec vignettes, carte d'accueil, aide, diagnostic repliable) à la place du fond noir et du HUD technique ; le moteur 3D et gestuel reste du TypeScript indépendant de React (`src/lab/controller.ts`). Les boutons « Ouvrir un PDF », « Ouvrir un modèle 3D », « Cube de test », « Annoter », « Exporter / Importer les notes » et « Masquer les notes » sont supprimés, avec le code correspondant. La caméra devient facultative : tout se fait aussi **à la souris**. Les instruments réalistes ont des **pièces que l'on saisit pour de vrai** : robinet de la burette (tirer le levier verse la soude), masse du pendule (la tirer de côté fixe l'amplitude, le mouvement se fige pendant qu'on la tient) et noix de la potence (la monter allonge le fil), cavalier de l'objet et lentille du banc d'optique. Souris : glisser une pièce ; glisser l'instrument pour le déplacer ; Maj + glisser ou clic droit pour le tourner ; molette pour l'agrandir. Main : le pincement fait la même chose.
+- À venir : manipulation des pièces des 17 autres instruments, calques / coupe, mesure sur modèle. Couverture par discipline (physique, chimie, archéologie, informatique, robotique, télécoms, bâtiment) : voir [docs/cas-d-usage.md](docs/cas-d-usage.md).
 
-Le HUD affiche les FPS, le temps d'inférence, la latence image→rendu et le mode de calcul. Cibles : ≥ 25 FPS, < 100 ms.
+Le bouton « images/s · diagnostic » (coin bas-gauche, caméra active) affiche les FPS, le temps d'inférence, la latence image→rendu et le mode de calcul. Cibles : ≥ 25 FPS, < 100 ms.
 
 La vidéo ne quitte jamais le navigateur ; le modèle et le WASM sont servis localement (aucun CDN).
 
@@ -27,48 +28,51 @@ La vidéo ne quitte jamais le navigateur ; le modèle et le WASM sont servis loc
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
-npm test           # tests du moteur gestuel
-npm run build
+npm run dev        # http://localhost:3000 (Next.js)
+npm test           # tests du moteur gestuel, des simulations et du catalogue
+npm run build      # vérifie les types puis exporte le site statique dans out/
 ```
 
 La caméra n'est autorisée que sur `https` ou `http://localhost`. Si le serveur de dev tourne sur une autre machine :
 
 ```bash
-ssh -L 5173:localhost:5173 utilisateur@serveur   # puis ouvrir http://localhost:5173 sur ton poste
+ssh -L 3000:localhost:3000 utilisateur@serveur   # puis ouvrir http://localhost:3000 sur ton poste
 ```
 
 L'inférence s'exécute dans **ton** navigateur : les mesures reflètent donc ton matériel, pas celui du serveur.
 
 ## Test sans caméra
 
-Avec `?debug=1`, la page expose `window.__spatial` (`stage`, `feed(mains, t)`, `freeze(bool)`) pour injecter des mains synthétiques dans le vrai moteur et la vraie scène. Cela sert aux tests de bout en bout automatiques ; ne l'active pas en production.
+Avec `?debug=1`, la page expose `window.__spatial` (`stage`, `engine`, `controller`, `feed(mains, t)`, `freeze(bool)`) pour injecter des mains synthétiques dans le vrai moteur et la vraie scène. Cela sert aux tests de bout en bout automatiques ; ne l'active pas en production.
 
 ## Comparer les réglages
 
-Le HUD indique le mode de calcul (GPU ou CPU) et la résolution réelle de la caméra. Par l'adresse :
+Le diagnostic indique le mode de calcul (GPU ou CPU) et la résolution réelle de la caméra. Par l'adresse :
 `?res=360|480|720` (caméra) et `?delegate=cpu|gpu` (MediaPipe), par exemple `https://…/?res=480&delegate=gpu`.
 
 ## Aperçu HTTPS sur un VPS
 
-La caméra exige HTTPS. `scripts/serve-static.mjs` sert la build (`dist/`) en HTTPS, lecture seule, sans dépendance :
+La caméra exige HTTPS. `scripts/serve-static.mjs` sert la build (`out/`) en HTTPS (`/lab` est servi par `lab.html`), lecture seule, sans dépendance :
 
 ```bash
 npm run build
-CERT=cert.pem KEY=key.pem ROOT=dist PORT=8443 node scripts/serve-static.mjs
+CERT=cert.pem KEY=key.pem ROOT=out PORT=8443 node scripts/serve-static.mjs
 ```
 
 Avec un certificat auto-signé, le navigateur affiche un avertissement à accepter une fois. Le certificat et sa clé ne sont jamais dans le dépôt.
 
 ## Structure
 
+- `src/app/` — pages Next.js : `/` (accueil) et `/lab` (laboratoire).
+- `src/components/landing/` — accueil (composants React, styles isolés sous `.landing`) ; `showcase.ts` : aperçu 3D du héros.
+- `src/components/lab/` — interface claire du laboratoire (barre, tiroir de matériel, carte d'accueil, aide, diagnostic).
+- `src/lab/` — `controller.ts` (scène + gestes + caméra, sans React), `store.ts` (état lu par l'interface), `calibration.ts`.
 - `src/gesture-engine/` — points de main → événements (`pinch.*`, `hand.move`, `hand.lost`, `pose.change`, `two.start/move/end`). Indépendant du rendu et de MediaPipe. Pincement normalisé par la taille de la main, hystérésis, filtre One Euro, anti-parasites, délai de grâce.
-- `src/three/` — scène : une liste d'objets de tout type, saisissables à une ou deux mains.
-- `src/objects/` — types de contenu (`SceneObject`) : cube de test, PDF (`pdfjs-dist`), modèle glTF.
-- `src/ui/` — barre d'outils et chargement de fichiers.
-- `src/main.ts` — caméra, MediaPipe, mesures.
+- `src/three/` — scène (`stage.ts` : souris, mains, pièces saisissables), salle de TP (`room.ts`), panneau de commande 3D (`panel3d.ts`).
+- `src/labs/` — catalogue d'équipements, simulations pures (`sim/`), pièces réutilisables (`parts.ts`).
+- `src/objects/` — type `SceneObject`.
 - `scripts/setup-assets.mjs` — (lancé par `npm install`) copie le WASM et télécharge le modèle `hand_landmarker.task` dans `public/` ; modèle MediaPipe Hand Landmarker (Google, licence Apache-2.0).
 
 ## Composants tiers
 
-Three.js (MIT), MediaPipe Tasks Vision (Apache-2.0) et pdf.js (Apache-2.0) sont installés par npm. Le modèle `hand_landmarker.task` (Google, Apache-2.0) n'est pas redistribué dans ce dépôt : `npm install` le télécharge.
+Next.js et React (MIT), Three.js (MIT) et MediaPipe Tasks Vision (Apache-2.0) sont installés par npm. Le modèle `hand_landmarker.task` (Google, Apache-2.0) n'est pas redistribué dans ce dépôt : `npm install` le télécharge.

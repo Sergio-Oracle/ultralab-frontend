@@ -133,7 +133,7 @@ export function createRoom(scene: THREE.Scene, shadows: boolean): { group: THREE
   group.add(floor);
 
   // --- paillasse : plan de travail en résine époxy noire, chant aluminium, caissons blancs
-  const top = box(40, 0.14, 3.8, phys({ color: 0x3a444b, roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.4 }), 0, BENCH_Y - 0.07, -0.05);
+  const top = box(40, 0.14, 3.8, phys({ color: 0x66737c, roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.4 }), 0, BENCH_Y - 0.07, -0.05);
   top.castShadow = false;
   box(40, 0.05, 0.05, std({ color: 0xc4ccd1, metalness: 1, roughness: 0.3 }), 0, BENCH_Y - 0.13, 1.87, false);
   const doors = canvasTex(

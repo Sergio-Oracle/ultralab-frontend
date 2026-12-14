@@ -193,6 +193,24 @@ export const thinLens: Spec = {
           ext[1].set([P(0, hi), P(im.di, hi)]);
         }
       },
+      handles: [
+        {
+          id: "objet",
+          label: "Objet lumineux : fais-le coulisser sur le banc",
+          parts: [objArrow, objCarrier],
+          param: "d",
+          track: () => [new THREE.Vector3(-5 * S, RAIL_Y + 0.15, 0), new THREE.Vector3(-60 * S, RAIL_Y + 0.15, 0)],
+          ends: [5, 60],
+        },
+        {
+          id: "lentille",
+          label: "Lentille : glisse pour choisir une focale plus longue ou plus courte",
+          parts: [ring, lensCarrier],
+          param: "f",
+          track: () => [new THREE.Vector3(0, RAIL_Y + 0.15, 0), new THREE.Vector3(0, RAIL_Y + 3.5, 0)],
+          ends: [5, 25],
+        },
+      ],
       readout() {
         const im = image(f, d);
         const kind = f > 0 ? "convergente" : "divergente";

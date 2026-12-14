@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { build } from "../labs/catalog";
-import type { Equipment } from "../labs/kit";
-import { applyStudio } from "../three/room";
+import { build } from "@/labs/catalog";
+import type { Equipment } from "@/labs/kit";
+import { applyStudio } from "@/three/room";
 
 /** Aperçu 3D en direct d'un équipement du catalogue, avec rotation douce et glisser pour tourner. S'arrête hors de l'écran. */
 export class Showcase {
@@ -38,7 +38,7 @@ export class Showcase {
   ) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    this.scene.background = new THREE.Color(0x070b10);
+    this.scene.background = new THREE.Color(0xc9d9e3);
     applyStudio(this.renderer, this.scene, false);
     const sun = new THREE.DirectionalLight(0xffffff, 2.4);
     sun.position.set(3, 4, 5);
@@ -142,5 +142,6 @@ export class Showcase {
     document.removeEventListener("visibilitychange", this.onVis);
     this.eq?.dispose();
     this.renderer.dispose();
+    this.renderer.forceContextLoss();
   }
 }

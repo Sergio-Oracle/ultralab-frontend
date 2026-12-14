@@ -84,6 +84,7 @@ export const pendulum: Spec = {
     group.add(chrono, lcd.mesh, feet(ctx, 1.2, 0.6, 0, 3.7, 0.4));
 
     let run = new PendulumRun(1, 9.81, 1, 0);
+    let held = false; // la masse est tenue à la main : le mouvement est figé
     let key = "";
     let speed = 1;
     let e0 = 1;
@@ -136,7 +137,34 @@ export const pendulum: Spec = {
         place();
         drawLcd();
       },
+      handles: [
+        {
+          id: "masse",
+          label: "Masse du pendule : tire-la de côté pour fixer l'amplitude",
+          parts: [bob],
+          param: "theta",
+          // la masse décrit un arc : la corde entre 5° et 120° donne le sens du glissé
+          track: (v) => [new THREE.Vector3(v.L * Math.sin(0.0873), v.L + 0.6 - v.L * Math.cos(0.0873), 0), new THREE.Vector3(v.L * Math.sin(2.0944), v.L + 0.6 - v.L * Math.cos(2.0944), 0)],
+          ends: [5, 120],
+          grabValue: () => Math.min(120, Math.max(5, (Math.abs(run.theta) * 180) / Math.PI)),
+          hold(on) {
+            held = on;
+          },
+        },
+        {
+          id: "noix",
+          label: "Noix de la potence : monte-la pour allonger le fil",
+          parts: [boss.group, clamp],
+          param: "L",
+          track: () => [new THREE.Vector3(0, 0.8, 0), new THREE.Vector3(0, 3.6, 0)],
+          ends: [0.2, 3],
+          hold(on) {
+            held = on;
+          },
+        },
+      ],
       tick(dt) {
+        if (held) return;
         run.step(dt * speed);
         place();
         sinceLcd += dt;

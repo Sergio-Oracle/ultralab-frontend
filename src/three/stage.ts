@@ -1,7 +1,6 @@
 import * as THREE from "three";
-import type { Equipment } from "../labs/kit";
-import type { Pageable, SceneObject } from "../objects/types";
-import { AnnotationLayer } from "./annotations";
+import { isEquipment, type Equipment, type HandleSpec } from "../labs/kit";
+import type { SceneObject } from "../objects/types";
 import { applyOrbit, applyRoll, applySpin } from "./orbit";
 import { Panel3D } from "./panel3d";
 import { applyStudio, BENCH_Y, createRoom } from "./room";
@@ -29,6 +28,26 @@ interface Orbit {
   y: number;
 }
 
+/** Glissé en cours sur une pièce d'équipement (robinet, masse, cavalier…). */
+interface HandleDrag {
+  hand: string;
+  eq: Equipment;
+  spec: HandleSpec;
+  v0: number;
+  /** Position de départ du pointeur et direction de la course de la pièce, en demi-hauteurs d'écran. */
+  p0: THREE.Vector2;
+  dir: THREE.Vector2;
+  ends: [number, number];
+}
+
+/** Ce que la scène dit au reste de l'application. */
+export interface StageEvents {
+  /** La liste des objets a changé. */
+  onChange?: () => void;
+  /** Pièce saisissable survolée (position écran [0,1], au-dessus de la pièce), ou null. */
+  onHint?: (hint: { text: string; x: number; y: number } | null) => void;
+}
+
 /** Profondeur du panneau de commande : devant tous les équipements. */
 const PANEL_Z = 0.9;
 
@@ -46,7 +65,6 @@ export class Stage {
   private readonly ray = new THREE.Raycaster();
   private readonly plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
   private readonly box = new THREE.Box3();
-  readonly annotations: AnnotationLayer;
   private grab: Grab | null = null;
   private two: Two | null = null;
   private orbit: Orbit | null = null;
@@ -54,7 +72,11 @@ export class Stage {
   private panel: Panel3D | null = null;
   /** Main (ou "souris") qui tient un appui sur le panneau : plus rien d'autre ne réagit à ce geste. */
   private panelHand: string | null = null;
-  private readonly room: { dispose(): void } | null = null;
+  private room: { dispose(): void } | null = null;
+  private handleDrag: HandleDrag | null = null;
+  private handleHover: { eq: Equipment; spec: HandleSpec } | null = null;
+  private readonly off: (() => void)[] = [];
+  events: StageEvents = {};
   /** Objets déjà manipulés par l'utilisateur : ils cessent de tourner seuls. */
   private readonly touched = new Set<string>();
 
@@ -80,26 +102,106 @@ export class Stage {
       sun.position.set(3, 4, 5);
       this.scene.add(new THREE.AmbientLight(0xffffff, 0.5), sun);
     }
-    this.annotations = new AnnotationLayer(this.scene, this.camera);
-
-    // Souris : même panneau 3D que la main (appui, glissé sur une piste, survol).
-    canvas.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0) return;
+    // Souris : mêmes gestes que la main. Appui sur le panneau, une pièce ou l'équipement : on le règle, on le déplace ;
+    // Maj ou bouton droit : on le tourne ; molette : on l'agrandit.
+    const on = <K extends keyof HTMLElementEventMap>(t: EventTarget, type: K, fn: (e: HTMLElementEventMap[K]) => void, opts?: AddEventListenerOptions) => {
+      t.addEventListener(type, fn as EventListener, opts);
+      this.off.push(() => t.removeEventListener(type, fn as EventListener, opts));
+    };
+    on(canvas, "contextmenu", (e) => e.preventDefault());
+    on(canvas, "pointerdown", (e) => {
+      if (e.button !== 0 && e.button !== 2) return;
       const [x, y] = this.norm(e.clientX, e.clientY);
-      if (this.panelPress("souris", x, y)) canvas.setPointerCapture(e.pointerId);
+      const rotate = e.button === 2 || e.shiftKey;
+      const took = rotate ? this.orbitBegin("souris", x, y) : this.tryGrab("souris", x, y);
+      if (took) canvas.setPointerCapture(e.pointerId);
+      this.setCursorStyle(x, y);
     });
-    canvas.addEventListener("pointermove", (e) => {
+    on(canvas, "pointermove", (e) => {
       const [x, y] = this.norm(e.clientX, e.clientY);
       if (this.panelHand === "souris") this.panelDrag(x, y);
-      else this.panelHover(x, y);
+      else if (this.handleDrag?.hand === "souris") this.dragHandle(x, y);
+      else if (this.grab?.hand === "souris" || this.orbit?.hand === "souris") {
+        this.orbitMove("souris", x, y);
+        this.moveCursor("souris", x, y, true);
+      } else {
+        this.panelHover(x, y);
+        this.hoverAt(x, y);
+      }
+      this.setCursorStyle(x, y);
     });
-    const up = () => this.panelRelease("souris");
-    canvas.addEventListener("pointerup", up);
-    canvas.addEventListener("pointercancel", up);
+    const up = () => {
+      this.release("souris");
+      this.orbitEnd("souris");
+    };
+    on(canvas, "pointerup", up);
+    on(canvas, "pointercancel", up);
+    on(canvas, "pointerleave", () => {
+      if (!this.grab && !this.orbit && !this.panelHand && !this.handleDrag) this.setHandleHover(null);
+    });
+    on(
+      canvas,
+      "wheel",
+      (e) => {
+        const [x, y] = this.norm(e.clientX, e.clientY);
+        const p = this.planePoint(x, y);
+        const obj = p && this.pick(p);
+        if (!obj || this.overPanel(x, y)) return;
+        e.preventDefault();
+        const k = Math.exp(-e.deltaY * 0.0012);
+        obj.root.scale.setScalar(Math.min(3, Math.max(0.35, obj.root.scale.x * k)));
+        this.touched.add(obj.id);
+      },
+      { passive: false },
+    );
 
     this.resize();
-    addEventListener("resize", () => this.resize());
+    on(window, "resize", () => this.resize());
   }
+
+  /** Arrête le rendu, libère le contexte WebGL et les écouteurs : à appeler quand la page est quittée. */
+  dispose(): void {
+    for (const f of this.off.splice(0)) f();
+    this.setHandleHover(null);
+    this.setPanel(null);
+    for (const c of this.cursors.values()) c.geometry.dispose();
+    this.cursors.clear();
+    this.clear();
+    this.room?.dispose();
+    this.room = null;
+    this.renderer.dispose();
+    this.renderer.forceContextLoss();
+  }
+
+  private setCursorStyle(x: number, y: number): void {
+    const c = this.renderer.domElement;
+    if (this.handleDrag || this.grab || this.orbit) c.style.cursor = "grabbing";
+    else if (this.overPanel(x, y)) c.style.cursor = "pointer";
+    else if (this.handleHover) c.style.cursor = "grab";
+    else {
+      const p = this.planePoint(x, y);
+      c.style.cursor = p && this.pick(p) ? "move" : "";
+    }
+  }
+
+  /** Survol (souris ou main) : pièce saisissable d'abord, sinon équipement entier. */
+  private hoverAt(x: number, y: number): void {
+    if (this.grab || this.two || this.orbit || this.handleDrag) return;
+    if (this.overPanel(x, y)) {
+      this.setHandleHover(null);
+      this.setHover(null);
+      return;
+    }
+    const h = this.pickHandle(x, y);
+    this.setHandleHover(h);
+    if (h) {
+      this.setHover(null);
+      return;
+    }
+    const p = this.planePoint(x, y);
+    this.setHover(p ? this.pick(p) : null);
+  }
+
 
   private norm(clientX: number, clientY: number): [number, number] {
     const r = this.renderer.domElement.getBoundingClientRect();
@@ -235,6 +337,7 @@ export class Stage {
       }
     }
     this.homes.set(obj.id, { position: obj.root.position.clone(), scale: 1 });
+    this.events.onChange?.();
   }
 
   remove(id: string): void {
@@ -249,8 +352,11 @@ export class Stage {
     this.scene.remove(obj.root);
     this.homes.delete(id);
     this.touched.delete(id);
-    this.annotations.removeAllFor(id);
+    const hd = this.handleDrag;
+    if (hd && hd.eq === (obj as unknown)) this.endHandle(hd.hand);
+    if (this.handleHover?.eq === (obj as unknown)) this.setHandleHover(null);
     obj.dispose();
+    this.events.onChange?.();
   }
 
   clear(): void {
@@ -259,15 +365,6 @@ export class Stage {
 
   list(): readonly SceneObject[] {
     return this.objects;
-  }
-
-  /** Le contenu à pages le plus récent : cible des balayages et des flèches du clavier. */
-  pageable(): { obj: SceneObject; pages: Pageable } | null {
-    for (let i = this.objects.length - 1; i >= 0; i--) {
-      const pages = this.objects[i].pages;
-      if (pages) return { obj: this.objects[i], pages };
-    }
-    return null;
   }
 
   /** Remet tous les objets à leur place, leur taille et leur inclinaison d'origine. */
@@ -326,30 +423,147 @@ export class Stage {
   moveCursor(hand: string, x: number, y: number, pinching: boolean): void {
     const p = this.planePoint(x, y);
     if (!p) return;
-    const c = this.cursor(hand);
-    c.position.copy(p);
-    c.position.z = 0.5;
-    (c.material as THREE.MeshBasicMaterial).color.set(pinching ? 0xffffff : 0xf0b24a);
-    c.scale.setScalar(pinching ? 0.7 : 1);
-    this.annotations.hoverAt(x, y); // l'étiquette proche du curseur de la main se met en évidence
+    if (hand !== "souris") {
+      const c = this.cursor(hand);
+      c.position.copy(p);
+      c.position.z = 0.5;
+      (c.material as THREE.MeshBasicMaterial).color.set(pinching ? 0xffffff : 0xf0b24a);
+      c.scale.setScalar(pinching ? 0.7 : 1);
+    }
     if (this.panelHand === hand) {
       this.panelDrag(x, y);
+      return;
+    }
+    if (this.handleDrag?.hand === hand) {
+      this.dragHandle(x, y);
       return;
     }
     if (this.panel && !this.grab && !this.two && !this.orbit) {
       const h = this.panelUV(x, y);
       this.panel.hover(h && h.inside ? h.uv : null);
-      if (h?.inside) {
-        this.setHover(null);
-        return;
-      }
     }
     if (this.grab?.hand === hand) {
       this.grab.obj.root.position.x = p.x - this.grab.offset.x;
       this.grab.obj.root.position.y = p.y - this.grab.offset.y;
-    } else if (!this.grab && !this.two && !this.orbit) {
-      this.setHover(this.pick(p));
+    } else if (hand !== "souris") {
+      this.hoverAt(x, y);
     }
+  }
+
+  // ---- pièces saisissables -------------------------------------------------------------------
+
+  /** Position d'un point (repère de l'équipement) dans le repère « demi-hauteurs d'écran » : x corrigé du rapport d'aspect, y vers le haut. */
+  private screenOf(eq: Equipment, local: THREE.Vector3): THREE.Vector2 {
+    const w = eq.content.localToWorld(local.clone()).project(this.camera);
+    return new THREE.Vector2(w.x * this.camera.aspect, w.y);
+  }
+
+  private pointerOf(x: number, y: number): THREE.Vector2 {
+    return new THREE.Vector2((x * 2 - 1) * this.camera.aspect, -(y * 2 - 1));
+  }
+
+  private valuesOf(eq: Equipment): Record<string, number> {
+    return Object.fromEntries(eq.params.map((q) => [q.id, eq.getParam(q.id)]));
+  }
+
+  /** Pièce saisissable visée : celle dont l'encombrement à l'écran (élargi d'une marge) contient le curseur, la plus petite d'abord. */
+  private pickHandle(x: number, y: number): { eq: Equipment; spec: HandleSpec } | null {
+    const P = this.pointerOf(x, y);
+    const tol = 0.07;
+    let best: { eq: Equipment; spec: HandleSpec } | null = null;
+    let bestArea = Infinity;
+    const b = new THREE.Box3();
+    const q = new THREE.Box3();
+    const v = new THREE.Vector3();
+    for (const o of this.objects) {
+      if (!isEquipment(o)) continue;
+      o.root.updateWorldMatrix(true, true);
+      for (const spec of o.handles) {
+        b.makeEmpty();
+        for (const part of spec.parts) b.union(q.setFromObject(part));
+        if (b.isEmpty()) continue;
+        let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+        for (let i = 0; i < 8; i++) {
+          v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(this.camera);
+          x0 = Math.min(x0, v.x * this.camera.aspect);
+          x1 = Math.max(x1, v.x * this.camera.aspect);
+          y0 = Math.min(y0, v.y);
+          y1 = Math.max(y1, v.y);
+        }
+        if (P.x < x0 - tol || P.x > x1 + tol || P.y < y0 - tol || P.y > y1 + tol) continue;
+        const area = (x1 - x0 + 2 * tol) * (y1 - y0 + 2 * tol);
+        if (area < bestArea) {
+          bestArea = area;
+          best = { eq: o, spec };
+        }
+      }
+    }
+    return best;
+  }
+
+  private tint(h: { eq: Equipment; spec: HandleSpec } | null, on: boolean): void {
+    if (!h) return;
+    for (const part of h.spec.parts) {
+      part.traverse((n) => {
+        const m = (n as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+        if (!m || !("emissive" in m)) return;
+        if (on) {
+          m.userData.keep ??= { c: m.emissive.getHex(), i: m.emissiveIntensity };
+          m.emissive.setHex(0x17b3a3);
+          m.emissiveIntensity = 0.55;
+        } else if (m.userData.keep) {
+          m.emissive.setHex(m.userData.keep.c);
+          m.emissiveIntensity = m.userData.keep.i;
+          delete m.userData.keep;
+        }
+      });
+    }
+  }
+
+  private setHandleHover(h: { eq: Equipment; spec: HandleSpec } | null): void {
+    if (h?.spec === this.handleHover?.spec) return;
+    this.tint(this.handleHover, false);
+    this.handleHover = h;
+    this.tint(h, true);
+    if (!h) return this.events.onHint?.(null);
+    const b = new THREE.Box3();
+    for (const part of h.spec.parts) b.union(new THREE.Box3().setFromObject(part));
+    const c = b.getCenter(new THREE.Vector3());
+    c.y = b.max.y;
+    c.project(this.camera);
+    this.events.onHint?.({ text: h.spec.label, x: (c.x + 1) / 2, y: (1 - c.y) / 2 });
+  }
+
+  private handlePress(hand: string, x: number, y: number): boolean {
+    const h = this.pickHandle(x, y);
+    if (!h) return false;
+    const { eq, spec } = h;
+    const pspec = eq.params.find((q) => q.id === spec.param);
+    if (!pspec) return false;
+    const grabbed = spec.grabValue?.();
+    if (grabbed != null) eq.setParam(spec.param, grabbed);
+    const v0 = eq.getParam(spec.param);
+    const [a, b] = spec.track(this.valuesOf(eq));
+    const dir = this.screenOf(eq, b).sub(this.screenOf(eq, a));
+    if (dir.lengthSq() < 1e-6) return false;
+    spec.hold?.(true);
+    this.setHandleHover(h);
+    this.handleDrag = { hand, eq, spec, v0, p0: this.pointerOf(x, y), dir, ends: spec.ends ?? [pspec.min, pspec.max] };
+    this.touched.add(eq.id);
+    return true;
+  }
+
+  private dragHandle(x: number, y: number): void {
+    const d = this.handleDrag;
+    if (!d) return;
+    const t = this.pointerOf(x, y).sub(d.p0).dot(d.dir) / d.dir.lengthSq();
+    d.eq.setParam(d.spec.param, d.v0 + t * (d.ends[1] - d.ends[0]));
+  }
+
+  private endHandle(hand: string): void {
+    if (this.handleDrag?.hand !== hand) return;
+    this.handleDrag.spec.hold?.(false);
+    this.handleDrag = null;
   }
 
   private setHover(obj: SceneObject | null): void {
@@ -359,45 +573,14 @@ export class Stage {
     obj?.setState("hover");
   }
 
-  /**
-   * Point de surface sous la souris (coordonnées du navigateur), exprimé dans le repère de l'objet touché.
-   * Sert à poser une annotation. Ignore les objets qui n'en acceptent pas.
-   */
-  pickSurface(clientX: number, clientY: number): { obj: SceneObject; point: [number, number, number] } | null {
-    const r = this.renderer.domElement.getBoundingClientRect();
-    this.ray.setFromCamera(new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -(((clientY - r.top) / r.height) * 2 - 1)), this.camera);
-    const owners = new Map<THREE.Object3D, SceneObject>();
-    const meshes: THREE.Object3D[] = [];
-    for (const o of this.objects) {
-      if (!o.annotatable) continue;
-      o.root.updateWorldMatrix(true, true);
-      o.root.traverse((n) => {
-        if ((n as THREE.Mesh).isMesh) {
-          owners.set(n, o);
-          meshes.push(n);
-        }
-      });
-    }
-    const hit = this.ray.intersectObjects(meshes, false)[0];
-    const obj = hit && owners.get(hit.object);
-    if (!hit || !obj) return null;
-    const p = obj.root.worldToLocal(hit.point.clone());
-    return { obj, point: [p.x, p.y, p.z] };
-  }
-
-  /** Étiquette sous la souris, pour la supprimer. */
-  pickNote(clientX: number, clientY: number): string | null {
-    const r = this.renderer.domElement.getBoundingClientRect();
-    return this.annotations.pickAt((clientX - r.left) / r.width, (clientY - r.top) / r.height);
-  }
-
   // ---- saisie à une main --------------------------------------------------------------------
 
   /** Tente de saisir l'objet visé. Renvoie vrai si le pincement a eu lieu sur un objet. */
   tryGrab(hand: string, x: number, y: number): boolean {
-    if (this.grab || this.two || this.orbit || this.panelHand) return false;
+    if (this.grab || this.two || this.orbit || this.panelHand || this.handleDrag) return false;
     if (this.panelPress(hand, x, y)) return true; // le panneau est devant : il prend l'appui
     if (this.overPanel(x, y)) return false;
+    if (this.handlePress(hand, x, y)) return true; // une pièce du montage (robinet, masse…) passe avant l'équipement entier
     const p = this.planePoint(x, y);
     const obj = p && this.pick(p);
     if (!p || !obj) return false;
@@ -410,6 +593,7 @@ export class Stage {
 
   release(hand: string): void {
     this.panelRelease(hand);
+    this.endHandle(hand);
     if (this.grab?.hand !== hand) return;
     this.grab.obj.setState("idle");
     this.grab = null;
@@ -429,7 +613,7 @@ export class Stage {
 
   /** Début du pointage : si l'index est sur un objet pivotable, il est verrouillé comme cible jusqu'à la fin du geste. */
   orbitBegin(hand: string, x: number, y: number): boolean {
-    if (this.grab || this.two || this.orbit || this.panelHand || this.overPanel(x, y)) return false;
+    if (this.grab || this.two || this.orbit || this.panelHand || this.handleDrag || this.overPanel(x, y)) return false;
     const p = this.planePoint(x, y);
     const obj = p && this.pick(p);
     if (!obj || !obj.orbitable) return false;
@@ -498,7 +682,7 @@ export class Stage {
   // ---- état et rendu ------------------------------------------------------------------------
 
   get grabbed(): boolean {
-    return this.grab !== null;
+    return this.grab !== null || this.handleDrag !== null;
   }
 
   get twoHanded(): boolean {
@@ -523,7 +707,6 @@ export class Stage {
     this.lastRender = now;
     for (const o of this.objects) o.update?.(dt);
     for (const o of this.objects) if (o.spins && !this.touched.has(o.id)) applySpin(o.root.quaternion, 0.008);
-    this.annotations.update();
     this.panel?.tick();
     this.renderer.render(this.scene, this.camera);
   }

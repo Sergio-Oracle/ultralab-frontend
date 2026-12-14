@@ -25,7 +25,8 @@ interface Region {
 const W = 520; // largeur logique
 const SCALE = 2; // densité de la texture
 const PAD = 22;
-const C = { bg: "rgba(10,19,27,0.93)", edge: "#1f3a4d", text: "#e6f1f8", dim: "#8fa5b6", teal: "#17b3a3", amber: "#f0b24a", track: "#1b3040", hover: "#24485c", warn: "#f0b24a" };
+// Thème clair, comme le reste de l'interface : fond blanc, accents bleu marine et vert d'eau.
+const C = { bg: "rgba(255,255,255,0.97)", edge: "#c9d8e5", text: "#14212c", dim: "#566677", teal: "#0f8f83", amber: "#0a5ea8", track: "#d6e2ec", hover: "#dbe9f5", warn: "#b26a00", title: "#003c6e", btn: "#eaf1f7", rule: "#e1e9f0", press: "#b9e0db" };
 const FONT = "system-ui, -apple-system, 'Segoe UI', sans-serif";
 
 /** Coupe un texte en lignes de largeur maximale `max` (mesurée avec la police courante du contexte). */
@@ -262,7 +263,7 @@ export class Panel3D {
               g.fillStyle = C.teal;
               this.round(g, slider.x0!, ty - 4, (slider.x1! - slider.x0!) * t, 8, 4);
               const active = this.dragging === slider || this.hoverRegion === slider;
-              g.fillStyle = active ? "#ffffff" : C.text;
+              g.fillStyle = active ? "#005daa" : "#003c6e";
               g.beginPath();
               g.arc(slider.x0! + (slider.x1! - slider.x0!) * t, ty, active ? 13 : 11, 0, Math.PI * 2);
               g.fill();
@@ -284,7 +285,7 @@ export class Panel3D {
             g.font = `600 18px ${FONT}`;
             g.fillStyle = r.warn ? C.warn : C.text;
             lines.forEach((l, i) => g.fillText(l, PAD, top + 38 + i * 23));
-            g.fillStyle = "#14293a";
+            g.fillStyle = C.rule;
             g.fillRect(PAD, top + 44 + (lines.length - 1) * 23 + 6, W - PAD * 2, 1);
           });
           y += 58 + (lines.length - 1) * 23;
@@ -343,7 +344,7 @@ export class Panel3D {
     g.lineWidth = 2;
     this.strokeRound(g, 1, 1, W - 2, H - 2, 16);
     // en-tête
-    g.fillStyle = C.teal;
+    g.fillStyle = C.title;
     g.font = `700 19px ${FONT}`;
     g.textAlign = "left";
     g.fillText(this.fit(g, this.eq.name, W - 150), PAD, 34);
@@ -357,9 +358,9 @@ export class Panel3D {
       const tabs = regions.filter((r) => r.kind === "tab");
       for (const r of tabs) {
         const on = r.tab === this.tab;
-        g.fillStyle = on ? C.teal : r === this.hoverRegion ? C.hover : "#0e202c";
+        g.fillStyle = on ? C.teal : r === this.hoverRegion ? C.hover : C.btn;
         this.round(g, r.x, r.y, r.w, r.h, 8);
-        g.fillStyle = on ? "#04201d" : C.text;
+        g.fillStyle = on ? "#ffffff" : C.text;
         g.font = `600 16px ${FONT}`;
         g.textAlign = "center";
         g.fillText(TABS.find((t) => t.id === r.tab)!.label, r.x + r.w / 2, r.y + 26);
@@ -391,7 +392,7 @@ export class Panel3D {
   }
 
   private button(g: CanvasRenderingContext2D, r: Region, text: string, hover: boolean, size = 26): void {
-    g.fillStyle = this.pressed === r ? C.teal : hover ? C.hover : "#0e202c";
+    g.fillStyle = this.pressed === r ? C.press : hover ? C.hover : C.btn;
     this.round(g, r.x, r.y, r.w, r.h, 8);
     g.fillStyle = C.text;
     g.font = `600 ${size}px ${FONT}`;

@@ -1,16 +1,16 @@
 // Serveur HTTPS statique minimal pour tester la build sur un VPS (la caméra exige HTTPS).
-// Usage : CERT=/chemin/cert.pem KEY=/chemin/key.pem ROOT=dist PORT=8443 node scripts/serve-static.mjs
+// Usage : CERT=/chemin/cert.pem KEY=/chemin/key.pem ROOT=out PORT=8443 node scripts/serve-static.mjs
 // Ne sert que le contenu de ROOT, en lecture seule, sans liste de dossiers.
 import { createServer } from "node:https";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { extname, join, resolve, sep } from "node:path";
 import { gzipSync } from "node:zlib";
 
-const ROOT = resolve(process.env.ROOT ?? "dist");
+const ROOT = resolve(process.env.ROOT ?? "out");
 const PORT = Number(process.env.PORT ?? 8443);
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
-  ".json": "application/json", ".wasm": "application/wasm", ".task": "application/octet-stream",
+  ".json": "application/json", ".txt": "text/plain; charset=utf-8", ".wasm": "application/wasm", ".task": "application/octet-stream",
   ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json", ".ico": "image/x-icon", ".map": "application/json",
 };
 const COMPRESSIBLE = new Set([".html", ".js", ".mjs", ".css", ".json", ".wasm", ".task", ".svg", ".map"]);
@@ -45,15 +45,16 @@ createServer({ cert: readFileSync(process.env.CERT), key: readFileSync(process.e
   }
   let path;
   try { path = decodeURIComponent(new URL(req.url, "https://x").pathname); } catch { path = "/"; }
-  if (path === "/") path = "/index.html";
-  const f = files.get(path);
+  if (path.endsWith("/")) path += "index.html";
+  // Export Next.js : /lab est servi par lab.html
+  const f = files.get(path) ?? files.get(path + ".html");
   if (!f) { res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8", ...HEADERS }).end("Introuvable"); return; }
   const useGz = f.gz && /\bgzip\b/.test(req.headers["accept-encoding"] ?? "");
   const body = useGz ? f.gz : f.raw;
   res.writeHead(200, {
     "Content-Type": f.type,
     "Content-Length": body.length,
-    "Cache-Control": (path.startsWith("/assets/") || path.startsWith("/img/")) ? "public, max-age=31536000, immutable" : "no-cache",
+    "Cache-Control": (path.startsWith("/_next/static/") || path.startsWith("/img/")) ? "public, max-age=31536000, immutable" : "no-cache",
     Vary: "Accept-Encoding",
     ...(useGz ? { "Content-Encoding": "gzip" } : {}),
     ...HEADERS,

@@ -83,9 +83,30 @@ describe("catalogue", () => {
         expect(counts(e)).toBe(base);
         e.dispose();
       });
+      it("pièces saisissables : paramètre existant, glissé non nul, valeurs bornées", () => {
+        const e = build(spec.key);
+        for (const h of e.handles) {
+          const p = e.params.find((q) => q.id === h.param);
+          expect(p, `${h.id} : paramètre ${h.param}`).toBeDefined();
+          expect(h.parts.length, `${h.id} : pièces`).toBeGreaterThan(0);
+          expect(h.label.length).toBeGreaterThan(8);
+          const vals = Object.fromEntries(e.params.map((q) => [q.id, e.getParam(q.id)]));
+          const [a, b] = h.track(vals);
+          expect(a.distanceTo(b), `${h.id} : course du glissé`).toBeGreaterThan(0.5);
+          for (const c of [a, b]) expect(Number.isFinite(c.x + c.y + c.z)).toBe(true);
+          // glisser très loin dans les deux sens ne sort jamais du paramètre
+          const [v0, v1] = h.ends ?? [p!.min, p!.max];
+          for (const t of [-5, 5]) {
+            const v = e.setParam(h.param, e.getParam(h.param) + t * (v1 - v0));
+            expect(v).toBeGreaterThanOrEqual(p!.min);
+            expect(v).toBeLessThanOrEqual(p!.max);
+          }
+        }
+        e.dispose();
+      });
       it("tient dans son cadre et se comporte comme un objet de la scène", () => {
         const e = build(spec.key);
-        expect(e.orbitable && e.annotatable).toBe(true);
+        expect(e.orbitable).toBe(true);
         expect(e.spins).toBe(false);
         const box = new THREE.Box3().setFromObject(e.root);
         const size = box.getSize(new THREE.Vector3());
@@ -95,6 +116,25 @@ describe("catalogue", () => {
       });
     });
   }
+});
+
+describe("pièces saisissables des instruments réalistes", () => {
+  it("le dosage, le pendule et la lentille ont leurs pièces", () => {
+    expect(build("dosage").handles.map((h) => h.id)).toEqual(["robinet"]);
+    expect(build("pendule").handles.map((h) => h.id)).toEqual(["masse", "noix"]);
+    expect(build("lentille").handles.map((h) => h.id)).toEqual(["objet", "lentille"]);
+  });
+  it("figer le pendule tenu à la main : plus de mouvement", () => {
+    const e = build("pendule");
+    const masse = e.handles.find((h) => h.id === "masse")!;
+    masse.hold!(true);
+    const before = masse.grabValue!();
+    for (let i = 0; i < 30; i++) e.update?.(0.05);
+    expect(masse.grabValue!()).toBe(before);
+    masse.hold!(false);
+    for (let i = 0; i < 30; i++) e.update?.(0.05);
+    expect(masse.grabValue!()).not.toBe(before);
+  });
 });
 
 describe("bras robotique : le dessin 3D et le calcul s'accordent", () => {

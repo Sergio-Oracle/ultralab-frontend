@@ -1,4 +1,5 @@
 import type { LabId } from "../labs/kit";
+import { DEFAULT_BACKDROP, type Backdrop } from "../three/backdrop";
 
 export interface EquipmentInfo {
   id: string;
@@ -32,6 +33,7 @@ export interface LabState {
   calib: { active: boolean; step: 1 | 2; custom: boolean };
   perf: Perf | null;
   hint: { text: string; x: number; y: number } | null;
+  backdrop: Backdrop;
 }
 
 export const INITIAL: LabState = {
@@ -45,6 +47,7 @@ export const INITIAL: LabState = {
   calib: { active: false, step: 1, custom: false },
   perf: null,
   hint: null,
+  backdrop: DEFAULT_BACKDROP,
 };
 
 /** Petite boîte à état compatible avec useSyncExternalStore. */

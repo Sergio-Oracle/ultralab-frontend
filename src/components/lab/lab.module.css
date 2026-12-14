@@ -27,7 +27,7 @@
 .brand b { color: var(--blue); }
 .crumb { color: var(--muted); font-size: 13px; padding-left: 12px; border-left: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .spacer { flex: 1; }
-.btn { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 6px 14px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 13px/1.2 inherit; cursor: pointer; text-decoration: none; transition: background-color .12s, border-color .12s; }
+.btn { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 6px 14px; white-space: nowrap; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 13px/1.2 inherit; cursor: pointer; text-decoration: none; transition: background-color .12s, border-color .12s; }
 .btn:hover:not(:disabled) { border-color: var(--blue); color: var(--blue-d); }
 .btn:disabled { opacity: .5; cursor: default; }
 .btn:focus-visible, .chip:focus-visible, .card button:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
@@ -105,3 +105,19 @@
 
 .bar { position: absolute; z-index: 18; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; max-width: calc(100vw - 24px); padding: 8px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 22px rgba(20, 33, 44, .18); font-size: 13px; color: var(--muted); }
 @media (max-width: 900px) { .bar { bottom: 70px; } }
+
+/* ---- fond du laboratoire ---- */
+.backdropPop { position: absolute; z-index: 30; top: 62px; right: 12px; width: min(340px, calc(100vw - 24px)); display: flex; flex-direction: column; gap: 10px; }
+.popHead { display: flex; align-items: center; justify-content: space-between; }
+.popHead h3 { margin: 0; }
+.kinds { display: flex; flex-wrap: wrap; gap: 6px; }
+.chipBtn { appearance: none; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 12.5px/1.2 inherit; cursor: pointer; }
+.chipBtn:hover { border-color: var(--blue); }
+.chipOn { background: var(--blue); border-color: var(--blue); color: #fff; }
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.swatch { appearance: none; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--line); cursor: pointer; padding: 0; }
+.swatchOn { border-color: var(--blue); box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--blue); }
+.custom { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.custom input { width: 30px; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: none; cursor: pointer; }
+.link { appearance: none; border: 0; background: none; padding: 0; color: var(--blue-d); font: 700 12px/1.2 inherit; text-decoration: underline; cursor: pointer; }
+.who { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; color: var(--navy); padding: 0 4px; }

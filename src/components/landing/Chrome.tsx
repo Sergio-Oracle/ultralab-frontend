@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useAuth } from "@/lib/auth";
 
 const Logo = ({ size = 30 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
@@ -129,9 +130,18 @@ export function SiteHeader() {
           <a href="#fonctionnement">Fonctionnement</a>
           <a href="#technologie">Technologie</a>
           <a href="https://github.com/Sergio-Oracle/spatial-ai-frontend/tree/main/docs" rel="noopener">Documentation</a>
+          <NavAccount />
           <Link className="btn btn-primary nav-cta" href="/lab">Entrer dans le laboratoire</Link>
         </nav>
       </div>
     </header>
   );
+}
+
+/** Lien de compte de l'en-tête : « Se connecter », ou le nom de la personne déjà connectée. */
+function NavAccount() {
+  const { state } = useAuth();
+  if (state.status === "in") return <span className="nav-user" title="Compte connecté">{state.user.name}</span>;
+  if (state.status === "loading") return null;
+  return <Link href="/lab">Se connecter</Link>;
 }

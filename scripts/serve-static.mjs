@@ -2,6 +2,7 @@
 // Usage : CERT=/chemin/cert.pem KEY=/chemin/key.pem ROOT=out PORT=8443 node scripts/serve-static.mjs
 // Ne sert que le contenu de ROOT, en lecture seule, sans liste de dossiers.
 import { createServer } from "node:https";
+import { request as httpRequest } from "node:http";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { extname, join, resolve, sep } from "node:path";
 import { gzipSync } from "node:zlib";
@@ -38,7 +39,23 @@ const HEADERS = {
   "X-Frame-Options": "DENY",
 };
 
+// Comptes : /api/auth/* est transmis au service d'authentification (même origine : le cookie de session reste simple).
+const GATEWAY_PORT = Number(process.env.GATEWAY_PORT ?? 8090);
+function proxyAuth(req, res) {
+  const headers = { "content-type": req.headers["content-type"] ?? "", "content-length": req.headers["content-length"] ?? "0", cookie: req.headers.cookie ?? "", "x-forwarded-for": req.socket.remoteAddress ?? "" };
+  if (Number(headers["content-length"]) > 4096) { res.writeHead(413, HEADERS).end(); return; }
+  const up = httpRequest({ host: "127.0.0.1", port: GATEWAY_PORT, path: req.url, method: req.method, headers }, (r) => {
+    const out = { ...HEADERS, "Content-Type": r.headers["content-type"] ?? "application/json", "Cache-Control": "no-store" };
+    if (r.headers["set-cookie"]) out["Set-Cookie"] = r.headers["set-cookie"];
+    res.writeHead(r.statusCode ?? 502, out);
+    r.pipe(res);
+  });
+  up.on("error", () => { res.writeHead(503, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...HEADERS }).end(JSON.stringify({ error: "Service de comptes indisponible" })); });
+  req.pipe(up);
+}
+
 createServer({ cert: readFileSync(process.env.CERT), key: readFileSync(process.env.KEY) }, (req, res) => {
+  if (req.url?.startsWith("/api/auth/")) { proxyAuth(req, res); return; }
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.writeHead(405, { Allow: "GET, HEAD", ...HEADERS }).end();
     return;

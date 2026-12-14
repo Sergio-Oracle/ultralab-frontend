@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { LabController } from "@/lab/controller";
 import { INITIAL } from "@/lab/store";
+import { BackdropMenu } from "./BackdropMenu";
 import { Drawer } from "./Drawer";
 import styles from "./lab.module.css";
 
@@ -17,13 +18,14 @@ const Logo = () => (
 
 const noop = () => () => {};
 
-export function LabApp() {
+export function LabApp({ account }: { account?: { name: string; logout: () => void } }) {
   const host = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const overlay = useRef<HTMLCanvasElement>(null);
   const [ctl, setCtl] = useState<LabController | null>(null);
   const [drawer, setDrawer] = useState(true);
   const [help, setHelp] = useState(false);
+  const [fond, setFond] = useState(false);
   const [diag, setDiag] = useState(false);
 
   useEffect(() => {
@@ -71,14 +73,28 @@ export function LabApp() {
         <button type="button" className={`${styles.btn} ${styles.hideSmall}`} disabled={!state.calib.custom} onClick={() => ctl?.resetCalibration()}>
           Zone par défaut
         </button>
+        <button type="button" className={`${styles.btn} ${fond ? styles.on : ""}`} aria-pressed={fond} aria-haspopup="dialog" onClick={() => setFond(!fond)}>
+          Fond
+        </button>
         <button type="button" className={styles.btn} disabled={!state.equipment.length} onClick={() => ctl?.clearAll()}>
           Tout retirer
         </button>
+        {account && (
+          <span className={`${styles.who} ${styles.hideSmall}`} title="Compte connecté">
+            {account.name}
+          </span>
+        )}
+        {account && (
+          <button type="button" className={`${styles.btn} ${styles.hideSmall}`} onClick={account.logout}>
+            Se déconnecter
+          </button>
+        )}
         <button type="button" className={`${styles.btn} ${help ? styles.on : ""}`} aria-pressed={help} aria-label="Aide : gestes et souris" onClick={() => setHelp(!help)}>
           ?
         </button>
       </header>
 
+      {ctl && fond && <BackdropMenu ctl={ctl} value={state.backdrop} onClose={() => setFond(false)} />}
       {ctl && drawer && <Drawer ctl={ctl} state={state} onClose={() => setDrawer(false)} />}
 
       {state.toast && (

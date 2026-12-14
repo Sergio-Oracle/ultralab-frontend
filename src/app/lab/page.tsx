@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { LabApp } from "@/components/lab/LabApp";
+import { LabGate } from "@/components/lab/LabGate";
 
 export const metadata: Metadata = { title: "SPATIAL AI — Laboratoire" };
 
 export default function LabPage() {
-  return <LabApp />;
+  return <LabGate />;
 }

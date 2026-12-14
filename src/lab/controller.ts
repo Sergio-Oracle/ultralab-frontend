@@ -3,6 +3,7 @@ import { build, CATALOG } from "../labs/catalog";
 import { isEquipment, type Equipment } from "../labs/kit";
 import { GestureEngine, type HandFrame } from "../gesture-engine";
 import { Stage } from "../three/stage";
+import { loadBackdrop, saveBackdrop, type Backdrop } from "../three/backdrop";
 import { CalibrationFlow } from "./calibration";
 import { Store, type Perf } from "./store";
 
@@ -71,6 +72,11 @@ export class LabController {
     this.canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none";
     host.append(this.canvas);
     this.stage = new Stage(this.canvas);
+    if (new URLSearchParams(location.search).get("salle") !== "0") {
+      const saved = loadBackdrop();
+      if (saved.kind !== "salle") this.stage.setBackdrop(saved);
+      this.store.set({ backdrop: saved });
+    }
     this.stage.events = {
       onChange: () => this.syncEquipment(),
       onHint: (hint) => this.store.set({ hint }),
@@ -183,6 +189,13 @@ export class LabController {
   /** Les valeurs de l'équipement actif, pour les réglages accessibles au clavier. */
   activeEquipment(): Equipment | null {
     return this.active;
+  }
+
+  /** Change le fond du laboratoire (et s'en souvient sur ce poste). */
+  setBackdrop(b: Backdrop): void {
+    this.stage.setBackdrop(b);
+    saveBackdrop(b);
+    this.store.set({ backdrop: b });
   }
 
   // ---- calibration --------------------------------------------------------------------------

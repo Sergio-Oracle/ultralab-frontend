@@ -27,7 +27,7 @@ export default function HomePage() {
               <Link className="btn btn-primary btn-lg" href="/lab">Entrer dans le laboratoire</Link>
               <a className="btn btn-link" href="#catalogue">Voir le matériel <span aria-hidden="true">→</span></a>
             </div>
-            <p className="fine">Aucun compte, aucune installation. La vidéo de la caméra reste dans votre navigateur : rien n'est envoyé.</p>
+            <p className="fine">Compte gratuit, aucune installation. Parcourez le catalogue sans vous inscrire ; la vidéo de la caméra reste dans votre navigateur : rien n'est envoyé.</p>
           </div>
           <div className="hero-visual">
             <ShowcaseCard />
@@ -36,7 +36,7 @@ export default function HomePage() {
         <div className="wrap stats" aria-label="Chiffres clés">
           <div><b>{N}</b><span>équipements virtuels</span></div>
           <div><b>{LABS.length}</b><span>laboratoires</span></div>
-          <div><b>0</b><span>installation, 0 compte</span></div>
+          <div><b>0</b><span>installation à faire</span></div>
           <div><b>MIT</b><span>licence libre</span></div>
         </div>
         <div className="marquee" aria-label="Disciplines couvertes">
@@ -131,7 +131,7 @@ export default function HomePage() {
         <div className="wrap">
           <h2>Comment ça marche</h2>
           <ol className="steps">
-            <li className="step reveal"><span className="num">1</span><h3>Ouvrir le laboratoire</h3><p>Un simple lien, sur ordinateur. Pas de compte, pas d'installation, pas de plug-in.</p><Link className="btn btn-primary" href="/lab">Ouvrir</Link></li>
+            <li className="step reveal"><span className="num">1</span><h3>Ouvrir le laboratoire</h3><p>Un simple lien, sur ordinateur : créez votre compte gratuit en une minute. Pas d'installation, pas de plug-in.</p><Link className="btn btn-primary" href="/lab">Ouvrir</Link></li>
             <li className="step reveal"><span className="num">2</span><h3>Activer la caméra, calibrer</h3><p>Deux pincements suffisent pour adapter la zone de contrôle à votre bras. La caméra reste locale.</p></li>
             <li className="step reveal"><span className="num">3</span><h3>Poser, régler, mesurer</h3><p>Choisissez un équipement, réglez ses paramètres, lisez les mesures en direct et suivez l'expérience proposée.</p></li>
           </ol>

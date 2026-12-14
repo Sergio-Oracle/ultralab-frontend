@@ -125,3 +125,51 @@ export function feet(ctx: BuildCtx, w: number, d: number, y: number, x = 0, z = 
     }
   return g;
 }
+
+/** Cylindre d'axe y (rayons haut et bas, hauteur). */
+export function cyl(ctx: BuildCtx, rTop: number, rBottom: number, h: number, material: THREE.Material, seg = 28): THREE.Mesh {
+  return new THREE.Mesh(ctx.track(new THREE.CylinderGeometry(rTop, rBottom, h, seg)), material);
+}
+
+/** Parallélépipède. */
+export function block(ctx: BuildCtx, w: number, h: number, d: number, material: THREE.Material): THREE.Mesh {
+  return new THREE.Mesh(ctx.track(new THREE.BoxGeometry(w, h, d)), material);
+}
+
+/** Place un objet. */
+export function at<T extends THREE.Object3D>(o: T, x: number, y: number, z = 0): T {
+  o.position.set(x, y, z);
+  return o;
+}
+
+/** Tourne un bouton de face avant (voir `knob`) : t ∈ [0, 1] sur 270°, de la butée gauche à la butée droite. */
+export function setKnob(k: THREE.Object3D, t: number): void {
+  k.rotation.z = THREE.MathUtils.degToRad(135 - 270 * Math.min(1, Math.max(0, t)));
+}
+
+/** Trois chiffres d'un affichage à segments dessiné (LCD) : texte à droite, unité à gauche. */
+export function lcdText(g: CanvasRenderingContext2D, W: number, H: number, value: string, unit = "", label = ""): void {
+  g.fillStyle = "#1e2a1a";
+  g.textAlign = "right";
+  g.font = `700 ${Math.round(H * 0.5)}px ui-monospace, Menlo, monospace`;
+  g.fillText(value, W - 16 - (unit ? H * 0.5 : 0), H * 0.66);
+  if (unit) {
+    g.font = `600 ${Math.round(H * 0.24)}px system-ui, sans-serif`;
+    g.textAlign = "left";
+    g.fillText(unit, W - H * 0.5 - 8, H * 0.66);
+  }
+  if (label) {
+    g.font = `500 ${Math.round(H * 0.17)}px system-ui, sans-serif`;
+    g.textAlign = "left";
+    g.fillText(label, 12, H * 0.92);
+  }
+}
+
+/** Boutons-poussoirs ou bascules alignés : renvoie les formes (une par bit), dans l'ordre. */
+export function switchRow(ctx: BuildCtx, n: number, pitch: number, x0: number, y: number, z = 0): THREE.Mesh[] {
+  const base = ctx.plastic(0x2a3138, 0.5);
+  return Array.from({ length: n }, (_, i) => {
+    const m = block(ctx, pitch * 0.62, 0.22, 0.2, base);
+    return at(m, x0 + i * pitch, y, z);
+  });
+}

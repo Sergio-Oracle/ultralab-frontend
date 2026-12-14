@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { clearGroup, COLORS, rod, type Reading, type Spec } from "../kit";
+import { clearGroup, COLORS, rod, type BuildCtx, type Reading, type Spec } from "../kit";
+import { at, cyl, knob, roundedBox, setKnob } from "../parts";
 import { MOLECULES, measure, molarMass, type Atom } from "../sim/molecule";
 
 const LOOK = {
@@ -15,13 +16,24 @@ export const moleculeLab: Spec = {
   lab: "chimie",
   blurb: "Quatre molécules à leur géométrie expérimentale : les longueurs et angles affichés sont mesurés sur le modèle, en direct.",
   experiment: "Compare les angles : pourquoi l'eau est-elle coudée (104,5°) alors que le CO₂ est linéaire (180°) ? Le méthane (109,5°) et l'ammoniac (106,7°) : que devient l'angle quand un doublet non liant remplace une liaison ? Augmente l'agitation et regarde la longueur de liaison vibrer.",
-  size: [3.6, 3.0, 3.0],
-  fit: 2.4,
+  size: [3.8, 3.0, 2.4],
+  center: [0, -0.6, 0],
+  fit: 2.8,
   params: [
     { id: "mol", label: "Molécule", min: 0, max: MOLECULES.length - 1, step: 1, value: 0, options: MOLECULES.map((m) => `${m.name} (${m.formula})`) },
     { id: "amp", label: "Agitation (vibration)", min: 0, max: 1, step: 0.05, value: 0 },
   ],
-  build({ group, mat }) {
+  build(ctx: BuildCtx) {
+    const { group, mat } = ctx;
+    // socle de présentation : plateau blanc, potence en acier qui tient la molécule, deux boutons de face
+    group.add(at(roundedBox(ctx, 3.6, 0.32, 2.0, 0.08, ctx.plastic(0xe6eaec, 0.4)), 0, -1.75, 0));
+    group.add(at(cyl(ctx, 0.045, 0.045, 1.9, ctx.metal(0xc9d1d6, 0.2), 14), 0, -0.7, -0.85));
+    const arm = cyl(ctx, 0.04, 0.04, 0.6, ctx.metal(0xc9d1d6, 0.2), 12);
+    arm.rotation.x = Math.PI / 2;
+    group.add(at(arm, 0, 0.25, -0.62));
+    const kSel = at(knob(ctx, 0.2, 0.12), -1.0, -1.75, 0.98);
+    const kAmp = at(knob(ctx, 0.2, 0.12), 1.0, -1.75, 0.98);
+    group.add(kSel, kAmp, at(ctx.label("Molécule", 0.2), -1.0, -1.45, 1.1), at(ctx.label("Agitation", 0.2), 1.0, -1.45, 1.1));
     const mats = { H: mat(LOOK.H.c), C: mat(LOOK.C.c, { metal: 0.4 }), N: mat(LOOK.N.c), O: mat(LOOK.O.c) };
     const bondMat = mat(COLORS.slate);
     const holder = new THREE.Group();
@@ -41,9 +53,17 @@ export const moleculeLab: Spec = {
       mol.bonds.forEach(([i, j], n) => rod(atomMeshes[i].position, atomMeshes[j].position, 0.07, bondMat, bondMeshes[n]));
     };
 
+    const side = (x: number) => () => [new THREE.Vector3(x, -1.75, 0.98), new THREE.Vector3(x + 1, -1.75, 0.98)] as [THREE.Vector3, THREE.Vector3];
     return {
+      handles: [
+        { id: "selecteur", label: "Sélecteur : tourne pour changer de molécule", parts: [kSel], param: "mol", track: side(-1.0), reach: 1.1 },
+        { id: "agitation", label: "Agitation : tourne pour faire vibrer la molécule", parts: [kAmp], param: "amp", track: side(1.0), reach: 0.8 },
+        { id: "molecule", label: "Molécule : touche-la pour passer à la suivante", parts: [holder], param: "mol", track: side(0), press: (v) => (v.mol + 1) % MOLECULES.length },
+      ],
       apply(v) {
         amp = v.amp;
+        setKnob(kSel, v.mol / (MOLECULES.length - 1));
+        setKnob(kAmp, v.amp);
         const next = MOLECULES[v.mol];
         if (next !== mol || !atomMeshes.length) {
           mol = next;

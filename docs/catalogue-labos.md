@@ -70,9 +70,7 @@ Légende : ✅ fourni · ⬜ prévu.
 
 Un équipement peut être **fonctionnel** (le calcul est juste, la forme est schématique) ou **réaliste** (il ressemble à l'instrument de paillasse : matières, verrerie, appareils de mesure, afficheurs). Pièces communes : `src/labs/parts.ts` ; matières (verre, liquide, métal, plastique) : `BuildCtx` dans `kit.ts`.
 
-| Réaliste (lot 9) | Reste à refaire |
-|---|---|
-| dosage acide-base, pendule simple, lentille sur banc d'optique | circuit RLC (platine d'essai + oscilloscope), poutre en flexion (presse d'essai), thermocycleur PCR, molécule, ADN, bras robot, transfert de Hohmann, orbite, tuyère, amphore, ALU, liaison radio, modulation, réseau, sous-réseaux, RSA, coffre |
+**Les 20 équipements sont réalistes** et ont des pièces saisissables (souris ou pincement) : un bouton se tourne en le glissant, un levier ou un curseur se tire, un interrupteur, une bascule ou un câble se touche. Lot 9 : dosage, pendule, lentille. Lot 11 : tous les autres (circuit RLC sur platine avec générateur et oscilloscope, presse d'essai avec comparateur, thermocycleur PCR, bras robot industriel, molécule, ADN, orrery, banc de tuyère, atelier d'amphore, planétaire de Hohmann, carte UAL à bascules, liaison radio, analyseur de modulation, réseau à câbles RJ45, tableau de bits CIDR, coffret RSA, porte de coffre). Un équipement sans pièce saisissable est refusé par le test du catalogue.
 
 ## Avancement
 
@@ -80,5 +78,6 @@ Un équipement peut être **fonctionnel** (le calcul est juste, la forme est sch
 |---|---|---|
 | 6 | 10 équipements, 9 laboratoires | livré |
 | 7 | + 10 équipements, + Physique et Bâtiment (20 / 11) | livré |
-| 9 | salle réaliste, panneau de commande 3D, 3 instruments réalistes | livré ; 17 instruments à refaire |
+| 9 | salle réaliste, panneau de commande 3D, 3 instruments réalistes | livré |
+| 11 | les 17 autres instruments refaits en réaliste, avec pièces saisissables | livré |
 | suivants | un lot = environ dix équipements ⬜ de cette liste, par ordre de priorité de l'université | à planifier avec les enseignants |

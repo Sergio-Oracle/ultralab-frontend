@@ -540,12 +540,21 @@ export class Stage {
     const { eq, spec } = h;
     const pspec = eq.params.find((q) => q.id === spec.param);
     if (!pspec) return false;
+    if (spec.press) {
+      // bouton : un appui change la valeur, aucun glissé
+      const nv = spec.press(this.valuesOf(eq));
+      if (nv !== null) eq.setParam(spec.param, nv);
+      this.setHandleHover(h);
+      this.touched.add(eq.id);
+      return true;
+    }
     const grabbed = spec.grabValue?.();
     if (grabbed != null) eq.setParam(spec.param, grabbed);
     const v0 = eq.getParam(spec.param);
     const [a, b] = spec.track(this.valuesOf(eq));
     const dir = this.screenOf(eq, b).sub(this.screenOf(eq, a));
     if (dir.lengthSq() < 1e-6) return false;
+    if (spec.reach) dir.setLength(spec.reach);
     spec.hold?.(true);
     this.setHandleHover(h);
     this.handleDrag = { hand, eq, spec, v0, p0: this.pointerOf(x, y), dir, ends: spec.ends ?? [pspec.min, pspec.max] };

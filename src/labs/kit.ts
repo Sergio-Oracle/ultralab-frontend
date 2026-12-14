@@ -52,12 +52,19 @@ export interface HandleSpec {
   param: string;
   /** Positions de la pièce pour deux valeurs du paramètre (par défaut min puis max) : donnent le sens et la course du glissé. Repère du contenu. */
   track: (v: Values) => [THREE.Vector3, THREE.Vector3];
+  /** Course du glissé à l'écran pour parcourir tout l'intervalle, en demi-hauteurs d'écran (1 = la moitié de l'écran). Par défaut : la longueur de `track`. */
+  reach?: number;
   /** Valeurs du paramètre aux deux extrémités de `track`. */
   ends?: [number, number];
   /** Valeur de départ du glissé, si elle diffère du paramètre (le pendule en mouvement, par exemple). */
   grabValue?: () => number | null;
   /** Début et fin de la saisie (figer le mouvement pendant qu'on tient la pièce). */
   hold?: (on: boolean) => void;
+  /**
+   * Pièce à bouton (interrupteur, touche, bascule) : un appui suffit, sans glissé. Reçoit les valeurs courantes
+   * et renvoie la nouvelle valeur du paramètre (ou null pour ne rien changer).
+   */
+  press?: (v: Values) => number | null;
 }
 
 export interface Equipment extends SceneObject {
@@ -158,7 +165,7 @@ export function createEquipment(spec: Spec): Equipment {
   const ctx: BuildCtx = {
     group: content,
     track,
-    label(text, height, color = "#e6f1f8") {
+    label(text, height, color = "#12202b") {
       const canvas = document.createElement("canvas");
       canvas.width = 512;
       canvas.height = 128;
@@ -166,6 +173,10 @@ export function createEquipment(spec: Spec): Equipment {
       g.font = "600 64px system-ui, sans-serif";
       g.textAlign = "center";
       g.textBaseline = "middle";
+      g.lineJoin = "round";
+      g.lineWidth = 12;
+      g.strokeStyle = "rgba(255,255,255,0.92)"; // liseré clair : lisible sur la faïence comme sur un écran sombre
+      g.strokeText(text, 256, 64, 500);
       g.fillStyle = color;
       g.fillText(text, 256, 64, 500);
       const tex = track(new THREE.CanvasTexture(canvas));

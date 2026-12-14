@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { COLORS, type BuildCtx, type Spec, type Values } from "../kit";
+import { COLORS, type BuildCtx, type HandleSpec, type Spec, type Values } from "../kit";
+import { at, block, cyl, knob, roundedBox, setKnob } from "../parts";
 import { dynLine, plotFrame, sci, sphere } from "../plot";
 import { ber, constellation, dbToLin, SCHEMES, ser, shannonLimitDb, simulate } from "../sim/modulation";
 
@@ -18,9 +19,9 @@ export const modulationLab: Spec = {
   blurb: "Des symboles BPSK, QPSK, 16-QAM ou 64-QAM traversent un canal bruité. À gauche, ce que le récepteur reçoit (rouge : symbole mal décidé) ; à droite, le taux d'erreur théorique selon le rapport signal/bruit.",
   experiment:
     "Monte le rapport Eb/N0 : le nuage se resserre et les points rouges disparaissent. Pour un même taux d'erreur, de combien de dB la 64-QAM exige-t-elle plus que la BPSK ? Compare le débit gagné à la limite de Shannon : quelle marge reste-t-il ?",
-  size: [7.2, 3.6, 0.6],
-  center: [0.15, 0.2, 0],
-  fit: 3.6,
+  size: [7.6, 4.9, 0.8],
+  center: [0.1, -0.3, 0],
+  fit: 4.0,
   params: [
     { id: "scheme", label: "Modulation", min: 0, max: SCHEMES.length - 1, step: 1, value: 2, options: SCHEMES.map((s) => s.name) },
     { id: "snr", label: "Rapport Eb/N0", min: 0, max: 20, step: 0.5, value: 12, unit: "dB" },
@@ -28,6 +29,20 @@ export const modulationLab: Spec = {
   ],
   build(ctx: BuildCtx) {
     const { group, mat, label } = ctx;
+    // analyseur de signaux de paillasse : boîtier, écran clair, commandes en bas
+    group.add(at(roundedBox(ctx, 7.6, 4.9, 0.4, 0.14, ctx.plastic(0xdde3e7, 0.5)), 0.1, -0.3, -0.27));
+    group.add(at(block(ctx, 7.3, 3.85, 0.02, ctx.plastic(0xf8fafb, 0.9)), 0.1, 0.08, -0.04));
+    group.add(at(block(ctx, 7.3, 0.04, 0.03, ctx.plastic(0x006fcc, 0.6)), 0.1, -2.0, -0.03));
+    const CTL = [
+      { id: "scheme", label: "Modulation", x: -2.4, y: -2.4 },
+      { id: "snr", label: "Eb/N0", x: -0.8, y: -2.4 },
+    ];
+    const knobs = CTL.map((q) => at(knob(ctx, 0.24, 0.14), q.x, q.y, -0.05));
+    group.add(...knobs);
+    CTL.forEach((q) => group.add(at(label(q.label, 0.2), q.x + 1.0, q.y, 0.03)));
+    const btn = at(cyl(ctx, 0.2, 0.22, 0.12, ctx.plastic(0x006fcc, 0.4)), 1.2, -2.4, 0.0);
+    btn.rotation.x = Math.PI / 2;
+    group.add(btn, at(label("Nouveau tirage", 0.2), 2.45, -2.4, 0.08));
     group.add(plotFrame(ctx, CX - CR, -CR, CX + CR, CR, 2, 2));
     group.add(plotFrame(ctx, BX0, BY0, BX1, BY1, 4, 4));
     const ideal = Array.from({ length: 64 }, () => sphere(ctx, 0.035, mat(COLORS.white, { emissive: 0x666666 })));
@@ -61,10 +76,20 @@ export const modulationLab: Spec = {
     const sTag = label("Shannon", 0.17, "#e5604d");
     group.add(sTag);
 
+    const P = (x: number, y: number) => new THREE.Vector3(x, y, 0.03);
+    const handles: HandleSpec[] = [
+      { id: "modulation", label: "Bouton « Modulation » : tourne pour changer de schéma", parts: [knobs[0]], param: "scheme", track: () => [P(CTL[0].x, CTL[0].y), P(CTL[0].x + 1, CTL[0].y)], reach: 0.8 },
+      { id: "snr", label: "Bouton « Eb/N0 » : tourne pour régler le bruit", parts: [knobs[1]], param: "snr", track: () => [P(CTL[1].x, CTL[1].y), P(CTL[1].x + 1, CTL[1].y)], reach: 0.8 },
+      { id: "point-de-fonctionnement", label: "Point de fonctionnement : glisse-le le long de l'axe en dB", parts: [dot], param: "snr", track: () => [P(bx(0), 0), P(bx(20), 0)], reach: 0.9 },
+      { id: "tirage", label: "Bouton : un nouveau tirage de bruit", parts: [btn], param: "draw", track: () => [P(1.2, -2.4), P(2.2, -2.4)], press: (v) => (v.draw % 99) + 1 },
+    ];
     let M = 16, snr = 12, draw = 1, received = simulate(16, dbToLin(12), NS, 1);
     return {
+      handles,
       apply(v: Values) {
         const s = SCHEMES[v.scheme];
+        setKnob(knobs[0], v.scheme / (SCHEMES.length - 1));
+        setKnob(knobs[1], v.snr / 20);
         M = s.M;
         snr = v.snr;
         draw = v.draw;

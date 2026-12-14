@@ -91,6 +91,15 @@ describe("catalogue", () => {
           expect(h.parts.length, `${h.id} : pièces`).toBeGreaterThan(0);
           expect(h.label.length).toBeGreaterThan(8);
           const vals = Object.fromEntries(e.params.map((q) => [q.id, e.getParam(q.id)]));
+          if (h.press) {
+            // bouton : la valeur proposée reste dans le paramètre, quel que soit l'état de départ
+            for (let i = 0; i < p!.max - p!.min + 2; i++) {
+              const nv = h.press(Object.fromEntries(e.params.map((q) => [q.id, e.getParam(q.id)])));
+              expect(nv, `${h.id} : valeur`).not.toBeNull();
+              expect(e.setParam(h.param, nv!)).toBe(nv);
+            }
+            continue;
+          }
           const [a, b] = h.track(vals);
           expect(a.distanceTo(b), `${h.id} : course du glissé`).toBeGreaterThan(0.5);
           for (const c of [a, b]) expect(Number.isFinite(c.x + c.y + c.z)).toBe(true);
@@ -121,6 +130,7 @@ describe("catalogue", () => {
 describe("pièces saisissables des instruments réalistes", () => {
   it("le dosage, le pendule et la lentille ont leurs pièces", () => {
     expect(build("dosage").handles.map((h) => h.id)).toEqual(["robinet"]);
+    expect(build("rlc").handles.map((h) => h.id)).toEqual(["R", "L", "C", "f", "V"]);
     expect(build("pendule").handles.map((h) => h.id)).toEqual(["masse", "noix"]);
     expect(build("lentille").handles.map((h) => h.id)).toEqual(["objet", "lentille"]);
   });
@@ -200,9 +210,11 @@ describe("mesures cohérentes avec les modèles", () => {
   it("molécule : le nombre de formes suit la molécule (atomes + liaisons)", () => {
     const e = build("molecule");
     const nb = [3 + 2, 3 + 2, 5 + 4, 4 + 3];
+    e.setParam("mol", 0);
+    const socle = counts(e) - nb[0]; // socle, potence et boutons : fixes
     nb.forEach((n, i) => {
       e.setParam("mol", i);
-      expect(counts(e)).toBe(n + 1); // + cadre
+      expect(counts(e)).toBe(n + socle);
     });
     e.dispose();
   });

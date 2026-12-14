@@ -2,6 +2,8 @@
 
 import { useRef, useState } from "react";
 import type { LabController } from "@/lab/controller";
+import { LABS } from "@/labs/kit";
+import { ROOM_ORDER, ROOM_THEMES } from "@/three/rooms";
 import { BACKDROP_COLORS, DEFAULT_BACKDROP, imageToDataUrl, type Backdrop, type BackdropKind } from "@/three/backdrop";
 import styles from "./lab.module.css";
 
@@ -17,6 +19,7 @@ export function BackdropMenu({ ctl, value, onClose }: { ctl: LabController; valu
   const file = useRef<HTMLInputElement>(null);
   const [err, setErr] = useState("");
   const set = (patch: Partial<Backdrop>) => ctl.setBackdrop({ ...value, ...patch });
+  const roomName = value.room === "auto" ? null : ROOM_THEMES[value.room];
   const needsColor = value.kind === "uni" || value.kind === "quadrille";
 
   const pick = async (f: File | undefined) => {
@@ -51,6 +54,29 @@ export function BackdropMenu({ ctl, value, onClose }: { ctl: LabController; valu
           </button>
         ))}
       </div>
+      {value.kind === "salle" && (
+        <>
+          <div className={styles.kinds} role="radiogroup" aria-label="Salle de TP">
+            <button type="button" role="radio" aria-checked={value.room === "auto"} className={`${styles.chipBtn} ${styles.chipSm} ${value.room === "auto" ? styles.chipOn : ""}`} onClick={() => set({ room: "auto" })}>
+              Selon l'instrument
+            </button>
+            {ROOM_ORDER.map((id) => (
+              <button key={id} type="button" role="radio" aria-checked={value.room === id} className={`${styles.chipBtn} ${styles.chipSm} ${value.room === id ? styles.chipOn : ""}`} onClick={() => set({ room: id })}>
+                {LABS.find((l) => l.id === id)?.name ?? id}
+              </button>
+            ))}
+          </div>
+          <p className={styles.fine}>
+            {roomName ? (
+              <>
+                <b>{roomName.name}</b> : {roomName.blurb}.
+              </>
+            ) : (
+              "La salle change toute seule selon le domaine de l'instrument que tu poses."
+            )}
+          </p>
+        </>
+      )}
       {needsColor && (
         <div className={styles.swatches} aria-label="Couleur du fond">
           {BACKDROP_COLORS.map((c) => (

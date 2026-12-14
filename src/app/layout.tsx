@@ -3,16 +3,16 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "SPATIAL AI — Laboratoires virtuels que l'on manipule à la main",
+  title: "ManipLab — Laboratoires virtuels que l'on manipule à la main",
   description:
     "Laboratoires virtuels en 3D pour l'Université Numérique Cheikh Hamidou Kane : robotique, physique, chimie, biologie, réseaux, cybersécurité, bâtiment. Dans le navigateur, avec la webcam. Libre (MIT).",
   openGraph: {
-    title: "SPATIAL AI — Laboratoires virtuels",
+    title: "ManipLab — Laboratoires virtuels",
     description: "Posez un équipement, réglez-le, mesurez, et manipulez-le du bout des doigts avec la webcam.",
     type: "website",
   },
   icons: {
-    icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23003c6e'/%3E%3Cpath d='M16 6l9 5v10l-9 5-9-5V11z' fill='none' stroke='%23fab40e' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M7 11l9 5 9-5M16 16v10' fill='none' stroke='%2317b3a3' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E",
+    icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23003c6e'/%3E%3Cpath d='M9.6 21.2h12.8l2 3.6c.5.9-.1 2-1.1 2H8.7c-1 0-1.6-1.1-1.1-2z' fill='%2317b3a3'/%3E%3Cpath d='M12.6 8.5h6.8M13.6 8.5v6.2l-5.5 10c-.6 1 .1 2.3 1.3 2.3h13.2c1.2 0 1.9-1.3 1.3-2.3l-5.5-10V8.5' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='23.5' cy='9' r='4.6' fill='none' stroke='%23fff' stroke-width='1.4'/%3E%3Ccircle cx='23.5' cy='9' r='2.5' fill='%23fab40e'/%3E%3C/svg%3E",
   },
 };
 

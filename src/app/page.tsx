@@ -1,3 +1,4 @@
+import { BrandMark, BrandName } from "@/brand";
 import Link from "next/link";
 import { CATALOG } from "@/labs/catalog";
 import { LABS } from "@/labs/kit";
@@ -45,7 +46,7 @@ export default function HomePage() {
       </section>
       <section className="section" id="pourquoi">
         <div className="wrap">
-          <h2>SPATIAL AI fait toucher la science</h2>
+          <h2>ManipLab fait toucher la science</h2>
           <p className="section-lead">Une plateforme pensée pour une université numérique : les étudiants manipulent, les chercheurs explorent, les enseignants n'ont rien à préparer.</p>
           <div className="pastels">
             <article className="pastel p-yellow reveal">
@@ -163,13 +164,13 @@ export default function HomePage() {
 <footer className="footer">
       <div className="wrap foot-grid">
         <div>
-          <Link className="brand" href="/"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#fff" /><path d="M16 6l9 5v10l-9 5-9-5V11z" fill="none" stroke="#003c6e" strokeWidth="2.4" strokeLinejoin="round" /><path d="M7 11l9 5 9-5M16 16v10" fill="none" stroke="#17b3a3" strokeWidth="2" strokeLinejoin="round" /></svg><span>SPATIAL <b>AI</b></span></Link>
+          <Link className="brand" href="/"><BrandMark size={28} onDark /><BrandName /></Link>
           <p>Laboratoires virtuels pour l'Université Numérique Cheikh Hamidou Kane (UN-CHK).</p>
         </div>
         <div><h3>Plateforme</h3><Link href="/lab">Laboratoire</Link><a href="#catalogue">Catalogue</a><a href="#fonctionnement">Fonctionnement</a></div>
         <div><h3>Projet</h3><a href="https://github.com/Sergio-Oracle/spatial-ai-frontend" rel="noopener">Code (front)</a><a href="https://github.com/Sergio-Oracle/spatial-ai-frontend/tree/main/docs" rel="noopener">Documentation</a><a href="https://github.com/Sergio-Oracle/spatial-ai-frontend/blob/main/LICENSE" rel="noopener">Licence MIT</a></div>
       </div>
-      <div className="wrap copy">© 2026 SPATIAL AI · Logiciel libre sous licence MIT</div>
+      <div className="wrap copy">© 2026 ManipLab · Logiciel libre sous licence MIT</div>
     </footer>
     </RevealRoot>
   );

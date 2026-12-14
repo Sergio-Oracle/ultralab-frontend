@@ -1,15 +1,21 @@
+import type { LabId } from "../labs/kit";
+
 /** Fond du laboratoire : réglable par l'utilisateur, mémorisé sur son poste. */
 export type BackdropKind = "salle" | "uni" | "quadrille" | "image";
 
 export interface Backdrop {
   kind: BackdropKind;
+  /** Salle de TP choisie : un domaine, ou « auto » (la salle du dernier instrument posé). */
+  room: LabId | "auto";
   /** Couleur du fond (uni, quadrillé), au format #rrggbb. */
   color: string;
   /** Image choisie par l'utilisateur (adresse de données), pour kind = "image". */
   image?: string;
 }
 
-export const DEFAULT_BACKDROP: Backdrop = { kind: "salle", color: "#eef3f7" };
+export const DEFAULT_BACKDROP: Backdrop = { kind: "salle", room: "auto", color: "#eef3f7" };
+
+const ROOMS: readonly string[] = ["auto", "robotique", "physique", "spatial", "chimie", "biologie", "archeologie", "informatique", "telecoms", "reseaux", "cybersecurite", "batiment"];
 
 /** Couleurs proposées d'office : toutes claires, pour bien voir la main et le matériel. */
 export const BACKDROP_COLORS: { name: string; color: string }[] = [
@@ -32,7 +38,8 @@ export function loadBackdrop(): Backdrop {
     if (!b.kind || !kinds.includes(b.kind)) return DEFAULT_BACKDROP;
     const color = typeof b.color === "string" && /^#[0-9a-f]{6}$/i.test(b.color) ? b.color : DEFAULT_BACKDROP.color;
     const image = typeof b.image === "string" && b.image.startsWith("data:image/") ? b.image : undefined;
-    return { kind: b.kind === "image" && !image ? "salle" : b.kind, color, image };
+    const room = (typeof b.room === "string" && ROOMS.includes(b.room) ? b.room : "auto") as Backdrop["room"];
+    return { kind: b.kind === "image" && !image ? "salle" : b.kind, room, color, image };
   } catch {
     return DEFAULT_BACKDROP;
   }

@@ -74,7 +74,7 @@ export class LabController {
     this.stage = new Stage(this.canvas);
     if (new URLSearchParams(location.search).get("salle") !== "0") {
       const saved = loadBackdrop();
-      if (saved.kind !== "salle") this.stage.setBackdrop(saved);
+      if (saved.kind !== "salle" || saved.room !== "auto") this.stage.setBackdrop(saved);
       this.store.set({ backdrop: saved });
     }
     this.stage.events = {
@@ -135,6 +135,7 @@ export class LabController {
     const eqs = this.equipment();
     if (this.active && !eqs.includes(this.active)) this.active = eqs.at(-1) ?? null;
     if (!this.active) this.active = eqs.at(-1) ?? null;
+    if (this.active) this.stage.hintLab(this.active.lab);
     this.store.set({
       equipment: eqs.map((e) => ({ id: e.id, name: e.name, key: e.key, lab: e.lab })),
       activeId: this.active?.id ?? null,
@@ -151,6 +152,7 @@ export class LabController {
       this.say(`Impossible de créer cet équipement : ${(e as Error).message}`, true);
       return;
     }
+    this.stage.hintLab(eq.lab);
     this.stage.add(eq, this.stage.narrow ? 0 : SLOTS[this.equipment().length % SLOTS.length]);
     this.active = eq;
     this.showPanel(eq);

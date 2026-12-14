@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent, type ReactNode } from "react";
+import { BrandMark, BrandName, BRAND } from "@/brand";
 import { CATALOG } from "@/labs/catalog";
 import { useAuth } from "@/lib/auth";
 import styles from "./auth.module.css";
@@ -13,15 +14,9 @@ export function AuthGate({ children }: { children: (account: { name: string; log
   return (
     <main className={styles.page}>
       <header className={styles.head}>
-        <Link href="/" className={styles.brand} aria-label="SPATIAL AI, accueil">
-          <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
-            <rect width="32" height="32" rx="7" fill="#003c6e" />
-            <path d="M16 6l9 5v10l-9 5-9-5V11z" fill="none" stroke="#fab40e" strokeWidth="2.4" strokeLinejoin="round" />
-            <path d="M7 11l9 5 9-5M16 16v10" fill="none" stroke="#17b3a3" strokeWidth="2" strokeLinejoin="round" />
-          </svg>
-          <span>
-            SPATIAL <b>AI</b>
-          </span>
+        <Link href="/" className={styles.brand} aria-label={`${BRAND.full}, accueil`}>
+          <BrandMark size={30} />
+          <BrandName />
         </Link>
         <Link href="/" className={styles.back}>
           ← Retour à l'accueil

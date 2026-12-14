@@ -5,16 +5,9 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { LabController } from "@/lab/controller";
 import { INITIAL } from "@/lab/store";
 import { BackdropMenu } from "./BackdropMenu";
+import { BrandMark, BrandName, BRAND } from "@/brand";
 import { Drawer } from "./Drawer";
 import styles from "./lab.module.css";
-
-const Logo = () => (
-  <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
-    <rect width="32" height="32" rx="7" fill="#003c6e" />
-    <path d="M16 6l9 5v10l-9 5-9-5V11z" fill="none" stroke="#fab40e" strokeWidth="2.4" strokeLinejoin="round" />
-    <path d="M7 11l9 5 9-5M16 16v10" fill="none" stroke="#17b3a3" strokeWidth="2" strokeLinejoin="round" />
-  </svg>
-);
 
 const noop = () => () => {};
 
@@ -49,11 +42,9 @@ export function LabApp({ account }: { account?: { name: string; logout: () => vo
       <div className={styles.stage} ref={host} />
 
       <header className={styles.top}>
-        <Link className={styles.brand} href="/" aria-label="SPATIAL AI, accueil">
-          <Logo />
-          <span>
-            SPATIAL <b>AI</b>
-          </span>
+        <Link className={styles.brand} href="/" aria-label={`${BRAND.full}, accueil`}>
+          <BrandMark size={28} />
+          <BrandName />
         </Link>
         <span className={styles.crumb}>Laboratoire virtuel · {state.equipment.find((e) => e.id === state.activeId)?.name ?? "paillasse vide"}</span>
         <span className={styles.spacer} />

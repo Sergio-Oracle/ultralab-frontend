@@ -5,6 +5,7 @@ import { applyOrbit, applyRoll, applySpin } from "./orbit";
 import { Panel3D } from "./panel3d";
 import { applyStudio, BENCH_Y, createRoom } from "./room";
 import { DEFAULT_BACKDROP, type Backdrop } from "./backdrop";
+import type { LabId } from "../labs/kit";
 
 interface Home {
   position: THREE.Vector3;
@@ -82,6 +83,7 @@ export class Stage {
   private disposeStudio: () => void = () => {};
   private backdrop: Backdrop = DEFAULT_BACKDROP;
   private flat = false;
+  private labHint: LabId = "chimie";
   private handleDrag: HandleDrag | null = null;
   private handleHover: { eq: Equipment; spec: HandleSpec } | null = null;
   private readonly off: (() => void)[] = [];
@@ -99,7 +101,7 @@ export class Stage {
     this.shadows = q.get("ombres") !== "0";
     this.disposeStudio = applyStudio(this.renderer, this.scene, this.shadows);
     this.flat = q.get("salle") === "0";
-    this.setBackdrop(q.get("salle") === "0" ? { kind: "uni", color: "#dde8ef" } : DEFAULT_BACKDROP);
+    this.setBackdrop(q.get("salle") === "0" ? { kind: "uni", room: "auto", color: "#dde8ef" } : DEFAULT_BACKDROP);
     // Souris : mêmes gestes que la main. Appui sur le panneau, une pièce ou l'équipement : on le règle, on le déplace ;
     // Maj ou bouton droit : on le tourne ; molette : on l'agrandit.
     const on = <K extends keyof HTMLElementEventMap>(t: EventTarget, type: K, fn: (e: HTMLElementEventMap[K]) => void, opts?: AddEventListenerOptions) => {
@@ -359,6 +361,13 @@ export class Stage {
     this.scene.background = null;
   }
 
+  /** Domaine de l'instrument en cours : avec la salle « auto », la salle de TP change pour lui correspondre. */
+  hintLab(lab: LabId): void {
+    if (lab === this.labHint) return;
+    this.labHint = lab;
+    if (this.backdrop.kind === "salle" && this.backdrop.room === "auto") this.setBackdrop(this.backdrop);
+  }
+
   get currentBackdrop(): Backdrop {
     return this.backdrop;
   }
@@ -370,7 +379,7 @@ export class Stage {
     this.backdrop = b;
     const shadows = this.shadows;
     if (b.kind === "salle") {
-      this.room = createRoom(this.scene, shadows);
+      this.room = createRoom(this.scene, shadows, b.room === "auto" ? this.labHint : b.room);
     } else {
       const res: { dispose(): void }[] = [];
       const group = new THREE.Group();

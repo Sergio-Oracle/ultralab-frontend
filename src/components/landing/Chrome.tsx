@@ -2,15 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { BrandMark, BrandName, BRAND } from "@/brand";
 import { useAuth } from "@/lib/auth";
-
-const Logo = ({ size = 30 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-    <rect width="32" height="32" rx="7" fill="#003c6e" />
-    <path d="M16 6l9 5v10l-9 5-9-5V11z" fill="none" stroke="#fab40e" strokeWidth="2.4" strokeLinejoin="round" />
-    <path d="M7 11l9 5 9-5M16 16v10" fill="none" stroke="#17b3a3" strokeWidth="2" strokeLinejoin="round" />
-  </svg>
-);
 
 /** Racine de l'accueil : porte la classe qui isole les styles et fait apparaître les blocs au défilement. */
 export function RevealRoot({ children }: { children: ReactNode }) {
@@ -105,11 +98,9 @@ export function SiteHeader() {
   return (
     <header className="site-header" id="top">
       <div className="wrap bar">
-        <Link className="brand" href="/" aria-label="SPATIAL AI, accueil">
-          <Logo />
-          <span>
-            SPATIAL <b>AI</b>
-          </span>
+        <Link className="brand" href="/" aria-label={`${BRAND.full}, accueil`}>
+          <BrandMark />
+          <BrandName />
         </Link>
         <button
           ref={burger}

@@ -1,5 +1,8 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import type { LabId } from "../labs/kit";
+import { ROOM_THEMES, type RoomKit } from "./rooms";
+import { bottle, canvasTex } from "./roomkit";
 
 /** Hauteur du plan de la paillasse : les équipements y sont posés. */
 export const BENCH_Y = -1.85;
@@ -32,42 +35,12 @@ export function applyStudio(renderer: THREE.WebGLRenderer, scene: THREE.Scene, s
   };
 }
 
-function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void, repeat?: [number, number]): THREE.CanvasTexture {
-  const c = document.createElement("canvas");
-  c.width = w;
-  c.height = h;
-  draw(c.getContext("2d")!);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  if (repeat) {
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(...repeat);
-  }
-  return t;
-}
-
-/** Bouteille de réactif : lathe (épaule, goulot) + bouchon. */
-function bottle(glass: THREE.Material, liquid: THREE.Material, cap: THREE.Material, r: number, h: number): THREE.Group {
-  const g = new THREE.Group();
-  const prof = [
-    [0, 0], [r * 0.92, 0], [r, h * 0.04], [r, h * 0.62], [r * 0.9, h * 0.76], [r * 0.38, h * 0.86], [r * 0.34, h * 0.98],
-  ].map(([x, y]) => new THREE.Vector2(x, y));
-  const body = new THREE.Mesh(new THREE.LatheGeometry(prof, 20), glass);
-  const fill = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.9, r * 0.9, h * 0.5, 20), liquid);
-  fill.position.y = h * 0.28;
-  const top = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.4, r * 0.4, h * 0.1, 16), cap);
-  top.position.y = h * 1.0;
-  body.castShadow = true;
-  g.add(fill, body, top);
-  return g;
-}
-
 /**
- * Salle de travaux pratiques : paillasse en résine, carrelage mural, fenêtre, étagère de réactifs, horloge, affiche de sécurité.
+ * Salle de travaux pratiques d'un domaine (voir `ROOM_THEMES`) : paillasse en résine, carrelage mural, fenêtre, étagère de réactifs, horloge, affiche de sécurité.
  * Le plan de travail est à `BENCH_Y` ; le mur du fond à z = −3,4. Tout est du maillage simple (peu coûteux), éclairé par l'environnement.
  */
-export function createRoom(scene: THREE.Scene, shadows: boolean): { group: THREE.Group; dispose(): void } {
+export function createRoom(scene: THREE.Scene, shadows: boolean, id: LabId = "chimie"): { group: THREE.Group; dispose(): void } {
+  const T = ROOM_THEMES[id];
   const group = new THREE.Group();
   group.name = "salle";
   const res: { dispose(): void }[] = [];
@@ -81,30 +54,16 @@ export function createRoom(scene: THREE.Scene, shadows: boolean): { group: THREE
     group.add(mesh);
     return mesh;
   };
-  scene.background = new THREE.Color(0x7f95a3);
+  scene.background = new THREE.Color(T.wall);
 
   // --- murs : faïence blanche à mi-hauteur, peinture au-dessus
   const WALL_Z = -3.4;
-  const tiles = canvasTex(
-    512,
-    512,
-    (g) => {
-      g.fillStyle = "#8d9ba3"; // joints
-      g.fillRect(0, 0, 512, 512);
-      for (let j = 0; j < 4; j++) {
-        for (let i = 0; i < 4; i++) {
-          g.fillStyle = (i + j) % 7 === 0 ? "#c4d0d6" : "#cfdadf";
-          g.fillRect(i * 128 + 3, j * 128 + 3, 122, 122);
-        }
-      }
-    },
-    [14, 5],
-  );
+  const tiles = canvasTex(512, 512, T.lower, T.lowerRepeat);
   keep(tiles);
-  const tileWall = new THREE.Mesh(keep(new THREE.PlaneGeometry(40, 5.4)), phys({ map: tiles, roughness: 0.18, clearcoat: 0.6, clearcoatRoughness: 0.2 }));
+  const tileWall = new THREE.Mesh(keep(new THREE.PlaneGeometry(40, 5.4)), phys({ map: tiles, roughness: 0.18, clearcoat: T.lowerGloss, clearcoatRoughness: 0.2 }));
   tileWall.position.set(0, -1.2 + 0.0, WALL_Z);
   tileWall.receiveShadow = true;
-  const paint = new THREE.Mesh(keep(new THREE.PlaneGeometry(40, 7)), std({ color: 0x7f95a3, roughness: 0.95 }));
+  const paint = new THREE.Mesh(keep(new THREE.PlaneGeometry(40, 7)), std({ color: T.wall, roughness: 0.95 }));
   paint.position.set(0, 4.9, WALL_Z);
   paint.receiveShadow = true;
   const rail = box(40, 0.07, 0.07, std({ color: 0xe9eef0, metalness: 0.2, roughness: 0.4 }), 0, 1.5, WALL_Z + 0.04);
@@ -117,9 +76,9 @@ export function createRoom(scene: THREE.Scene, shadows: boolean): { group: THREE
     std({
       map: keep(
         canvasTex(256, 256, (g) => {
-          g.fillStyle = "#68757c";
+          g.fillStyle = T.floor[0];
           g.fillRect(0, 0, 256, 256);
-          g.strokeStyle = "#5a666c";
+          g.strokeStyle = T.floor[1];
           g.lineWidth = 3;
           g.strokeRect(0, 0, 256, 256);
         }, [20, 15]),
@@ -133,14 +92,14 @@ export function createRoom(scene: THREE.Scene, shadows: boolean): { group: THREE
   group.add(floor);
 
   // --- paillasse : plan de travail en résine époxy noire, chant aluminium, caissons blancs
-  const top = box(40, 0.14, 3.8, phys({ color: 0x66737c, roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.4 }), 0, BENCH_Y - 0.07, -0.05);
+  const top = box(40, 0.14, 3.8, phys({ color: T.bench, roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.4 }), 0, BENCH_Y - 0.07, -0.05);
   top.castShadow = false;
   box(40, 0.05, 0.05, std({ color: 0xc4ccd1, metalness: 1, roughness: 0.3 }), 0, BENCH_Y - 0.13, 1.87, false);
   const doors = canvasTex(
     512,
     256,
     (g) => {
-      g.fillStyle = "#cfd6da";
+      g.fillStyle = T.cabinet;
       g.fillRect(0, 0, 512, 256);
       g.strokeStyle = "#b4bdc2";
       g.lineWidth = 4;
@@ -158,6 +117,7 @@ export function createRoom(scene: THREE.Scene, shadows: boolean): { group: THREE
   group.add(cab);
 
   // --- fenêtre (le ciel est une surface lumineuse : elle ne dépend d'aucune lumière)
+  if (T.classic || T.window) {
   const WIN = { x: -4.7, y: 2.9, w: 3.4, h: 2.6 };
   const sky = new THREE.Mesh(
     keep(new THREE.PlaneGeometry(WIN.w, WIN.h)),
@@ -189,7 +149,10 @@ export function createRoom(scene: THREE.Scene, shadows: boolean): { group: THREE
   // store vénitien relevé aux deux tiers
   for (let i = 0; i < 6; i++) box(WIN.w, 0.045, 0.05, std({ color: 0xdfe4e6, roughness: 0.6 }), WIN.x, WIN.y + WIN.h / 2 - 0.1 - i * 0.1, WALL_Z + 0.1, false);
 
+  }
+
   // --- étagère de réactifs
+  if (T.classic) {
   const glass = phys({ color: 0xcfe6ee, transparent: true, opacity: 0.38, roughness: 0.06, clearcoat: 1, depthWrite: false });
   const amber = phys({ color: 0x8a4b12, transparent: true, opacity: 0.8, roughness: 0.1, depthWrite: false });
   const caps = [std({ color: 0x1d2a33, roughness: 0.5 }), std({ color: 0xc8553d, roughness: 0.5 }), std({ color: 0x2f7fb8, roughness: 0.5 })];
@@ -211,6 +174,8 @@ export function createRoom(scene: THREE.Scene, shadows: boolean): { group: THREE
     group.add(b);
     b.traverse((o) => ((o as THREE.Mesh).isMesh ? ((o as THREE.Mesh).castShadow = true) : 0));
     keep({ dispose: () => b.traverse((o) => (o as THREE.Mesh).geometry?.dispose()) });
+  }
+
   }
 
   // --- horloge
@@ -256,6 +221,7 @@ export function createRoom(scene: THREE.Scene, shadows: boolean): { group: THREE
   group.add(clock);
 
   // --- affiche de sécurité
+  if (T.classic) {
   const poster = new THREE.Mesh(
     keep(new THREE.PlaneGeometry(1.35, 1.8)),
     keep(
@@ -289,6 +255,40 @@ export function createRoom(scene: THREE.Scene, shadows: boolean): { group: THREE
   );
   poster.position.set(-8.1, 2.6, WALL_Z + 0.02);
   group.add(poster);
+
+  }
+
+  // --- décor propre au domaine
+  const kit: RoomKit = {
+    group,
+    WALL_Z,
+    BENCH_Y,
+    shadows,
+    keep,
+    std,
+    phys,
+    box,
+    panel(w, h, px, py, x, y, draw, z = WALL_Z + 0.075) {
+      const tex = keep(canvasTex(px, py, (g) => draw(g, px, py)));
+      const m = new THREE.Mesh(keep(new THREE.PlaneGeometry(w, h)), keep(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })));
+      m.position.set(x, y, z);
+      group.add(m);
+      return m;
+    },
+    shelf(x0, x1, y) {
+      const w = x1 - x0;
+      box(w, 0.09, 0.62, std({ color: 0xcdb48d, roughness: 0.7 }), (x0 + x1) / 2, y, WALL_Z + 0.34);
+      for (const x of [x0 + 0.1, x1 - 0.1]) box(0.07, 0.62, 0.6, std({ color: 0x8e9ba3, metalness: 0.7, roughness: 0.4 }), x, y - 0.33, WALL_Z + 0.31, false);
+      return y + 0.045;
+    },
+    mesh(geo, m, x, y, z) {
+      const o = new THREE.Mesh(geo, m);
+      o.position.set(x, y, z);
+      group.add(o);
+      return o;
+    },
+  };
+  T.decor?.(kit);
 
   // --- éclairage : une source principale à ombres douces, le reste vient de l'environnement
   const key = new THREE.DirectionalLight(0xfff4e6, 3.0);

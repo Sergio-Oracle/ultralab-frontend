@@ -43,7 +43,7 @@ export function Announce({ count, labs }: { count: number; labs: number }) {
   const [hidden, setHidden] = useState(false);
   useEffect(() => {
     try {
-      if (sessionStorage.getItem("spatial.announce") === "x") setHidden(true);
+      if (sessionStorage.getItem("ultralab.announce") === "x") setHidden(true);
     } catch {
       /* stockage indisponible : l'annonce reste affichée */
     }
@@ -63,7 +63,7 @@ export function Announce({ count, labs }: { count: number; labs: number }) {
           onClick={() => {
             setHidden(true);
             try {
-              sessionStorage.setItem("spatial.announce", "x");
+              sessionStorage.setItem("ultralab.announce", "x");
             } catch {
               /* ignoré */
             }

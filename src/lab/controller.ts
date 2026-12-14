@@ -102,7 +102,7 @@ export class LabController {
 
     // Accès de test (?debug=1) : injecte des mains synthétiques dans le vrai moteur et la vraie scène, sans caméra réelle.
     if (new URLSearchParams(location.search).get("debug") === "1") {
-      (window as unknown as { __spatial: unknown }).__spatial = {
+      (window as unknown as { __ultralab: unknown }).__ultralab = {
         stage: this.stage,
         engine: this.engine,
         controller: this,
@@ -450,6 +450,6 @@ export class LabController {
     for (const t of this.fistTimers.values()) clearTimeout(t);
     this.stage.dispose();
     this.canvas.remove();
-    delete (window as unknown as { __spatial?: unknown }).__spatial;
+    delete (window as unknown as { __ultralab?: unknown }).__ultralab;
   }
 }

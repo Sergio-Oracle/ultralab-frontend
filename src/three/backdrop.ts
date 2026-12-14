@@ -27,11 +27,12 @@ export const BACKDROP_COLORS: { name: string; color: string }[] = [
   { name: "Gris foncé", color: "#3a4650" },
 ];
 
-const KEY = "spatial.fond";
+const KEY = "ultralab.fond";
+const OLD_KEY = "spatial.fond"; // ancien nom (avant UltraLab) : lu une fois pour garder le choix de l'utilisateur
 
 export function loadBackdrop(): Backdrop {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(KEY) ?? localStorage.getItem(OLD_KEY);
     if (!raw) return DEFAULT_BACKDROP;
     const b = JSON.parse(raw) as Partial<Backdrop>;
     const kinds: BackdropKind[] = ["salle", "uni", "quadrille", "image"];

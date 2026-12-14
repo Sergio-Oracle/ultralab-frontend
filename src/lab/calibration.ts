@@ -1,6 +1,7 @@
 import { Calibrator, DEFAULT_BOX, parseStoredBox, type ControlBox, type GestureEngine } from "../gesture-engine";
 
-const STORAGE_KEY = "spatial-ai.controlBox.v1";
+const STORAGE_KEY = "ultralab.controlBox.v1";
+const OLD_KEY = "spatial-ai.controlBox.v1"; // ancien nom (avant UltraLab) : lu une fois pour ne pas perdre la calibration
 
 const same = (a: ControlBox, b: ControlBox) => a.x0 === b.x0 && a.x1 === b.x1 && a.y0 === b.y0 && a.y1 === b.y1;
 
@@ -8,7 +9,7 @@ const same = (a: ControlBox, b: ControlBox) => a.x0 === b.x0 && a.x1 === b.x1 &&
 const store = {
   read: (): string | null => {
     try {
-      return localStorage.getItem(STORAGE_KEY);
+      return localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(OLD_KEY);
     } catch {
       return null;
     }

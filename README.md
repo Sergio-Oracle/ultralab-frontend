@@ -46,7 +46,7 @@ L'inférence s'exécute dans **ton** navigateur : les mesures reflètent donc to
 
 ## Test sans caméra
 
-Avec `?debug=1`, la page expose `window.__spatial` (`stage`, `engine`, `controller`, `feed(mains, t)`, `freeze(bool)`) pour injecter des mains synthétiques dans le vrai moteur et la vraie scène. Cela sert aux tests de bout en bout automatiques ; ne l'active pas en production.
+Avec `?debug=1`, la page expose `window.__ultralab` (`stage`, `engine`, `controller`, `feed(mains, t)`, `freeze(bool)`) pour injecter des mains synthétiques dans le vrai moteur et la vraie scène. Cela sert aux tests de bout en bout automatiques ; ne l'active pas en production.
 
 ## Comparer les réglages
 

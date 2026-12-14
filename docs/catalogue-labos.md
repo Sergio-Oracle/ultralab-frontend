@@ -45,12 +45,19 @@ Légende : ✅ fourni · ⬜ prévu.
 
 ### Informatique
 - ✅ Unité arithmétique et logique 8 bits (exact)
+- ✅ Serveur rack 2U et grappe RAID 0/1/5/6/10 : capacité, pannes de disques à chaud, reconstruction, IOPS (exact pour la capacité et la tolérance ; débits simplifiés)
+- ✅ Commutateur Ethernet 24 ports : apprentissage MAC, inondation, diffusion, VLAN (exact, sans STP ni trunk)
+- ⬜ Baie de brassage et onduleur (autonomie) · ⬜ Routeur et pare-feu à ACL · ⬜ Serveur : charge, température, ventilateurs · ⬜ Stockage SAN/NAS et sauvegardes
 - ⬜ Algorithmes de tri (comparaisons, échanges) · ⬜ Mémoire cache · ⬜ Automates et machine de Turing · ⬜ Pipeline d'un processeur
 
 ### Télécommunications
 - ✅ Liaison radio point à point (espace libre + parabole, simplifié)
+- ✅ Terminal VSAT et satellite géostationnaire : azimut, élévation, distance exacts, bilan en bandes C, Ku, Ka, pluie, modcod DVB-S2 (simplifié : pluie en un seul trajet, 4 km de hauteur)
+- ✅ Pont radio 5 / 24 / 60 GHz de classe airFiber : zone de Fresnel, bombement terrestre, obstacle en lame de couteau, pluie, oxygène, débit (simplifié)
+- ✅ Liaison en fibre optique et OTDR : budget de puissance de modules 10 Gbit/s, soudures, connecteurs, trace, cassure (la dispersion n'est pas modélisée : signalée seulement par la portée normalisée)
+- ✅ Antenne réseau à pointage électronique : facteur de réseau, dépointage, pondération, lobes de réseau (exact pour un réseau linéaire d'éléments isotropes)
 - ✅ Modulation numérique et bruit (BPSK à 64-QAM, canal gaussien, théorie + simulation)
-- ⬜ Réseau d'antennes et diagramme de rayonnement · ⬜ Bilan de liaison en fibre optique · ⬜ Multiplexage, OFDM · ⬜ Codage correcteur d'erreurs
+- ⬜ Antenne parabolique et cornet : diagramme 3D · ⬜ Station de base 4G/5G et couverture · ⬜ Réflectomètre de câble coaxial et analyseur de spectre · ⬜ Multiplexage, OFDM, WDM · ⬜ Codage correcteur d'erreurs
 
 ### Réseaux
 - ✅ Réseau routé avec pannes (Dijkstra)
@@ -70,7 +77,7 @@ Légende : ✅ fourni · ⬜ prévu.
 
 Un équipement peut être **fonctionnel** (le calcul est juste, la forme est schématique) ou **réaliste** (il ressemble à l'instrument de paillasse : matières, verrerie, appareils de mesure, afficheurs). Pièces communes : `src/labs/parts.ts` ; matières (verre, liquide, métal, plastique) : `BuildCtx` dans `kit.ts`.
 
-**Les 20 équipements sont réalistes** et ont des pièces saisissables (souris ou pincement) : un bouton se tourne en le glissant, un levier ou un curseur se tire, un interrupteur, une bascule ou un câble se touche. Lot 9 : dosage, pendule, lentille. Lot 11 : tous les autres (circuit RLC sur platine avec générateur et oscilloscope, presse d'essai avec comparateur, thermocycleur PCR, bras robot industriel, molécule, ADN, orrery, banc de tuyère, atelier d'amphore, planétaire de Hohmann, carte UAL à bascules, liaison radio, analyseur de modulation, réseau à câbles RJ45, tableau de bits CIDR, coffret RSA, porte de coffre). Un équipement sans pièce saisissable est refusé par le test du catalogue.
+**Les 26 équipements sont réalistes** et ont des pièces saisissables (souris ou pincement) : un bouton se tourne en le glissant, un levier ou un curseur se tire, un interrupteur, une bascule ou un câble se touche. Lot 9 : dosage, pendule, lentille. Lot 11 : tous les autres (circuit RLC sur platine avec générateur et oscilloscope, presse d'essai avec comparateur, thermocycleur PCR, bras robot industriel, molécule, ADN, orrery, banc de tuyère, atelier d'amphore, planétaire de Hohmann, carte UAL à bascules, liaison radio, analyseur de modulation, réseau à câbles RJ45, tableau de bits CIDR, coffret RSA, porte de coffre). Lot 14 : serveur RAID, commutateur, VSAT, pont radio, fibre et OTDR, antenne réseau. Un équipement sans pièce saisissable est refusé par le test du catalogue.
 
 ## Avancement
 
@@ -80,4 +87,5 @@ Un équipement peut être **fonctionnel** (le calcul est juste, la forme est sch
 | 7 | + 10 équipements, + Physique et Bâtiment (20 / 11) | livré |
 | 9 | salle réaliste, panneau de commande 3D, 3 instruments réalistes | livré |
 | 11 | les 17 autres instruments refaits en réaliste, avec pièces saisissables | livré |
+| 14 | + 6 équipements d'informatique et de télécoms (26 au total) ; recherche de technologies : [technologies-realisme.md](technologies-realisme.md) | livré |
 | suivants | un lot = environ dix équipements ⬜ de cette liste, par ordre de priorité de l'université | à planifier avec les enseignants |

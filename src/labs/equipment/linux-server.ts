@@ -1,17 +1,32 @@
 import * as THREE from "three";
-import { COLORS, type BuildCtx, type HandleSpec, type Spec } from "../kit";
+import { COLORS, type BuildCtx, type HandleSpec, type LabId, type Spec } from "../kit";
 import { at, block, display, knob, roundedBox, setKnob } from "../parts";
 import { bootLinux, type LinuxVM } from "../sim/linux";
 import { Term } from "../sim/term";
 
-const CMDS = ["uname -a", "uptime", "free", "ps", "ls /", "df", "cat /proc/cpuinfo", "dmesg | tail -5", "echo Bonjour depuis un vrai Linux"];
+export interface MachineOpts {
+  key: string;
+  name: string;
+  lab: LabId;
+  blurb: string;
+  experiment: string;
+  cmds: readonly string[];
+  /** Nom de la machine dans les messages (« Serveur », « Routeur »). */
+  who: string;
+  /** Texte de l'étiquette sous le bouton d'alimentation. */
+  powerLabel?: string;
+}
 
-export const linuxServer: Spec = {
-  key: "serveur-linux",
-  name: "Serveur Linux : console réelle",
-  lab: "informatique",
-  blurb: "Un vrai système Linux (noyau 6.8) qui démarre dans le navigateur, sur un PC x86 émulé par v86. Tu vois le journal de démarrage du noyau, puis tu tapes de vraies commandes : tout ce que tu lis est produit par Linux, pas par un script.",
-  experiment: "Allume le serveur et lis le journal de démarrage : quelle mémoire le noyau détecte-t-il ? Quand l'invite apparaît, lance « uname -a », « free », « ps » puis « ls / ». Active le clavier et crée un fichier : echo salut > /tmp/a puis cat /tmp/a. Éteins et rallume : le fichier existe-t-il encore ?",
+/** Une machine Linux réelle (v86) avec un pupitre de commandes toutes prêtes : serveur, routeur… */
+function linuxMachine(o: MachineOpts): Spec {
+  const CMDS = o.cmds;
+  return {
+
+  key: o.key,
+  name: o.name,
+  lab: o.lab,
+  blurb: o.blurb,
+  experiment: o.experiment,
   size: [9.8, 5.8, 2.4],
   center: [0.4, 2.2, 0.5],
   fit: 6.0,
@@ -48,7 +63,7 @@ export const linuxServer: Spec = {
     lDisk.position.set(2.15, 0.55, 1.2);
     group.add(lPower, lDisk);
     const btnPower = at(block(ctx, 0.36, 0.36, 0.1, ctx.plastic(0x1f8f5a, 0.4)), 2.1, 0.25, 1.22);
-    group.add(btnPower, at(label("Alimentation", 0.17), 2.1, -0.08, 1.3));
+    group.add(btnPower, at(label(o.powerLabel ?? "Alimentation", 0.17), 2.1, -0.08, 1.3));
     // clavier à poser devant
     const kbd = at(block(ctx, 3.4, 0.1, 1.0, ctx.plastic(0xc9d1d6, 0.5)), -0.9, -0.2, 1.7);
     kbd.rotation.x = -0.12;
@@ -104,7 +119,7 @@ export const linuxServer: Spec = {
           g.fillStyle = "#6f8ea3";
           g.textAlign = "center";
           g.font = `600 ${H * 0.06}px system-ui, sans-serif`;
-          g.fillText("Serveur éteint", W / 2, H * 0.42);
+          g.fillText(`${o.who} éteint`, W / 2, H * 0.42);
           g.font = `500 ${H * 0.04}px system-ui, sans-serif`;
           g.fillText("Appuie sur le bouton d'alimentation", W / 2, H * 0.52);
           return;
@@ -229,7 +244,7 @@ export const linuxServer: Spec = {
       },
       readout() {
         return [
-          { label: "Serveur", value: !powered ? "éteint" : ready ? "en marche : invite de commande prête" : booting ? "démarrage du noyau en cours…" : "en marche" },
+          { label: o.who, value: !powered ? "éteint" : ready ? "en marche : invite de commande prête" : booting ? "démarrage du noyau en cours…" : "en marche" },
           { label: "Système", value: "Linux 6.8.12 (Buildroot), architecture x86 32 bits, 96 Mo de mémoire, émulé par v86" },
           { label: "Temps depuis l'allumage", value: powered ? `${Math.floor(up)} s` : "—" },
           { label: "Octets reçus de la console", value: bytes.toLocaleString("fr-FR") },
@@ -240,4 +255,42 @@ export const linuxServer: Spec = {
       },
     };
   },
-};
+  };
+}
+
+export const linuxServer: Spec = linuxMachine({
+  key: "serveur-linux",
+  name: "Serveur Linux : console réelle",
+  lab: "informatique",
+  blurb: "Un vrai système Linux (noyau 6.8) qui démarre dans le navigateur, sur un PC x86 émulé par v86. Tu vois le journal de démarrage du noyau, puis tu tapes de vraies commandes : tout ce que tu lis est produit par Linux, pas par un script.",
+  experiment: "Allume le serveur et lis le journal de démarrage : quelle mémoire le noyau détecte-t-il ? Quand l'invite apparaît, lance « uname -a », « free », « ps » puis « ls / ». Active le clavier et crée un fichier : echo salut > /tmp/a puis cat /tmp/a. Éteins et rallume : le fichier existe-t-il encore ?",
+  cmds: ["uname -a", "uptime", "free", "ps", "ls /", "df", "cat /proc/cpuinfo", "dmesg | tail -5", "echo Bonjour depuis un vrai Linux"],
+  who: "Serveur",
+});
+
+/** Routeur : la table de routage et les interfaces sont celles du vrai noyau Linux. Il n'y a pas de netfilter dans ce noyau : le filtrage est dans l'équipement « pare-feu à règles ». */
+export const linuxRouter: Spec = linuxMachine({
+  key: "routeur-linux",
+  name: "Routeur Linux : vraies commandes réseau",
+  lab: "reseaux",
+  blurb: "Un vrai Linux (noyau 6.8) fait office de routeur. Les commandes ip, route, ifconfig, sysctl, arp et ping s'exécutent dans le noyau : la table de routage, les adresses et le transfert de paquets sont réels. Ce noyau n'a pas de filtrage de paquets (iptables) : le filtrage se fait avec le pare-feu à règles du laboratoire.",
+  experiment: "Dans l'ordre : monte les interfaces, donne 192.168.1.1/24 à eth0 puis 10.1.1.1/24 à lo, regarde la table de routage. Ajoute la route vers 10.0.0.0/8 via 192.168.1.254, puis une route par défaut, demande par quelle route part 10.9.9.9 avec « ip route get ». Active le transfert IPv4 avec sysctl. Efface la route par défaut : que répond ping vers un réseau inconnu ?",
+  cmds: [
+    "ip link set lo up; ip link set eth0 up; ip addr",
+    "ip addr add 192.168.1.1/24 dev eth0",
+    "ip addr add 10.1.1.1/24 dev lo",
+    "ip route",
+    "route -n",
+    "ip route add 10.0.0.0/8 via 192.168.1.254",
+    "ip route add default via 192.168.1.254",
+    "ip route get 10.9.9.9",
+    "ip route del default",
+    "ping -c 2 10.1.1.1",
+    "ping -c 1 -W 1 172.16.0.1",
+    "sysctl net.ipv4.ip_forward",
+    "sysctl -w net.ipv4.ip_forward=1",
+    "arp -n",
+  ],
+  who: "Routeur",
+  powerLabel: "Alimentation",
+});

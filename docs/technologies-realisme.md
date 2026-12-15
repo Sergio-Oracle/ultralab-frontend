@@ -53,3 +53,14 @@ Les trois moteurs sont des modules séparés, chargés seulement quand on ouvre 
 ## Décision prise
 
 L'utilisateur a validé l'emploi de Rapier, ngspice-WebAssembly et v86 (14/12). Les trois sont libres de droits ; le noyau Linux est sous GPL-2.0, fourni par le projet v86.
+
+## Lot 16 : ce qui est réel et ce qui est un modèle
+
+| Équipement | Technologie | Remarque |
+|---|---|---|
+| Bras robot à pince | Rapier (réel) | doigts sur liaisons prismatiques à moteur limité en force ; la masse retenue suit 2·μ·F/g (mesuré par test) |
+| Routeur Linux | v86 + noyau Linux 6.8 (réel) | `ip`, `route`, `ifconfig`, `sysctl`, `arp`, `ping` : tables et interfaces du vrai noyau. Pas de netfilter dans l'image : pas d'iptables |
+| Pare-feu à règles | modèle TypeScript | ordre des règles, politique, suivi d'état ; n'exécute pas de vrai pare-feu |
+| 19 instruments à écran | modèles TypeScript testés | équations de manuel (gaz, Arrhenius, Nernst, Michaelis-Menten, Tsiolkovsky, Euler…), vrai SHA-256 |
+
+Pour un vrai iptables / nftables il faudrait un noyau construit avec netfilter (Buildroot) : décision à prendre avec l'université (taille de l'image et durée de construction).

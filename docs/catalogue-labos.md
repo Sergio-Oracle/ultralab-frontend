@@ -15,7 +15,10 @@ Légende : ✅ fourni · ⬜ prévu.
 
 ### Robotique
 - ✅ Bras à 3 axes avec cible (cinématique directe, exact)
-- ⬜ Bras à 6 axes et cinématique inverse · ⬜ Robot mobile différentiel · ⬜ Capteurs (ultrason, lidar 2D) · ⬜ Asservissement PID d'un moteur
+- ✅ Bras robot à pince : saisir et ranger des cubes (Rapier : doigts à moteur limité en force, frottement, cinématique inverse, cycle automatique ; la pince doit serrer assez : masse retenue ≤ 2·μ·F/g)
+- ✅ Banc d'asservissement : moteur et régulateur PID (deux retards, saturation de la commande, perturbation de charge ; simplifié)
+- ✅ Robot mobile à deux roues et capteur à ultrasons (modèle cinématique exact, capteur par lancer de rayon, évitement)
+- ⬜ Bras à 6 axes · ⬜ Lidar 2D
 
 ### Physique
 - ✅ Pendule simple (Runge-Kutta 4, exact aux erreurs numériques près)
@@ -25,35 +28,46 @@ Légende : ✅ fourni · ⬜ prévu.
 - ✅ Amplificateur à transistor bipolaire 2N2222 en émetteur commun (ngspice)
 - ✅ Circuit RLC série (régime sinusoïdal, exact)
 - ✅ Lentille mince, banc d'optique (paraxial, simplifié : pas d'aberrations)
-- ⬜ Piston à gaz (gaz parfait / van der Waals) · ⬜ Plan incliné et collisions · ⬜ Ondes : interférences, diffraction · ⬜ Circuits en courant continu (Kirchhoff), diode, transistor · ⬜ Champ électrique et magnétique
+- ✅ Cylindre à piston : gaz parfait et van der Waals (CO₂), isothermes, température critique (équation d'état ; le palier de liquéfaction n'est pas tracé par la construction de Maxwell)
+- ✅ Fentes d'Young : interférences et diffraction (champ lointain, exact)
+- ⬜ Circuits en courant continu (Kirchhoff) · ⬜ Champ électrique et magnétique
 
 ### Spatial
 - ✅ Orbite autour du Soleil (Kepler, exact)
 - ✅ Moteur-fusée, tuyère de Laval (isentropique 1D, γ constant : simplifié)
 - ✅ Transfert de Hohmann et équation de Tsiolkovsky (deux impulsions instantanées : simplifié)
-- ⬜ Fusée multi-étages et ascension · ⬜ Rentrée atmosphérique · ⬜ Couverture d'un satellite (LEO, GEO, Molniya) · ⬜ Constellation
+- ✅ Fusée à étages : montée verticale avec pesanteur variable, traînée, Max Q (simplifié : pas de rotation de la fusée ni de vent)
+- ⬜ Rentrée atmosphérique · ⬜ Couverture d'un satellite (LEO, GEO, Molniya) · ⬜ Constellation
 
 ### Chimie
 - ✅ Molécules : eau, CO₂, méthane, ammoniac (géométrie expérimentale)
 - ✅ Dosage acide-base à la burette (exact à 25 °C, solutions diluées)
-- ⬜ Piston de gaz réel · ⬜ Cinétique chimique et équilibre · ⬜ Pile électrochimique · ⬜ Spectres (IR, UV-visible) · ⬜ Verrerie et mélanges
+- ✅ Cinétique chimique : ordre 1 et 2, loi d'Arrhenius (exact pour les lois énoncées)
+- ✅ Pile Daniell : équation de Nernst, décharge accélérée (simplifié : résistance interne fixe, sans polarisation)
+- ⬜ Équilibre chimique · ⬜ Spectres (IR, UV-visible) · ⬜ Verrerie et mélanges
 
 ### Biologie
 - ✅ ADN, double hélice (forme B)
 - ✅ Thermocycleur PCR, série de dilutions (logistique, simplifié)
-- ⬜ Génétique : croisements de Mendel, Hardy-Weinberg · ⬜ Croissance bactérienne · ⬜ Enzymes (Michaelis-Menten) · ⬜ Électrophorèse sur gel · ⬜ Transcription et traduction
+- ✅ Croisements de Mendel et échiquier de Punnett, un ou deux gènes, tirage de 100 descendants (exact)
+- ✅ Dérive génétique et sélection (modèle de Wright-Fisher, aléatoire reproductible)
+- ✅ Cinétique enzymatique de Michaelis-Menten, inhibiteurs compétitif et non compétitif, Lineweaver-Burk (exact)
+- ⬜ Croissance bactérienne · ⬜ Électrophorèse sur gel · ⬜ Transcription et traduction
 
 ### Archéologie
 - ✅ Amphore, mesure de capacité (volume de révolution)
-- ⬜ Datation au carbone 14 · ⬜ Stratigraphie et coupe · ⬜ Mesure et photogrammétrie d'un site · ⬜ Typologie de poteries
+- ✅ Datation au carbone 14 : décroissance, incertitude de comptage, pollution (exact pour la décroissance ; pas de courbe d'étalonnage dendrochronologique)
+- ⬜ Stratigraphie et coupe · ⬜ Mesure et photogrammétrie d'un site · ⬜ Typologie de poteries
 
 ### Informatique
 - ✅ Unité arithmétique et logique 8 bits (exact)
 - ✅ Serveur rack 2U et grappe RAID 0/1/5/6/10 : capacité, pannes de disques à chaud, reconstruction, IOPS (exact pour la capacité et la tolérance ; débits simplifiés)
 - ✅ Serveur Linux : console réelle (v86, noyau 6.8, démarrage et commandes réelles, clavier réel)
 - ✅ Commutateur Ethernet 24 ports : apprentissage MAC, inondation, diffusion, VLAN (exact, sans STP ni trunk)
-- ⬜ Baie de brassage et onduleur (autonomie) · ⬜ Routeur et pare-feu à ACL · ⬜ Serveur : charge, température, ventilateurs · ⬜ Stockage SAN/NAS et sauvegardes
-- ⬜ Algorithmes de tri (comparaisons, échanges) · ⬜ Mémoire cache · ⬜ Automates et machine de Turing · ⬜ Pipeline d'un processeur
+- ✅ Algorithmes de tri : bulles, insertion, sélection, rapide, fusion (comptes exacts, animation)
+- ✅ Mémoire cache à ensembles, LRU, cinq motifs d'accès (exact pour un cache à une seule couche)
+- ⬜ Baie de brassage et onduleur (autonomie) · ⬜ Serveur : charge, température, ventilateurs · ⬜ Stockage SAN/NAS et sauvegardes
+- ⬜ Automates et machine de Turing · ⬜ Pipeline d'un processeur
 
 ### Télécommunications
 - ✅ Liaison radio point à point (espace libre + parabole, simplifié)
@@ -67,22 +81,29 @@ Légende : ✅ fourni · ⬜ prévu.
 ### Réseaux
 - ✅ Réseau routé avec pannes (Dijkstra)
 - ✅ Adressage IPv4 et sous-réseaux CIDR (exact)
-- ⬜ File d'attente M/M/1 · ⬜ Contrôle de congestion TCP · ⬜ Pare-feu et listes de contrôle · ⬜ VLAN
+- ✅ Routeur Linux à vraies commandes (v86 : ip, route, ifconfig, sysctl, arp, ping s'exécutent dans le vrai noyau ; ce noyau n'a pas de filtrage de paquets netfilter, donc pas d'iptables)
+- ✅ Pare-feu à règles : ordre des règles, politique par défaut, suivi de connexion (modèle TypeScript testé, pas du netfilter)
+- ✅ Contrôle de congestion TCP Reno (simplifié : un seul flux, pertes par débordement du tampon)
+- ⬜ File d'attente M/M/1 · ⬜ OSPF et BGP
 
 ### Cybersécurité
 - ✅ Coffre à code, force brute (entropie)
 - ✅ Chiffrement RSA (exact, très petits nombres : pédagogique)
-- ⬜ Hachage et effet d'avalanche (SHA-256) · ⬜ Chiffrements classiques et analyse de fréquences · ⬜ Analyse de journaux d'intrusion
+- ✅ Empreinte SHA-256 et effet d'avalanche (vrai SHA-256, vérifié sur les vecteurs officiels)
+- ✅ Chiffrements de César et de Vigenère, analyse de fréquences et indice de coïncidence
+- ⬜ Analyse de journaux d'intrusion
 
 ### Bâtiment
 - ✅ Poutre en flexion (Euler-Bernoulli, petites déformations, poids propre négligé : simplifié)
-- ⬜ Treillis · ⬜ Flambement d'un poteau (Euler) · ⬜ Thermique d'une paroi · ⬜ Béton armé · ⬜ Ensoleillement
+- ✅ Treillis de Warren : efforts des barres par l'équilibre des nœuds (exact pour un treillis isostatique à articulations parfaites)
+- ✅ Flambement d'un poteau : charge d'Euler, écrasement, appuis (acier ; section carrée pleine)
+- ⬜ Thermique d'une paroi · ⬜ Béton armé · ⬜ Ensoleillement
 
 ## Réalisme des instruments
 
 Un équipement peut être **fonctionnel** (le calcul est juste, la forme est schématique) ou **réaliste** (il ressemble à l'instrument de paillasse : matières, verrerie, appareils de mesure, afficheurs). Pièces communes : `src/labs/parts.ts` ; matières (verre, liquide, métal, plastique) : `BuildCtx` dans `kit.ts`.
 
-**Les 31 équipements sont réalistes** et ont des pièces saisissables (souris ou pincement) : un bouton se tourne en le glissant, un levier ou un curseur se tire, un interrupteur, une bascule ou un câble se touche. Lot 9 : dosage, pendule, lentille. Lot 11 : tous les autres (circuit RLC sur platine avec générateur et oscilloscope, presse d'essai avec comparateur, thermocycleur PCR, bras robot industriel, molécule, ADN, orrery, banc de tuyère, atelier d'amphore, planétaire de Hohmann, carte UAL à bascules, liaison radio, analyseur de modulation, réseau à câbles RJ45, tableau de bits CIDR, coffret RSA, porte de coffre). Lot 14 : serveur RAID, commutateur, VSAT, pont radio, fibre et OTDR, antenne réseau. Un équipement sans pièce saisissable est refusé par le test du catalogue.
+**Les 52 équipements ont des pièces saisissables** et ont des pièces saisissables (souris ou pincement) : un bouton se tourne en le glissant, un levier ou un curseur se tire, un interrupteur, une bascule ou un câble se touche. Lot 9 : dosage, pendule, lentille. Lot 11 : tous les autres (circuit RLC sur platine avec générateur et oscilloscope, presse d'essai avec comparateur, thermocycleur PCR, bras robot industriel, molécule, ADN, orrery, banc de tuyère, atelier d'amphore, planétaire de Hohmann, carte UAL à bascules, liaison radio, analyseur de modulation, réseau à câbles RJ45, tableau de bits CIDR, coffret RSA, porte de coffre). Lot 14 : serveur RAID, commutateur, VSAT, pont radio, fibre et OTDR, antenne réseau. Lot 15 : plan incliné, rail à coussin d'air, redresseur, transistor, serveur Linux. Lot 16 : bras à pince, routeur Linux et 19 instruments de paillasse à grand écran (gabarit `bench.ts`) : leur écran est un schéma ou une courbe tracée, pas encore une maquette 3D de l'instrument. Un équipement sans pièce saisissable est refusé par le test du catalogue.
 
 ## Avancement
 
@@ -94,4 +115,5 @@ Un équipement peut être **fonctionnel** (le calcul est juste, la forme est sch
 | 11 | les 17 autres instruments refaits en réaliste, avec pièces saisissables | livré |
 | 14 | + 6 équipements d'informatique et de télécoms (26 au total) ; recherche de technologies : [technologies-realisme.md](technologies-realisme.md) | livré |
 | 15 | + 5 équipements sur trois vrais moteurs : Rapier (plan incliné, chocs), ngspice (redresseur, transistor), v86 (serveur Linux) ; boutons rotatifs qui se tournent | livré |
+| 16 | + 21 équipements (52 au total) : bras robot à pince sous Rapier, routeur Linux à vraies commandes (v86), pare-feu à règles, et 19 instruments dans les 11 laboratoires | livré |
 | suivants | un lot = environ dix équipements ⬜ de cette liste, par ordre de priorité de l'université | à planifier avec les enseignants |

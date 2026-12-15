@@ -28,7 +28,10 @@ import { rectifier } from "./equipment/rectifier";
 import { bjtAmplifier } from "./equipment/bjt-amplifier";
 import { inclinedPlane } from "./equipment/inclined-plane";
 import { airTrack } from "./equipment/air-track";
-import { linuxServer } from "./equipment/linux-server";
+import { linuxServer, linuxRouter } from "./equipment/linux-server";
+import { motorPid, gasPiston, youngSlits, kinetics, daniellCell, enzymeKinetics, mendelCross, geneticDrift, stagedRocket, carbonDating } from "./equipment/bench-sciences";
+import { sortingBench, cacheBench, tcpBench, firewallBench, hashBench, classicCipher, trussBench, bucklingBench, diffDrive } from "./equipment/bench-systems";
+import { gripperArm } from "./equipment/gripper-arm";
 import { createEquipment, type Equipment, type LabId, type Spec } from "./kit";
 
 /** Tout le matériel virtuel fourni par la plateforme. Ajouter un équipement = ajouter un fichier dans equipment/ et l'inscrire ici. */
@@ -37,6 +40,9 @@ export const CATALOG: readonly Spec[] = [
   pendulum, rlcCircuit, thinLens, beamBending, acidBaseTitration, pcrThermocycler, hohmannTransfer, rsaKeys, subnetCalculator, modulationLab,
   raidServer, ethernetSwitch, vsatTerminal, radioBridge, fiberOtdr, antennaArray,
   rectifier, bjtAmplifier, inclinedPlane, airTrack, linuxServer,
+  motorPid, gasPiston, youngSlits, kinetics, daniellCell, enzymeKinetics, mendelCross, geneticDrift, stagedRocket, carbonDating,
+  gripperArm, linuxRouter,
+  sortingBench, cacheBench, tcpBench, firewallBench, hashBench, classicCipher, trussBench, bucklingBench, diffDrive,
 ];
 
 export const inLab = (lab: LabId): Spec[] => CATALOG.filter((s) => s.lab === lab);

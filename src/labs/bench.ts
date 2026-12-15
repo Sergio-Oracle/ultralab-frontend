@@ -26,10 +26,15 @@ export interface BenchDef<S> {
   draw(s: S, g: CanvasRenderingContext2D, W: number, H: number, v: Values): void;
   readout(s: S, v: Values): Reading[];
   /** Pièce 3D à droite du pupitre (moteur, piston, fentes…). */
-  prop?(ctx: BuildCtx, group: THREE.Group): { update?(s: S, v: Values): void; tick?(dt: number, s: S, v: Values): void };
+  prop?(ctx: BuildCtx, group: THREE.Group, s: S): { update?(s: S, v: Values): void; tick?(dt: number, s: S, v: Values): void; handles?: HandleSpec[] };
   /** Libération (moteurs externes, écouteurs). */
   dispose?(s: S): void;
 }
+
+/** Origine de la maquette 3D (dessus du socle) dans le repère de l'équipement. */
+export const PROP_ORIGIN = { x: 5.1, y: 0.3, z: 0.3 };
+/** Point de la maquette (repère local) → repère de l'équipement : pour les pièces saisissables. */
+export const P = (x: number, y: number, z = 0) => new THREE.Vector3(x + PROP_ORIGIN.x, y + PROP_ORIGIN.y, z + PROP_ORIGIN.z);
 
 export function bench<S>(d: BenchDef<S>): Spec {
   return {
@@ -38,9 +43,9 @@ export function bench<S>(d: BenchDef<S>): Spec {
     lab: d.lab,
     blurb: d.blurb,
     experiment: d.experiment,
-    size: [11, 5.2, 1.8],
-    center: [0.4, 2.2, 0.3],
-    fit: 6.4,
+    size: [11.4, 5.4, 3.2],
+    center: [1.65, 2.3, 0.3],
+    fit: 7.4,
     params: d.params,
     build(ctx: BuildCtx) {
       const { group, label, track } = ctx;
@@ -84,8 +89,14 @@ export function bench<S>(d: BenchDef<S>): Spec {
           handles.push({ id: `bouton-${p.id}`, label: `${p.label} : tourne le bouton`, parts: [m], param: p.id, track: sp(x, 0.55, 0.8), reach: 1 });
         }
       });
-      const prop = d.prop?.(ctx, group);
+      // socle et maquette 3D de l'instrument
+      group.add(at(roundedBox(ctx, 4.2, 0.3, 3.0, 0.08, grey), PROP_ORIGIN.x, 0.15, PROP_ORIGIN.z));
+      const pg = new THREE.Group();
+      pg.position.set(PROP_ORIGIN.x, PROP_ORIGIN.y, PROP_ORIGIN.z);
+      group.add(pg);
       const S = d.init();
+      const prop = d.prop?.(ctx, pg, S);
+      if (prop?.handles) handles.push(...prop.handles);
       track({ dispose: () => d.dispose?.(S) });
       let dirty = true;
       let last = 0;

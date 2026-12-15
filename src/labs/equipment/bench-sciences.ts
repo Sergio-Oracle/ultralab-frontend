@@ -1,14 +1,16 @@
 import * as THREE from "three";
+import { GENO, GENO_B, kOf, measure, parents, rocketOf } from "../sim/models";
+import { daniellProp, motorProp, pistonProp, reactorProp, spectroProp, youngProp } from "./props-a";
+import { driftProp, geigerProp, mendelProp, rocketProp } from "./props-b";
 import { bench, fmt, plot, title, txt } from "../bench";
-import { at, cyl, roundedBox } from "../parts";
 import { simulatePid } from "../sim/pid";
 import { criticalT, idealP, R as RGAS, vdwP } from "../sim/gas";
 import { fringe, intensity, wavelengthRgb } from "../sim/young";
 import { conc, daniell, F as FARADAY, halfLife } from "../sim/chem";
 import { velocity, type Inhibition } from "../sim/chem";
 import { cross, drift, hardyWeinberg, phenotypes, rng } from "../sim/genetics";
-import { deltaV, fly, G0, type Flight, type Stage } from "../sim/rocket";
-import { ageFromFraction, ageUncertainty, fractionLeft, HALF_LIFE } from "../sim/carbon";
+import { deltaV, fly, G0, type Flight } from "../sim/rocket";
+import { fractionLeft, HALF_LIFE } from "../sim/carbon";
 
 const COL = { a: "#4fc3f7", b: "#ffb74d", c: "#81c784", d: "#ef9a9a", dim: "#8fb3c8" };
 
@@ -27,6 +29,7 @@ export const motorPid = bench<PidState>({
     { id: "load", label: "Charge appliquée à 2 s", min: 0, max: 60, step: 1, value: 30, unit: "%" },
   ],
   short: { kp: "P", ki: "I", kd: "D", load: "Charge" },
+  prop: motorProp,
   init: () => ({ run: simulatePid({ kp: 4, ki: 8, kd: 0.06, tau1: 0.3, tau2: 0.1, setpoint: 100, loadAt: 2, load: 30 }), reveal: 0 }),
   update(s, v) {
     s.run = simulatePid({ kp: v.kp, ki: v.ki, kd: v.kd, tau1: 0.3, tau2: 0.1, setpoint: 100, loadAt: 2, load: v.load });
@@ -76,23 +79,7 @@ export const gasPiston = bench<GasState>({
   short: { model: "Modèle", T: "Temp.", V: "Volume", n: "Gaz" },
   init: () => ({}),
   update() {},
-  prop(ctx, group) {
-    const body = cyl(ctx, 0.62, 0.62, 2.6, ctx.glass(0.22, 0xcfe3ee), 36);
-    at(body, 4.2, 1.9, 0.2);
-    const base = at(roundedBox(ctx, 1.8, 0.3, 1.6, 0.08, ctx.metal(0x8a959c, 0.4)), 4.2, 0.45, 0.2);
-    const gas = cyl(ctx, 0.58, 0.58, 1, ctx.liquid(0xffb74d, 0.45), 32);
-    const piston = new THREE.Group();
-    piston.add(cyl(ctx, 0.6, 0.6, 0.16, ctx.metal(0xb0b8bd, 0.3), 32), at(cyl(ctx, 0.08, 0.08, 1.4, ctx.metal(0xb0b8bd, 0.3), 12), 0, 0.7, 0));
-    group.add(body, base, gas, piston);
-    return {
-      update(_s, v) {
-        const h = 2.4 * (v.V / V_MAX);
-        gas.scale.y = Math.max(0.02, h);
-        gas.position.set(4.2, 0.6 + h / 2, 0.2);
-        piston.position.set(4.2, 0.6 + h + 0.08, 0.2);
-      },
-    };
-  },
+  prop: pistonProp,
   draw(_s, g, W, H, v) {
     const n = v.n;
     const T = v.T;
@@ -142,6 +129,7 @@ export const youngSlits = bench<{ v: Record<string, number> }>({
     { id: "D", label: "Distance à l'écran", min: 0.5, max: 4, step: 0.1, value: 2, unit: "m" },
   ],
   short: { lam: "Couleur", d: "Écart", a: "Largeur", D: "Écran" },
+  prop: youngProp,
   init: () => ({ v: {} }),
   update(s, v) { s.v = v; },
   draw(_s, g, W, H, v) {
@@ -197,6 +185,7 @@ export const kinetics = bench<{ v: Record<string, number> }>({
     { id: "c0", label: "Concentration initiale", min: 0.5, max: 2, step: 0.1, value: 1, unit: "mol/L" },
   ],
   short: { T: "Temp.", Ea: "Ea", order: "Ordre", c0: "c₀" },
+  prop: reactorProp,
   init: () => ({ v: {} }),
   update(s, v) { s.v = v; },
   draw(_s, g, W, H, v) {
@@ -229,9 +218,6 @@ export const kinetics = bench<{ v: Record<string, number> }>({
   },
 });
 /** k(300 K) = 0,05 pour toute énergie d'activation : seule la sensibilité à T change. */
-function kOf(v: Record<string, number>) {
-  return 0.05 * Math.exp((-v.Ea * 1000 / RGAS) * (1 / v.T - 1 / 300));
-}
 
 /* ------------------------------------------------------------------ pile Daniell */
 interface CellState { zn: number; cu: number; on: boolean; t: number; hist: number[]; base: { zn: number; cu: number; T: number } }
@@ -249,6 +235,7 @@ export const daniellCell = bench<CellState>({
     { id: "go", label: "Brancher la résistance de 10 Ω", min: 0, max: 1, step: 1, value: 0 },
   ],
   short: { zn: "Zn²⁺", cu: "Cu²⁺", T: "Temp.", go: "Charge" },
+  prop: daniellProp,
   init: () => ({ zn: 1, cu: 1, on: false, t: 0, hist: [], base: { zn: 1, cu: 1, T: 298 } }),
   update(s, v, go) {
     if (go) s.on = v.go === 1;
@@ -330,13 +317,14 @@ export const enzymeKinetics = bench<{ v: Record<string, number> }>({
     { id: "s", label: "Substrat étudié", min: 0.5, max: 50, step: 0.5, value: 5, unit: "mM" },
   ],
   short: { km: "Km", inh: "Type", i: "[I]", s: "[S]" },
+  prop: spectroProp,
   init: () => ({ v: {} }),
   update(s, v) { s.v = v; },
   draw(_s, g, W, H, v) {
     const kinds: Inhibition[] = ["aucun", "compétitif", "non compétitif"];
     const kind = kinds[v.inh];
     const vel = (S: number, inh: Inhibition, I: number) => velocity(S, 100, v.km, I, 2, inh);
-    title(g, W, H, "Vitesse en fonction du substrat");
+    title(g, W, H, "Vitesse selon le substrat");
     const p = plot(g, { x: W * 0.09, y: H * 0.14, w: W * 0.42, h: H * 0.68 }, [0, 50], [0, 100], { xLabel: "substrat (mM)", yLabel: "vitesse", nx: 5, ny: 4 });
     const xs = Array.from({ length: 101 }, (_, i) => 0.25 + (i * 49.75) / 100);
     p.line(xs, xs.map((x) => vel(x, "aucun", 0)), COL.a, 3);
@@ -369,8 +357,6 @@ export const enzymeKinetics = bench<{ v: Record<string, number> }>({
 });
 
 /* ------------------------------------------------------------------ Mendel */
-const GENO = ["AA", "Aa", "aa"];
-const GENO_B = ["BB", "Bb", "bb"];
 interface MendelState { seed: number; draw: Map<string, number> | null; n: number }
 export const mendelCross = bench<MendelState>({
   key: "genetique-mendel",
@@ -387,6 +373,7 @@ export const mendelCross = bench<MendelState>({
     { id: "gotirage", label: "Tirer 100 descendants", min: 0, max: 1, step: 1, value: 0 },
   ],
   short: { two: "Gènes", p1a: "P1 A", p2a: "P2 A", p1b: "P1 B", p2b: "P2 B", gotirage: "Tirage" },
+  prop: mendelProp,
   init: () => ({ seed: 1, draw: null, n: 0 }),
   update(s, v, go) {
     if (go) {
@@ -464,9 +451,6 @@ export const mendelCross = bench<MendelState>({
     ];
   },
 });
-function parents(v: Record<string, number>): [string, string] {
-  return v.two === 1 ? [GENO[v.p1a] + GENO_B[v.p1b], GENO[v.p2a] + GENO_B[v.p2b]] : [GENO[v.p1a], GENO[v.p2a]];
-}
 void hardyWeinberg;
 
 /* ------------------------------------------------------------------ dérive */
@@ -483,6 +467,7 @@ export const geneticDrift = bench<{ seed: number; v: Record<string, number> }>({
     { id: "gonew", label: "Relancer l'expérience", min: 0, max: 1, step: 1, value: 0 },
   ],
   short: { N: "Effectif", p0: "Départ", s: "Avantage", gonew: "Relancer" },
+  prop: driftProp,
   init: () => ({ seed: 1, v: {} }),
   update(s, v, go) {
     if (go) s.seed++;
@@ -514,12 +499,6 @@ export const geneticDrift = bench<{ seed: number; v: Record<string, number> }>({
 });
 
 /* ------------------------------------------------------------------ fusée */
-const STAGE1 = { dry: 3000, fuel: 40000, isp: 290 };
-const STAGE2 = { dry: 800, fuel: 9000, isp: 345, thrust: 120e3 };
-function rocketOf(v: Record<string, number>): Stage[] {
-  const s1: Stage = { ...STAGE1, thrust: v.thrust * 1e3 };
-  return v.stages === 0 ? [{ ...s1, fuel: s1.fuel + STAGE2.fuel + STAGE2.dry - 200, dry: s1.dry }] : [s1, STAGE2];
-}
 export const stagedRocket = bench<{ flight: Flight; reveal: number; dv: number }>({
   key: "fusee-etages",
   name: "Fusée à étages : montée verticale",
@@ -533,6 +512,7 @@ export const stagedRocket = bench<{ flight: Flight; reveal: number; dv: number }
     { id: "air", label: "Atmosphère", min: 0, max: 1, step: 1, value: 0, options: ["Avec air", "Vide"] },
   ],
   short: { stages: "Étages", thrust: "Poussée", payload: "Charge", air: "Air" },
+  prop: rocketProp,
   init: () => ({ flight: fly(rocketOf({ stages: 1, thrust: 900 }), 500, { cdA: 3, dt: 0.1, T: 1500 }), reveal: 0, dv: 0 }),
   update(s, v) {
     const st = rocketOf(v);
@@ -591,6 +571,7 @@ export const carbonDating = bench<{ v: Record<string, number> }>({
     { id: "pol", label: "Pollution par du carbone récent", min: 0, max: 10, step: 0.5, value: 0, unit: "%" },
   ],
   short: { age: "Âge", counts: "Comptage", pol: "Pollution" },
+  prop: geigerProp,
   init: () => ({ v: {} }),
   update(s, v) { s.v = v; },
   draw(_s, g, W, H, v) {
@@ -627,10 +608,4 @@ export const carbonDating = bench<{ v: Record<string, number> }>({
     ];
   },
 });
-function measure(v: Record<string, number>) {
-  const f = fractionLeft(v.age);
-  const meas = f + (v.pol / 100) * (1 - f); // l'ajout de carbone récent remonte la fraction
-  const ageM = meas < 0.001 ? Infinity : ageFromFraction(meas);
-  return { f, meas, ageM, unc: ageUncertainty(v.counts) * (1 / Math.max(0.02, meas)) * 0.5 };
-}
 void HALF_LIFE;

@@ -1,11 +1,11 @@
+import { cipher, hashes, HALF, judge, MESSAGES, OBST, PACKETS, rulesOf, runCache, truss } from "../sim/models";
+import { bucklingProp, cacheProp, cipherProp, firewallProp, hashProp, robotProp, sortProp, tcpProp, trussProp } from "./props-c";
 import { bench, fmt, plot, title, txt } from "../bench";
 import { ALGOS, makeData, sortSteps, type Algo, type Op } from "../sim/sorting";
-import { addresses, Cache, PATTERNS } from "../sim/cache";
+import { PATTERNS } from "../sim/cache";
 import { simulateTcp } from "../sim/tcp";
-import { filter, type Packet, type Rule } from "../sim/firewall";
-import { hamming, hex, sha256 } from "../sim/sha256";
-import { breakCaesar, caesar, coincidence, frequencies, FR_FREQ, vigenere } from "../sim/classic";
-import { solve, warren } from "../sim/truss";
+import { hex } from "../sim/sha256";
+import { breakCaesar, coincidence, frequencies, FR_FREQ } from "../sim/classic";
 import { E_STEEL, FIXITIES, K_FACTOR, limitLoad } from "../sim/buckling";
 import { step as driveStep, ultrasound, type Pose } from "../sim/diffdrive";
 
@@ -27,6 +27,7 @@ export const sortingBench = bench<SortState>({
     { id: "gorun", label: "Relancer le tri", min: 0, max: 1, step: 1, value: 0 },
   ],
   short: { algo: "Algo", kind: "Données", n: "Barres", speed: "Vitesse", gorun: "Relancer" },
+  prop: sortProp,
   init: () => init({ algo: 3, kind: 0, n: 32 }),
   update(s, v, go) {
     const algo = ALGOS[v.algo];
@@ -98,6 +99,7 @@ export const cacheBench = bench<{ v: Record<string, number> }>({
     { id: "ways", label: "Voies par ensemble", min: 0, max: 3, step: 1, value: 2, options: ["1 (direct)", "2 voies", "4 voies", "8 voies"] },
   ],
   short: { pattern: "Parcours", size: "Cache", block: "Bloc", ways: "Voies" },
+  prop: cacheProp,
   init: () => ({ v: {} }),
   update(s, v) { s.v = v; },
   draw(_s, g, W, H, v) {
@@ -126,19 +128,6 @@ export const cacheBench = bench<{ v: Record<string, number> }>({
     ];
   },
 });
-function runCache(v: Record<string, number>) {
-  const size = 2048 * 2 ** v.size;
-  const block = 32 * 2 ** v.block;
-  const ways = 2 ** v.ways;
-  const cache = new Cache({ sizeBytes: size, blockBytes: block, ways });
-  const adr = addresses(PATTERNS[v.pattern], 6000);
-  const curve: number[] = [];
-  adr.forEach((a, i) => {
-    cache.access(a);
-    if ((i + 1) % 100 === 0) curve.push(cache.hitRate);
-  });
-  return { cache, curve };
-}
 
 /* ------------------------------------------------------------------ TCP */
 export const tcpBench = bench<{ v: Record<string, number> }>({
@@ -153,6 +142,7 @@ export const tcpBench = bench<{ v: Record<string, number> }>({
     { id: "buf", label: "Tampon du routeur", min: 1, max: 500, step: 1, value: 20, unit: "paquets" },
   ],
   short: { bw: "Débit", rtt: "Délai", buf: "Tampon" },
+  prop: tcpProp,
   init: () => ({ v: {} }),
   update(s, v) { s.v = v; },
   draw(_s, g, W, H, v) {
@@ -178,22 +168,6 @@ export const tcpBench = bench<{ v: Record<string, number> }>({
 });
 
 /* ------------------------------------------------------------------ pare-feu */
-const RULES: Rule[] = [
-  { action: "ACCEPT", proto: "tcp", src: "any", dst: "10.0.0.10", dport: 443, label: "HTTPS vers le serveur web" },
-  { action: "ACCEPT", proto: "tcp", src: "192.168.1.0/24", dst: "10.0.0.10", dport: 22, label: "SSH depuis le réseau d'administration" },
-  { action: "DROP", proto: "any", src: "203.0.113.0/24", dst: "any", dport: "any", label: "réseau hostile" },
-  { action: "ACCEPT", proto: "icmp", src: "any", dst: "any", dport: "any", label: "ping autorisé" },
-];
-const PACKETS: Packet[] = [
-  { name: "Visiteur → site web (HTTPS)", proto: "tcp", src: "198.51.100.7", dst: "10.0.0.10", dport: 443 },
-  { name: "Administrateur → SSH", proto: "tcp", src: "192.168.1.20", dst: "10.0.0.10", dport: 22 },
-  { name: "Inconnu → SSH", proto: "tcp", src: "198.51.100.7", dst: "10.0.0.10", dport: 22 },
-  { name: "Attaquant (réseau hostile) → HTTPS", proto: "tcp", src: "203.0.113.50", dst: "10.0.0.10", dport: 443 },
-  { name: "Scan de la base de données", proto: "tcp", src: "198.51.100.7", dst: "10.0.0.20", dport: 3306 },
-  { name: "Ping depuis Internet", proto: "icmp", src: "198.51.100.7", dst: "10.0.0.10", dport: 0 },
-  { name: "Réponse à une navigation sortante", proto: "tcp", src: "93.184.216.34", dst: "10.0.0.55", dport: 51234, established: true },
-  { name: "Trafic UDP DNS vers le serveur", proto: "udp", src: "198.51.100.7", dst: "10.0.0.10", dport: 53 },
-];
 export const firewallBench = bench<{ v: Record<string, number> }>({
   key: "pare-feu-acl",
   name: "Pare-feu à règles : filtrage de paquets",
@@ -207,6 +181,7 @@ export const firewallBench = bench<{ v: Record<string, number> }>({
     { id: "icmp", label: "Ping", min: 0, max: 1, step: 1, value: 1, options: ["Interdit", "Autorisé"] },
   ],
   short: { policy: "Politique", state: "État", order: "Ordre", icmp: "Ping" },
+  prop: firewallProp,
   init: () => ({ v: {} }),
   update(s, v) { s.v = v; },
   draw(_s, g, W, H, v) {
@@ -238,18 +213,8 @@ export const firewallBench = bench<{ v: Record<string, number> }>({
     ];
   },
 });
-function rulesOf(v: Record<string, number>): Rule[] {
-  const r = RULES.filter((x) => x.proto !== "icmp" || v.icmp === 1);
-  const hostile = r.find((x) => x.label === "réseau hostile")!;
-  const rest = r.filter((x) => x !== hostile);
-  return v.order === 0 ? [hostile, ...rest] : [...rest, hostile];
-}
-function judge(v: Record<string, number>) {
-  return PACKETS.map((p) => filter(rulesOf(v), v.policy === 0 ? "DROP" : "ACCEPT", p, v.state === 1));
-}
 
 /* ------------------------------------------------------------------ SHA-256 */
-const MESSAGES = ["bonjour", "Bonjour", "bonjour.", "ultralab", "mot de passe", "123456"];
 export const hashBench = bench<{ v: Record<string, number> }>({
   key: "empreinte-sha256",
   name: "Calculateur d'empreintes SHA-256",
@@ -261,13 +226,14 @@ export const hashBench = bench<{ v: Record<string, number> }>({
     { id: "bit", label: "Bit retourné dans le message (0 = aucun)", min: 0, max: 56, step: 1, value: 1 },
   ],
   short: { msg: "Message", bit: "Bit" },
+  prop: hashProp,
   init: () => ({ v: {} }),
   update(s, v) { s.v = v; },
   draw(_s, g, W, H, v) {
     const { a, b, diff } = hashes(v);
     title(g, W, H, `Empreinte de « ${MESSAGES[v.msg]} »`);
     const row = (bytes: Uint8Array, y: number, other?: Uint8Array) => {
-      const cell = (W * 0.9) / 32;
+      const cell = Math.min((W * 0.9) / 32, H * 0.03);
       for (let i = 0; i < 256; i++) {
         const bit = (bytes[i >> 3] >> (7 - (i & 7))) & 1;
         const changed = other && ((other[i >> 3] >> (7 - (i & 7))) & 1) !== bit;
@@ -292,17 +258,8 @@ export const hashBench = bench<{ v: Record<string, number> }>({
     ];
   },
 });
-function hashes(v: Record<string, number>) {
-  const bytes = new TextEncoder().encode(MESSAGES[v.msg]);
-  const flip = Uint8Array.from(bytes);
-  if (v.bit > 0 && Math.floor((v.bit - 1) / 8) < flip.length) flip[Math.floor((v.bit - 1) / 8)] ^= 1 << ((v.bit - 1) % 8);
-  const a = sha256(bytes);
-  const b = sha256(flip);
-  return { a, b, diff: hamming(a, b) };
-}
 
 /* ------------------------------------------------------------------ chiffrements classiques */
-const PLAIN = "La cryptographie est l'art de proteger les messages en les rendant illisibles pour ceux qui ne possedent pas la cle de chiffrement utilisee par les deux correspondants";
 export const classicCipher = bench<{ v: Record<string, number> }>({
   key: "chiffrement-classique",
   name: "Atelier de cryptanalyse : César et Vigenère",
@@ -314,6 +271,7 @@ export const classicCipher = bench<{ v: Record<string, number> }>({
     { id: "shift", label: "Décalage de César", min: 1, max: 25, step: 1, value: 7 },
   ],
   short: { mode: "Mode", shift: "Décalage" },
+  prop: cipherProp,
   init: () => ({ v: {} }),
   update(s, v) { s.v = v; },
   draw(_s, g, W, H, v) {
@@ -342,9 +300,6 @@ export const classicCipher = bench<{ v: Record<string, number> }>({
     ];
   },
 });
-function cipher(v: Record<string, number>) {
-  return v.mode === 0 ? caesar(PLAIN, v.shift) : vigenere(PLAIN, "SECRET");
-}
 
 /* ------------------------------------------------------------------ treillis */
 export const trussBench = bench<{ v: Record<string, number> }>({
@@ -360,6 +315,7 @@ export const trussBench = bench<{ v: Record<string, number> }>({
     { id: "pos", label: "Position de la charge", min: 0, max: 10, step: 1, value: 5 },
   ],
   short: { panels: "Panneaux", h: "Hauteur", load: "Charge", pos: "Position" },
+  prop: trussProp,
   init: () => ({ v: {} }),
   update(s, v) { s.v = v; },
   draw(_s, g, W, H, v) {
@@ -418,15 +374,6 @@ export const trussBench = bench<{ v: Record<string, number> }>({
     ];
   },
 });
-function truss(v: Record<string, number>) {
-  const t = warren(v.panels, 12, v.h);
-  const nb = t.nodes.length;
-  const loads = Array.from({ length: nb }, () => [0, 0] as [number, number]);
-  // la charge est appliquée au nœud inférieur le plus proche de la position (0..10 → 0..panneaux)
-  const node = Math.min(v.panels, Math.max(0, Math.round((v.pos / 10) * v.panels)));
-  loads[node] = [0, -v.load * 1000];
-  return { t, s: solve(t, loads), load: v.load, node };
-}
 
 /* ------------------------------------------------------------------ flambement */
 export const bucklingBench = bench<{ v: Record<string, number> }>({
@@ -442,6 +389,7 @@ export const bucklingBench = bench<{ v: Record<string, number> }>({
     { id: "P", label: "Charge appliquée", min: 0, max: 500, step: 5, value: 50, unit: "kN" },
   ],
   short: { L: "Longueur", a: "Section", fix: "Appuis", P: "Charge" },
+  prop: bucklingProp,
   init: () => ({ v: {} }),
   update(s, v) { s.v = v; },
   draw(_s, g, W, H, v) {
@@ -494,8 +442,6 @@ export const bucklingBench = bench<{ v: Record<string, number> }>({
 
 /* ------------------------------------------------------------------ robot mobile */
 interface DriveState { pose: Pose; trail: [number, number][]; t: number; mode: number; hit: boolean }
-const OBST = [{ x: 0.8, y: 0.3, r: 0.25 }, { x: -0.6, y: -0.5, r: 0.3 }, { x: 0.2, y: -1.1, r: 0.2 }];
-const HALF = 1.6;
 export const diffDrive = bench<DriveState>({
   key: "robot-mobile",
   name: "Robot mobile à deux roues et capteur à ultrasons",
@@ -509,6 +455,7 @@ export const diffDrive = bench<DriveState>({
     { id: "goreset", label: "Replacer le robot", min: 0, max: 1, step: 1, value: 0 },
   ],
   short: { vl: "Roue G", vr: "Roue D", avoid: "Évitement", goreset: "Départ" },
+  prop: robotProp,
   init: () => ({ pose: { x: -1.2, y: 0.9, th: -0.4 }, trail: [], t: 0, mode: 0, hit: false }),
   update(s, _v, go) {
     if (go) Object.assign(s, { pose: { x: -1.2, y: 0.9, th: -0.4 }, trail: [], t: 0, hit: false });

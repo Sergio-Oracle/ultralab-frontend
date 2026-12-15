@@ -29,6 +29,15 @@ export class Cache {
     this.misses++;
     return false;
   }
+  /** Part des voies occupées pour `buckets` groupes d'ensembles consécutifs. */
+  occupancy(buckets: number): number[] {
+    const per = Math.max(1, Math.floor(this.sets / buckets));
+    return Array.from({ length: buckets }, (_, b) => {
+      let used = 0, n = 0;
+      for (let i = b * per; i < Math.min(this.sets, (b + 1) * per); i++) (used += this.tags[i].length), (n += this.o.ways);
+      return n ? used / n : 0;
+    });
+  }
   get hitRate() {
     return this.hits + this.misses ? this.hits / (this.hits + this.misses) : 0;
   }

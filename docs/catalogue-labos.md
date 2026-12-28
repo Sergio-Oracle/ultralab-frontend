@@ -118,4 +118,5 @@ Un équipement peut être **fonctionnel** (le calcul est juste, la forme est sch
 | 16 | + 21 équipements (52 au total) : bras robot à pince sous Rapier, routeur Linux à vraies commandes (v86), pare-feu à règles, et 19 instruments dans les 11 laboratoires | livré |
 | A | moteur de mesure (GUM : incertitudes, étalonnage, erreurs de manipulation), cahier de mesures CSV, dosage branché | livré |
 | B | + 5 instruments de paillasse d'électronique (57 au total) : oscilloscope 4 voies, GBF 50 Ω, multimètre, alimentation CV/CC, RLC-mètre | livré |
+| C | classes virtuelles : classes à code, devoirs guidé / libre / évaluation, rendus avec cahier de mesures et journal, notation par critères fixés par l'enseignant, export CSV, compte rendu imprimable | livré |
 | suivants | un lot = environ dix équipements ⬜ de cette liste, par ordre de priorité de l'université | à planifier avec les enseignants |

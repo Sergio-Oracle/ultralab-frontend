@@ -32,6 +32,14 @@ export interface ParamSpec {
 
 export type Values = Record<string, number>;
 
+type ParamObserver = (key: string, id: string, value: number) => void;
+const observers = new Set<ParamObserver>();
+/** Observe tous les changements de réglage de tous les équipements (journal d'actions d'un devoir). Renvoie la désinscription. */
+export function observeParams(fn: ParamObserver): () => void {
+  observers.add(fn);
+  return () => void observers.delete(fn);
+}
+
 /** Une mesure affichée en direct. `warn` : à signaler (limite atteinte, panne…). */
 export interface Reading {
   label: string;
@@ -261,6 +269,7 @@ export function createEquipment(spec: Spec): Equipment {
       if (clean !== values[id]) {
         values[id] = clean;
         behaviour.apply(values);
+        observers.forEach((f) => f(spec.key, id, clean));
       }
       return clean;
     },

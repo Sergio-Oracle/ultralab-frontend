@@ -7,6 +7,7 @@ import { INITIAL } from "@/lab/store";
 import { BackdropMenu } from "./BackdropMenu";
 import { BrandMark, BrandName, BRAND } from "@/brand";
 import { Drawer } from "./Drawer";
+import { AssignmentBar } from "./AssignmentBar";
 import styles from "./lab.module.css";
 
 const noop = () => () => {};
@@ -20,11 +21,17 @@ export function LabApp({ account }: { account?: { name: string; logout: () => vo
   const [help, setHelp] = useState(false);
   const [fond, setFond] = useState(false);
   const [diag, setDiag] = useState(false);
+  const [devoir, setDevoir] = useState<number | null>(null);
 
   useEffect(() => {
     const c = new LabController(host.current!);
     c.attachCamera(video.current, overlay.current);
     setCtl(c);
+    const d = Number(new URLSearchParams(location.search).get("devoir"));
+    if (Number.isInteger(d) && d > 0) {
+      setDevoir(d);
+      setDrawer(false);
+    }
     if (c.store.get().equipment.length) setDrawer(false);
     return () => {
       c.dispose();
@@ -48,6 +55,9 @@ export function LabApp({ account }: { account?: { name: string; logout: () => vo
         </Link>
         <span className={styles.crumb}>Laboratoire virtuel · {state.equipment.find((e) => e.id === state.activeId)?.name ?? "paillasse vide"}</span>
         <span className={styles.spacer} />
+        <Link className={`${styles.btn} ${styles.hideSmall}`} href="/classes">
+          Mes classes
+        </Link>
         <button type="button" className={`${styles.btn} ${drawer ? styles.on : ""}`} aria-pressed={drawer} onClick={() => setDrawer(!drawer)}>
           Matériel
         </button>
@@ -86,6 +96,7 @@ export function LabApp({ account }: { account?: { name: string; logout: () => vo
       </header>
 
       {ctl && fond && <BackdropMenu ctl={ctl} value={state.backdrop} onClose={() => setFond(false)} />}
+      {ctl && devoir !== null && <AssignmentBar ctl={ctl} id={devoir} />}
       {ctl && drawer && <Drawer ctl={ctl} state={state} onClose={() => setDrawer(false)} />}
 
       {state.toast && (

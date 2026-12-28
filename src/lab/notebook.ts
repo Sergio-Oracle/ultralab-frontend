@@ -63,6 +63,11 @@ export const notebook = {
     entries = [];
     emit();
   },
+  /** Remplace tout le cahier (reprise d'un devoir enregistré). */
+  replace(list: Entry[]) {
+    entries = list.slice(0, 300);
+    emit();
+  },
 };
 
 const cell = (s: string) => (/[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);

@@ -122,6 +122,7 @@ export function SiteHeader() {
           <a href="#technologie">Technologie</a>
           <a href="https://github.com/Sergio-Oracle/ultralab-frontend/tree/main/docs" rel="noopener">Documentation</a>
           <NavAccount />
+          <Link href="/classes">Mes classes</Link>
           <Link className="btn btn-primary nav-cta" href="/lab">Entrer dans le laboratoire</Link>
         </nav>
       </div>

@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { CATALOG, inLab } from "@/labs/catalog";
 import { LABS, type LabId } from "@/labs/kit";
 import type { LabController } from "@/lab/controller";
 import type { LabState } from "@/lab/store";
+import { notebook, toCsv } from "@/lab/notebook";
 import styles from "./lab.module.css";
 
 /** Réglages au clavier et pour lecteur d'écran : les mêmes que ceux du panneau 3D, repliés par défaut. */
@@ -38,6 +39,61 @@ function AccessibleSettings({ ctl, activeId }: { ctl: LabController; activeId: s
           </div>
         ))}
       </div>
+    </details>
+  );
+}
+
+/** Cahier de mesures : relever l'instrument actif, relire, exporter en CSV pour le compte rendu. */
+function Notebook({ ctl }: { ctl: LabController }) {
+  const list = useSyncExternalStore(notebook.subscribe, notebook.get, notebook.get);
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([toCsv(list)], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "cahier-de-mesures.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+  return (
+    <details className={styles.access}>
+      <summary>Cahier de mesures ({list.length})</summary>
+      <div className={styles.row}>
+        <button
+          type="button"
+          className={`${styles.btn} ${styles.small}`}
+          onClick={() => {
+            const eq = ctl.activeEquipment();
+            if (eq) notebook.record(eq);
+          }}
+        >
+          Relever les mesures
+        </button>
+        <button type="button" className={`${styles.btn} ${styles.small}`} disabled={list.length === 0} onClick={download}>
+          Exporter (CSV)
+        </button>
+        <button type="button" className={`${styles.btn} ${styles.small} ${styles.warnBtn}`} disabled={list.length === 0} onClick={() => notebook.clear()}>
+          Vider
+        </button>
+      </div>
+      {list.map((e, i) => (
+        <div key={e.t + "-" + i} className={styles.readout}>
+          <div>
+            <b>{e.equipment}</b>
+            <span>
+              {new Date(e.t).toLocaleTimeString("fr-FR")}{" "}
+              <button type="button" className={styles.x} aria-label="Supprimer ce relevé" onClick={() => notebook.remove(i)}>
+                ×
+              </button>
+            </span>
+          </div>
+          {e.readings.map((r) => (
+            <div key={r.label}>
+              <span>{r.label}</span>
+              <span>{r.value}</span>
+            </div>
+          ))}
+        </div>
+      ))}
     </details>
   );
 }
@@ -106,6 +162,7 @@ export function Drawer({ ctl, state, onClose }: { ctl: LabController; state: Lab
             </button>
           </div>
           <AccessibleSettings ctl={ctl} activeId={active.id} />
+          <Notebook ctl={ctl} />
         </div>
       ) : (
         <p className={styles.empty}>Rien sur la paillasse pour l'instant : choisis un instrument ci-dessus.</p>

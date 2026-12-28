@@ -1,7 +1,8 @@
 import * as THREE from "three";
-import { COLORS, rod, type BuildCtx, type Spec, type Values } from "../kit";
+import { COLORS, rod, type BuildCtx, type Reading, type Spec, type Values } from "../kit";
 import { bossArm, display, feet, glassProfile, knob, lathe, retortStand, ringClamp, roundedBox } from "../parts";
 import { dynLine, plotFrame, sphere } from "../plot";
+import { FAULTS, INSTRUMENTS, compatible, exemplar, format, measure, normalizedError, propagate, rng, withFaults } from "../sim/metrology";
 import { ACIDS, equivalence, indicatorColor, INDICATORS, pH, volumeAt, type Titration } from "../sim/titration";
 
 const VMAX = 60; // volume maximal de la burette (mL)
@@ -36,6 +37,7 @@ export const acidBaseTitration: Spec = {
     { id: "cb", label: "Concentration de la soude", min: 0.1, max: 0.2, step: 0.01, value: 0.1, unit: "mol/L" },
     { id: "ind", label: "Indicateur coloré", min: 0, max: INDICATORS.length - 1, step: 1, value: 2, options: INDICATORS.map((i) => `${i.name} (${i.lo}–${i.hi})`) },
     { id: "v", label: "Volume de soude versé", min: 0, max: VMAX, step: 0.1, value: 20, unit: "mL" },
+    { id: "defaut", label: "Manipulation", min: 0, max: 3, step: 1, value: 0, options: ["Soignée", "Bulle dans la burette", "Pipette non rincée", "pH-mètre non étalonné"] },
   ],
   build(ctx: BuildCtx) {
     const { group } = ctx;
@@ -187,7 +189,7 @@ export const acidBaseTitration: Spec = {
     group.add(plot);
 
     let t: Titration = { acid: 2, ca: 0.1, va: 25, cb: 0.1 };
-    let ind = 2, v = 0;
+    let ind = 2, v = 0, fault = 0;
     let flow = 0; // temps restant pendant lequel la burette goutte (après un changement de volume)
     let dropY = TIP;
     let dropV = 0;
@@ -200,6 +202,7 @@ export const acidBaseTitration: Spec = {
         const prevV = v;
         t = { acid: vals.acid, ca: vals.ca, va: vals.va, cb: vals.cb };
         ind = vals.ind;
+        fault = vals.defaut ?? 0;
         v = vals.v;
         if (Math.abs(v - prevV) > 1e-9) flow = 1.4;
         curve.set(Array.from({ length: 241 }, (_, i) => [px((i / 240) * VMAX), py(pH(t, (i / 240) * VMAX))]));
@@ -273,6 +276,32 @@ export const acidBaseTitration: Spec = {
         const vir = volumeAt(t, mid, VMAX);
         const err = vir === null ? null : ((vir - ve) / ve) * 100;
         const jump = pH(t, ve * 1.01) - pH(t, ve * 0.99);
+        // chaîne de mesure réaliste : burette, pipette jaugée, pH-mètre (exemplaires fixes), erreurs de manipulation choisies
+        const faults = [fault === 1 ? FAULTS.bubble(0.4) : null].filter((f) => f !== null);
+        const rand = rng(Math.round(v * 20) * 7 + fault * 1009 + t.acid);
+        const tReal: Titration = fault === 2 ? { ...t, ca: FAULTS.unrinsedPipette(0.04).apply(t.ca) } : t;
+        const phBias = fault === 3 ? { offset: 0.32, gain: -0.015 } : exemplar(INSTRUMENTS.phmetre, 5);
+        const phRead = measure(pH(tReal, v), INSTRUMENTS.phmetre, phBias, rand);
+        const vRead = measure(withFaults(v, faults), INSTRUMENTS.burette, exemplar(INSTRUMENTS.burette, 3), rand);
+        const virReal = volumeAt(tReal, mid, VMAX);
+        const extra: Reading[] = [
+          { label: "Volume lu à la burette", value: format(vRead.value, vRead.U, "mL") },
+          { label: "pH lu au pH-mètre", value: phRead.text.replace(/ ?$/, ""), warn: fault === 3 },
+        ];
+        if (virReal !== null && t.va > 0) {
+          const ve = measure(withFaults(virReal, faults), INSTRUMENTS.burette, exemplar(INSTRUMENTS.burette, 3), rand);
+          const va = measure(t.va, { ...INSTRUMENTS.pipette10, resolution: 0.01, digits: 2 }, exemplar(INSTRUMENTS.pipette10, 4), rand);
+          // Ca = Cb·Ve / Va ; Cb connue à 0,5 % (fiole jaugée)
+          const r = propagate((cb, vb, vp) => (cb * vb) / vp, [t.cb, ve.value, va.value], [0.005 * t.cb, ve.u, va.u]);
+          const U = 2 * r.u;
+          const En = normalizedError(r.y, U, t.ca, 0);
+          extra.push({ label: "Concentration déduite Cb·Ve/Va", value: format(r.y, U, "mol/L") });
+          extra.push({
+            label: "Accord avec la solution préparée",
+            value: compatible(r.y, U, t.ca, 0) ? `compatible (En = ${En.toFixed(2).replace(".", ",")})` : `incompatible (En = ${En.toFixed(1).replace(".", ",")}) — cherche une erreur de manipulation`,
+            warn: !compatible(r.y, U, t.ca, 0),
+          });
+        }
         const zone = ph < I.lo ? "teinte acide" : ph > I.hi ? "teinte basique" : "dans la zone de virage";
         return [
           { label: "pH de la solution", value: `${ph.toFixed(2)} (${zone})` },
@@ -280,6 +309,7 @@ export const acidBaseTitration: Spec = {
           { label: "pH à l'équivalence", value: pH(t, ve).toFixed(2) },
           { label: "Saut de pH pour ±1 % du volume équivalent", value: `${jump.toFixed(2)} unité${jump >= 2 ? "s" : ""}`, warn: jump < 2 },
           { label: `Virage de l'indicateur (pH ${mid.toFixed(1)})`, value: vir === null ? "jamais avant 60 mL" : `${vir.toFixed(2)} mL`, warn: vir === null },
+          ...extra,
           { label: "Erreur sur le volume équivalent", value: err === null ? "—" : `${err >= 0 ? "+" : ""}${err.toFixed(1)} %${Math.abs(err) > 2 ? " — indicateur mal choisi" : ""}`, warn: err === null || Math.abs(err) > 2 },
         ];
       },

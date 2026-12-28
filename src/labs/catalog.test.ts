@@ -134,6 +134,23 @@ describe("pièces saisissables des instruments réalistes", () => {
     expect(build("pendule").handles.map((h) => h.id)).toEqual(["masse", "noix"]);
     expect(build("lentille").handles.map((h) => h.id)).toEqual(["objet", "lentille"]);
   });
+  it("dosage : une manipulation soignée est compatible, une erreur de manipulation est détectée", () => {
+    const e = build("dosage");
+    const at = (defaut: number) => {
+      e.setParam("acid", 2);
+      e.setParam("defaut", defaut);
+      return Object.fromEntries(e.readout().map((r) => [r.label, r]));
+    };
+    const ok = at(0)["Accord avec la solution préparée"];
+    expect(ok.value).toMatch(/^compatible/);
+    expect(ok.warn).toBeFalsy();
+    expect(at(0)["Concentration déduite Cb·Ve/Va"].value).toMatch(/±/);
+    const pipette = at(2)["Accord avec la solution préparée"];
+    expect(pipette.value).toMatch(/^incompatible/);
+    expect(pipette.warn).toBe(true);
+    expect(at(1)["Accord avec la solution préparée"].value).toMatch(/^incompatible/);
+    expect(at(3)["pH lu au pH-mètre"].warn).toBe(true);
+  });
   it("figer le pendule tenu à la main : plus de mouvement", () => {
     const e = build("pendule");
     const masse = e.handles.find((h) => h.id === "masse")!;

@@ -116,4 +116,5 @@ Un équipement peut être **fonctionnel** (le calcul est juste, la forme est sch
 | 14 | + 6 équipements d'informatique et de télécoms (26 au total) ; recherche de technologies : [technologies-realisme.md](technologies-realisme.md) | livré |
 | 15 | + 5 équipements sur trois vrais moteurs : Rapier (plan incliné, chocs), ngspice (redresseur, transistor), v86 (serveur Linux) ; boutons rotatifs qui se tournent | livré |
 | 16 | + 21 équipements (52 au total) : bras robot à pince sous Rapier, routeur Linux à vraies commandes (v86), pare-feu à règles, et 19 instruments dans les 11 laboratoires | livré |
+| A | moteur de mesure (GUM : incertitudes, étalonnage, erreurs de manipulation), cahier de mesures CSV, dosage branché | livré |
 | suivants | un lot = environ dix équipements ⬜ de cette liste, par ordre de priorité de l'université | à planifier avec les enseignants |

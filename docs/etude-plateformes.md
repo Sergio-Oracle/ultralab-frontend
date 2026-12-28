@@ -44,7 +44,7 @@ Six plateformes examinées : leurs pages ont été chargées et ouvertes dans un
 
 ## Idées à ajouter ensuite (par ordre de valeur pour l'université)
 
-1. **Incertitudes et défauts du matériel** dans les équipements (idée de Marghani Labs) : bruit de mesure, étalonnage, lecture d'un instrument.
+1. **Incertitudes et défauts du matériel** (idée de Marghani Labs) : moteur livré (phase A, `metrology.ts`), branché sur le dosage ; reste à le brancher instrument par instrument (phase B).
 2. **LTI 1.3 vers Moodle** : lancer un équipement depuis un cours, renvoyer une note.
 3. **Énoncés notés (TP)** : l'enseignant fixe un objectif mesurable (« Δv à 1 % près »), la plateforme vérifie et note.
 4. **Constructeur de quiz** lié à un équipement et rapports pour l'enseignant (PraxiLabs, Labster).
@@ -57,3 +57,9 @@ Six plateformes examinées : leurs pages ont été chargées et ouvertes dans un
 - Les pages n'ont pas été explorées au-delà de leur accueil et de leur catalogue ; les simulations elles-mêmes (derrière un compte) n'ont pas été ouvertes. Le moteur de PraxiLabs, VRLab Academy, Raista et Marghani Labs reste **inconnu**.
 - Les chiffres de catalogue sont ceux annoncés par chaque site à la date de l'étude.
 - Les propos sur Labster/Unity viennent d'un texte de l'éditeur Unity, pas d'une documentation d'ingénierie de Labster.
+
+## Compléments du 28/12/2026 (plan classes virtuelles)
+
+- **Marghani** : Prépas Physique (cours, mode ville, 50 simulations avec incertitudes) et Marghani Labs (17 labos supérieurs, environ 500 TP, modes guidé / libre / ECE / concours / oral). Pas de système de classe visible : le professeur projette ou fait refaire un TP.
+- **Labster** : LTI 1.3 (lancement profond, notes et listes synchronisées). **Go-Lab / Graasp** : espaces d'investigation guidés, plus de 600 labos. **LabsLand** : matériel réel (FPGA, robot Arduino) piloté à distance ; l'université peut héberger ses propres bancs. **Falstad CircuitJS** (GPLv2) et **Tinkercad Circuits** : simulation de circuits dans le navigateur. **xAPI** pour la trace des manipulations, LTI 1.3 pour les notes ; SCORM est trop pauvre pour des simulations.
+- **Non étudiés** (aucune information trouvée) : Pivot Interactives, Beyond Labz.

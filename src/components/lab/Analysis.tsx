@@ -2,6 +2,8 @@
 
 import { useMemo, useState, useSyncExternalStore } from "react";
 import type { LabController } from "@/lab/controller";
+import { calcul, serie } from "@/lab/incertitude";
+import { normalizedError } from "@/labs/sim/metrology";
 import { analyse, defaultPair, describe, instruments, TRANSFORMS, variables, type Analysis as Result, type Transform } from "@/lab/analyse";
 import { notebook } from "@/lab/notebook";
 import { policy } from "@/lab/policy";
@@ -113,6 +115,95 @@ function Fit() {
   );
 }
 
+
+type Row = { id: number; name: string; value: string; u: string };
+const num = (t: string) => (t.trim() === "" ? NaN : Number(t.trim().replace(",", ".").replace("−", "-")));
+const fr = (v: number) => String(Number(v.toPrecision(6))).replace(".", ",");
+
+/** Calcul d'une grandeur dérivée (g = 4π²L/T², résistivité…) : valeurs et incertitudes saisies ou importées du cahier, formule libre. */
+function Calc() {
+  const list = useSyncExternalStore(notebook.subscribe, notebook.get, notebook.get);
+  const names = instruments(list);
+  const [inst, setInst] = useState("");
+  const name = names.includes(inst) ? inst : (names.at(-1) ?? "");
+  const vars = useMemo(() => variables(list, name), [list, name]);
+  const [rows, setRows] = useState<Row[]>([{ id: 1, name: "x", value: "", u: "" }]);
+  const [formula, setFormula] = useState("");
+  const [unit, setUnit] = useState("");
+  const [ref, setRef] = useState("");
+  const [uref, setUref] = useState("");
+  const set = (id: number, patch: Partial<Row>) => setRows((r) => r.map((x) => (x.id === id ? { ...x, ...patch } : x)));
+  const inputs = rows.filter((r) => r.name.trim() !== "").map((r) => ({ name: r.name.trim(), value: num(r.value), u: r.u.trim() === "" ? 0 : num(r.u) }));
+  const res = formula.trim() ? calcul(formula, inputs, unit.trim()) : null;
+  const refV = num(ref), refU = uref.trim() === "" ? 0 : num(uref);
+  const en = res?.ok && Number.isFinite(refV) && Number.isFinite(refU) ? normalizedError(res.y, res.U, refV, 2 * refU) : null;
+  return (
+    <details className={styles.access}>
+      <summary>Calculer avec incertitudes</summary>
+      <p className={styles.note}>Donne un nom à chaque grandeur (L, T…), sa valeur et son incertitude-type, ou importe la moyenne d'une colonne du cahier (incertitude s/√n). Écris ensuite la formule avec + − * / ^, pi, sqrt(), ln()…</p>
+      {names.length > 1 && (
+        <label className={styles.param}>
+          <span>Cahier : instrument</span>
+          <select className={styles.sel} value={name} onChange={(e) => setInst(e.target.value)}>
+            {names.map((n) => <option key={n}>{n}</option>)}
+          </select>
+        </label>
+      )}
+      {rows.map((r) => (
+        <div key={r.id} className={styles.pair}>
+          <label className={styles.param}><span>Nom</span><input className={styles.sel} value={r.name} maxLength={12} onChange={(e) => set(r.id, { name: e.target.value })} /></label>
+          <label className={styles.param}><span>Valeur</span><input className={styles.sel} inputMode="decimal" value={r.value} onChange={(e) => set(r.id, { value: e.target.value })} /></label>
+          <label className={styles.param}><span>± u</span><input className={styles.sel} inputMode="decimal" value={r.u} onChange={(e) => set(r.id, { u: e.target.value })} /></label>
+          {vars.length > 0 && (
+            <label className={styles.param}>
+              <span>Importer</span>
+              <select
+                className={styles.sel}
+                value=""
+                onChange={(e) => {
+                  const v = vars.find((q) => q.key === e.target.value);
+                  if (!v) return;
+                  const t = serie(v.values.filter((x): x is number => x !== null));
+                  set(r.id, { value: fr(t.value), u: fr(t.u) });
+                }}
+              >
+                <option value="">colonne du cahier…</option>
+                {vars.map((q) => <option key={q.key} value={q.key}>{q.label.split(" (")[0]}</option>)}
+              </select>
+            </label>
+          )}
+          {rows.length > 1 && <button type="button" className={styles.x} aria-label={`Retirer la grandeur ${r.name}`} onClick={() => setRows((q) => q.filter((x) => x.id !== r.id))}>×</button>}
+        </div>
+      ))}
+      <div className={styles.row}>
+        <button type="button" className={`${styles.btn} ${styles.small}`} disabled={rows.length >= 8} onClick={() => setRows((q) => [...q, { id: Math.max(...q.map((x) => x.id)) + 1, name: "", value: "", u: "" }])}>
+          Ajouter une grandeur
+        </button>
+      </div>
+      <div className={styles.pair}>
+        <label className={styles.param}><span>Formule</span><input className={styles.sel} value={formula} placeholder="4*pi^2*L/T^2" onChange={(e) => setFormula(e.target.value)} /></label>
+        <label className={styles.param}><span>Unité du résultat</span><input className={styles.sel} value={unit} maxLength={14} onChange={(e) => setUnit(e.target.value)} /></label>
+      </div>
+      {res && !res.ok && <p className={`${styles.note} ${styles.warnText}`} role="alert">{res.error}</p>}
+      {res?.ok && (
+        <div role="status">
+          <p className={styles.note}><b>Résultat : {res.text}</b><br />Incertitude-type u = {fr(res.u)} (méthode GUM, dérivées numériques).</p>
+          <p className={styles.note}>
+            Monte-Carlo (20 000 tirages) : moyenne {fr(res.mc.mean)}, u = {fr(res.mc.u)}, intervalle à 95 % [{fr(res.mc.lo)} ; {fr(res.mc.hi)}].
+            {res.agree ? " Les deux méthodes s'accordent." : " Les deux méthodes diffèrent de plus de 5 % : la formule est très non linéaire ou les incertitudes sont grandes."}
+          </p>
+          <p className={styles.note}>Part de chaque grandeur dans l'incertitude : {[...res.shares].sort((a, b) => b.pct - a.pct).map((q) => `${q.name} ${fr(Math.round(q.pct * 10) / 10)} %`).join(" ; ")}. Améliore d'abord la mesure de la première.</p>
+          <div className={styles.pair}>
+            <label className={styles.param}><span>Valeur de référence</span><input className={styles.sel} inputMode="decimal" value={ref} onChange={(e) => setRef(e.target.value)} /></label>
+            <label className={styles.param}><span>± u de la référence</span><input className={styles.sel} inputMode="decimal" value={uref} onChange={(e) => setUref(e.target.value)} /></label>
+          </div>
+          {en !== null && <p className={`${styles.note} ${en > 1 ? styles.warnText : ""}`}>Écart normalisé Eₙ = {fr(en)} : {en <= 1 ? "ton résultat est compatible avec la référence (Eₙ ≤ 1)." : "ton résultat n'est pas compatible avec la référence (Eₙ > 1) : cherche une erreur systématique ou une incertitude oubliée."}</p>}
+        </div>
+      )}
+    </details>
+  );
+}
+
 /** Balayage automatique d'un réglage : un relevé du cahier par valeur. Interdit en évaluation. */
 function Sweep({ ctl }: { ctl: LabController }) {
   const allowed = useSyncExternalStore(policy.subscribe, policy.autoSweep, () => true);
@@ -171,6 +262,7 @@ export function AnalysisTools({ ctl }: { ctl: LabController }) {
     <>
       <Sweep ctl={ctl} />
       <Fit />
+      <Calc />
     </>
   );
 }

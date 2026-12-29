@@ -32,6 +32,7 @@ import { linuxServer, linuxRouter } from "./equipment/linux-server";
 import { motorPid, gasPiston, youngSlits, kinetics, daniellCell, enzymeKinetics, mendelCross, geneticDrift, stagedRocket, carbonDating } from "./equipment/bench-sciences";
 import { sortingBench, cacheBench, tcpBench, firewallBench, hashBench, classicCipher, trussBench, bucklingBench, diffDrive } from "./equipment/bench-systems";
 import { oscilloscope, functionGenerator, digitalMultimeter, labPsu, lcrMeter } from "./equipment/bench-electro";
+import { piedACoulisse, micrometreBench, balancePrecision, thermometres, phMetre, conductimetre } from "./equipment/bench-mesures";
 import { gripperArm } from "./equipment/gripper-arm";
 import { createEquipment, type Equipment, type LabId, type Spec } from "./kit";
 
@@ -44,6 +45,7 @@ export const CATALOG: readonly Spec[] = [
   motorPid, gasPiston, youngSlits, kinetics, daniellCell, enzymeKinetics, mendelCross, geneticDrift, stagedRocket, carbonDating,
   gripperArm, linuxRouter,
   oscilloscope, functionGenerator, digitalMultimeter, labPsu, lcrMeter,
+  piedACoulisse, micrometreBench, balancePrecision, thermometres, phMetre, conductimetre,
   sortingBench, cacheBench, tcpBench, firewallBench, hashBench, classicCipher, trussBench, bucklingBench, diffDrive,
 ];
 

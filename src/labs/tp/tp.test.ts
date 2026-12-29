@@ -156,4 +156,47 @@ describe("corrigé confronté à l'instrument", () => {
       expect(shown).toContain(tp.corrige()[i].value.split(" = ")[1]);
     });
   });
+
+  const solve = (id: string) => {
+    const tp = TPS.find((x) => x.id === id)!;
+    const e = build(tp.equipment);
+    for (const [k, v] of Object.entries(tp.solution)) e.setParam(k, v);
+    return { e, tp, shown: e.readout().map((r) => r.value).join(" | "), rows: tp.corrige() };
+  };
+  it("pied-01 et micro-01 : la lecture corrigée du corrigé est celle de l'instrument", () => {
+    for (const id of ["pied-01-lire-le-vernier", "micro-01-lire-le-tambour"]) {
+      const { shown, rows } = solve(id);
+      const lue = rows.find((r) => /corrigée/.test(r.label))!.value.split(" ")[0];
+      expect(shown, id).toContain(lue);
+    }
+  });
+  it("bal-02 : la lecture étalonnée du corrigé est celle de la balance", () => {
+    const { shown } = solve("bal-02-etalonnage");
+    expect(shown).toContain("100,01");
+  });
+  it("ph-02 et ph-03 : le pH du corrigé est celui de l'instrument", () => {
+    for (const id of ["ph-02-intervalle", "ph-03-temperature"]) {
+      const { shown, rows } = solve(id);
+      const last = rows.filter((r) => /^pH /.test(r.value)).pop()!.value.split(" ")[1];
+      expect(shown, id).toContain(last);
+    }
+  });
+  it("cond-01 et cond-02 : la conductivité étalonnée du corrigé est celle de l'instrument", () => {
+    expect(solve("cond-01-etalonner-la-cellule").shown).toContain("1,414");
+    expect(solve("cond-02-temperature").shown).toContain("1,409");
+  });
+  it("thermo-01 : le thermocouple plongé dans le bain à 60 °C atteint 60 °C après 60 s du modèle", () => {
+    const { e } = solve("thermo-01-temps-de-reponse");
+    e.setParam("capt", 1);
+    e.setParam("go", 0);
+    e.setParam("go", 1);
+    for (let i = 0; i < 150; i++) e.update?.(0.1);
+    const lu = e.readout().find((r) => /Température indiquée/.test(r.label))!.value;
+    expect(parseFloat(lu.replace(",", "."))).toBeGreaterThan(58.5);
+    expect(parseFloat(lu.replace(",", "."))).toBeLessThan(61.5);
+  });
+  it("thermo-01 : avant d'être plongé, le capteur est dans l'air", () => {
+    const e = build("thermometres");
+    expect(e.readout()[0].value).toMatch(/air ambiant/);
+  });
 });

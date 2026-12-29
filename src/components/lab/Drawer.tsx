@@ -6,6 +6,7 @@ import { LABS, type LabId } from "@/labs/kit";
 import type { LabController } from "@/lab/controller";
 import type { LabState } from "@/lab/store";
 import { notebook, toCsv } from "@/lab/notebook";
+import { AnalysisTools } from "./Analysis";
 import styles from "./lab.module.css";
 
 /** Réglages au clavier et pour lecteur d'écran : les mêmes que ceux du panneau 3D, repliés par défaut. */
@@ -163,6 +164,7 @@ export function Drawer({ ctl, state, onClose }: { ctl: LabController; state: Lab
           </div>
           <AccessibleSettings ctl={ctl} activeId={active.id} />
           <Notebook ctl={ctl} />
+          <AnalysisTools ctl={ctl} />
         </div>
       ) : (
         <p className={styles.empty}>Rien sur la paillasse pour l'instant : choisis un instrument ci-dessus.</p>

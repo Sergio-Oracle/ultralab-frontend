@@ -6,6 +6,7 @@ import { CATALOG } from "@/labs/catalog";
 import { ActionLog, clock, nextStep, remainingSeconds } from "@/lab/assignment";
 import type { LabController } from "@/lab/controller";
 import { notebook } from "@/lab/notebook";
+import { policy } from "@/lab/policy";
 import { ApiError, MODE_NAMES, api, fmtNum, maxPoints, type Assignment, type Submission } from "@/lib/classes";
 import styles from "./assignment.module.css";
 
@@ -49,6 +50,7 @@ export function AssignmentBar({ ctl, id, onClass }: { ctl: LabController; id: nu
         else notebook.clear();
         setAnswer(sub?.answer ?? "");
         setHelpUsed(sub?.helpUsed ?? 0);
+        policy.set(r.role === "student" ? r.assignment.mode : null);
         setData({ assignment: r.assignment, role: r.role, submission: sub, offset });
         onClass?.(r.assignment.classId, r.role);
       } catch (e) {
@@ -57,6 +59,7 @@ export function AssignmentBar({ ctl, id, onClass }: { ctl: LabController; id: nu
     })();
     return () => {
       live = false;
+      policy.set(null);
     };
   }, [id]);
 

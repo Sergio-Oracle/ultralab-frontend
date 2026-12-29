@@ -64,6 +64,7 @@
 .access { margin-top: 6px; border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 6px 10px; }
 .access summary { cursor: pointer; font-weight: 600; font-size: 12.5px; color: var(--muted); }
 .param { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; margin: 8px 0 2px; font-size: 12.5px; }
+.param select { grid-column: 1 / -1; width: 100%; }
 .param input { grid-column: 1 / -1; width: 100%; accent-color: var(--blue); }
 .param .pv { color: var(--navy); font-weight: 700; font-variant-numeric: tabular-nums; }
 .readout { margin-top: 8px; font-size: 12px; }
@@ -122,3 +123,11 @@
 .link { appearance: none; border: 0; background: none; padding: 0; color: var(--blue-d); font: 700 12px/1.2 inherit; text-decoration: underline; cursor: pointer; }
 .who { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; color: var(--navy); padding: 0 4px; }
 .chipSm { padding: 4px 10px; font-size: 12px; }
+
+/* analyse du cahier et balayage */
+.sel { min-width: 0; max-width: 100%; padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font: inherit; font-size: 12px; color: inherit; }
+.pair { display: flex; gap: 6px; align-items: flex-end; flex-wrap: wrap; }
+.pair .param { flex: 1 1 90px; }
+.plot { width: 100%; height: auto; margin-top: 6px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.note { margin: 6px 0 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
+.warnText { color: #a35b00; font-weight: 600; }

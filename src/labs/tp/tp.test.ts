@@ -259,3 +259,61 @@ describe("optique : le corrigé est celui de l'instrument", () => {
     expect(parseInt(val(e, /^Contraste/), 10)).toBeLessThan(10);
   });
 });
+
+describe("analyse, fluides, thermique : le corrigé est celui de l'instrument", () => {
+  const val = (e: ReturnType<typeof build>, re: RegExp) => {
+    const m = e.readout().find((r) => re.test(r.label));
+    expect(m, String(re)).toBeDefined();
+    return m!.value;
+  };
+  it("spec-02 : l'absorbance de la solution mère à 525 nm avec blanc est celle du corrigé", () => {
+    const e = build("spectrophotometre");
+    e.setParam("zero", 1);
+    e.setParam("lambda", 525);
+    e.setParam("dil", 0);
+    const a = val(e, /^Absorbance A/).split(" ")[0];
+    expect(tpById("spec-02-loi-de-beer-lambert")!.corrige()[0].value).toContain(`A = ${a}`);
+  });
+  it("spec-01 : le maximum du bleu de méthylène est à 664 nm (±3) sur l'instrument", () => {
+    const e = build("spectrophotometre");
+    e.setParam("sol", 1);
+    e.setParam("dil", 3);
+    e.setParam("zero", 1);
+    let best = 380, bv = -1;
+    for (let l = 600; l <= 720; l++) {
+      e.setParam("lambda", l);
+      const a = parseFloat(val(e, /^Absorbance A/).split(" ")[0].replace(",", "."));
+      if (a > bv) { bv = a; best = l; }
+    }
+    expect(Math.abs(best - 664)).toBeLessThanOrEqual(3);
+  });
+  it("spec-05 : la solution mère de bleu de méthylène déclenche l'alerte au-dessus de A = 2", () => {
+    const e = build("spectrophotometre");
+    e.setParam("sol", 1);
+    e.setParam("dil", 0);
+    e.setParam("zero", 1);
+    e.setParam("lambda", 664);
+    expect(e.readout().some((r) => r.warn && /au-dessus de 2/.test(r.value))).toBe(true);
+  });
+  it("visc-01 : la durée chronométrée est celle de la chute, à quelques dixièmes de seconde", () => {
+    const e = build("viscosimetre");
+    e.setParam("go", 1);
+    for (let i = 0; i < 400; i++) e.update?.(0.1);
+    const t = parseFloat(val(e, /^Dernier temps chronométré/).replace(",", "."));
+    const attendu = parseFloat(/([\d,]+) s/.exec(tpById("visc-01-viscosite-glycerine")!.corrige()[0].value)![1].replace(",", "."));
+    expect(Math.abs(t - attendu)).toBeLessThan(0.4);
+  });
+  it("calo-01 : le maximum lu sur l'instrument est celui du corrigé", () => {
+    const e = build("calorimetre");
+    e.setParam("ech", 0);
+    e.setParam("Tech", 70);
+    e.setParam("go", 1);
+    let mx = 0;
+    for (let i = 0; i < 200; i++) {
+      e.update?.(0.5);
+      mx = Math.max(mx, parseFloat(val(e, /^Température de l'eau/).replace(",", ".")));
+    }
+    const attendu = parseFloat(/([\d,]+) °C vers/.exec(tpById("calo-01-valeur-en-eau")!.corrige()[1].value)![1].replace(",", "."));
+    expect(Math.abs(mx - attendu)).toBeLessThan(0.2);
+  });
+});

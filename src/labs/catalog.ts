@@ -34,6 +34,7 @@ import { sortingBench, cacheBench, tcpBench, firewallBench, hashBench, classicCi
 import { oscilloscope, functionGenerator, digitalMultimeter, labPsu, lcrMeter } from "./equipment/bench-electro";
 import { piedACoulisse, micrometreBench, balancePrecision, thermometres, phMetre, conductimetre } from "./equipment/bench-mesures";
 import { bancOptique, goniometreReseau, michelsonBench } from "./equipment/bench-optique";
+import { calorimetre, spectrophotometre, viscosimetre } from "./equipment/bench-analyse";
 import { gripperArm } from "./equipment/gripper-arm";
 import { createEquipment, type Equipment, type LabId, type Spec } from "./kit";
 
@@ -48,6 +49,7 @@ export const CATALOG: readonly Spec[] = [
   oscilloscope, functionGenerator, digitalMultimeter, labPsu, lcrMeter,
   piedACoulisse, micrometreBench, balancePrecision, thermometres, phMetre, conductimetre,
   bancOptique, goniometreReseau, michelsonBench,
+  spectrophotometre, viscosimetre, calorimetre,
   sortingBench, cacheBench, tcpBench, firewallBench, hashBench, classicCipher, trussBench, bucklingBench, diffDrive,
 ];
 

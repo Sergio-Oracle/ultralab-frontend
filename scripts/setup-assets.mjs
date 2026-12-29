@@ -43,3 +43,27 @@ if (existsSync(V86_SRC)) {
     console.log(`v86 : ${name} téléchargé`);
   }
 }
+
+// Pyodide : Python scientifique dans le navigateur (carnet Python). Le noyau vient de node_modules ; les paquets
+// (numpy, scipy, matplotlib, pandas et leurs dépendances) sont téléchargés une fois depuis le dépôt officiel de la même
+// version, puis servis en local : aucun CDN à l'exécution.
+const PYO_SRC = "node_modules/pyodide";
+if (existsSync(PYO_SRC)) {
+  mkdirSync("public/pyodide", { recursive: true });
+  for (const f of ["pyodide.js", "pyodide.mjs", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"]) copyFileSync(join(PYO_SRC, f), join("public/pyodide", f));
+  const { readFileSync } = await import("node:fs");
+  const version = JSON.parse(readFileSync(join(PYO_SRC, "package.json"), "utf8")).version;
+  const lock = JSON.parse(readFileSync(join(PYO_SRC, "pyodide-lock.json"), "utf8")).packages;
+  const need = new Set();
+  const add = (n) => { if (need.has(n)) return; need.add(n); for (const d of lock[n]?.depends ?? []) add(d); };
+  for (const n of ["numpy", "scipy", "matplotlib", "pandas"]) add(n);
+  for (const n of need) {
+    const f = lock[n].file_name;
+    const dest = join("public/pyodide", f);
+    if (existsSync(dest) && statSync(dest).size > 1000) continue;
+    const res = await fetch(`https://cdn.jsdelivr.net/pyodide/v${version}/full/${f}`);
+    if (!res.ok) throw new Error(`Téléchargement impossible (${f}) : HTTP ${res.status}`);
+    writeFileSync(dest, Buffer.from(await res.arrayBuffer()));
+    console.log(`Pyodide : ${f} téléchargé`);
+  }
+}

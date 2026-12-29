@@ -12,7 +12,7 @@ import styles from "./assignment.module.css";
 type Loaded = { assignment: Assignment; role: "teacher" | "student"; submission: Submission | null; offset: number };
 
 /** Devoir en cours dans le laboratoire : énoncé, étapes guidées, aide, minuteur, conclusion et remise du travail. */
-export function AssignmentBar({ ctl, id }: { ctl: LabController; id: number }) {
+export function AssignmentBar({ ctl, id, onClass }: { ctl: LabController; id: number; onClass?: (classId: number, role: "teacher" | "student") => void }) {
   const [data, setData] = useState<Loaded | null>(null);
   const [err, setErr] = useState("");
   const [open, setOpen] = useState(true);
@@ -50,6 +50,7 @@ export function AssignmentBar({ ctl, id }: { ctl: LabController; id: number }) {
         setAnswer(sub?.answer ?? "");
         setHelpUsed(sub?.helpUsed ?? 0);
         setData({ assignment: r.assignment, role: r.role, submission: sub, offset });
+        onClass?.(r.assignment.classId, r.role);
       } catch (e) {
         if (live) setErr(e instanceof ApiError ? e.message : "Devoir inaccessible");
       }
@@ -72,8 +73,8 @@ export function AssignmentBar({ ctl, id }: { ctl: LabController; id: number }) {
   const readonly = !data || data.role === "teacher" || data.submission?.status === "rendu";
   useEffect(() => {
     if (readonly) return;
-    return observeParams((_k, p, v) => {
-      log.current?.push(p, v, Math.floor(Date.now() / 1000) + (data?.offset ?? 0));
+    return observeParams((_k, p, v, remote) => {
+      log.current?.push(p, v, Math.floor(Date.now() / 1000) + (data?.offset ?? 0), remote); // réglé par l'enseignant : tracé comme une aide
       dirty.current = true;
     });
   }, [readonly, data?.offset]);

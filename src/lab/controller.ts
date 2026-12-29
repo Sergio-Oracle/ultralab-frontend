@@ -131,6 +131,11 @@ export class LabController {
     return this.stage.list().filter(isEquipment);
   }
 
+  /** Tout le matériel posé sur la paillasse (salle partagée : trouver l'instrument visé). */
+  allEquipment(): Equipment[] {
+    return this.equipment();
+  }
+
   private syncEquipment(): void {
     const eqs = this.equipment();
     if (this.active && !eqs.includes(this.active)) this.active = eqs.at(-1) ?? null;

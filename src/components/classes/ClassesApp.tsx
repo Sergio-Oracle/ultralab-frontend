@@ -9,6 +9,7 @@ import {
 } from "@/lib/classes";
 import { AssignmentEditor } from "./AssignmentEditor";
 import { Submissions } from "./Submissions";
+import { RoomView } from "./RoomView";
 import { SubmissionView } from "./SubmissionView";
 import styles from "./classes.module.css";
 
@@ -48,6 +49,7 @@ export function ClassesApp({ account }: { account: { name: string; logout: () =>
           : head === "devoir" && a && b === "modifier" ? <AssignmentEditor assignmentId={Number(a)} go={go} />
           : head === "devoir" && a && b === "rendus" ? <Submissions assignmentId={Number(a)} go={go} />
           : head === "rendu" && a ? <SubmissionView id={Number(a)} go={go} />
+          : head === "salle" && a ? <RoomView classId={Number(a)} go={go} />
           : <ClassList go={go} />}
       </main>
     </div>
@@ -173,6 +175,12 @@ function ClassView({ id, go }: { id: number; go: (to: string) => void }) {
       <div className={styles.row}>
         <h1>{d.class.name}</h1>
         <span className={`${styles.badge} ${teacher ? "" : styles.gray}`}>{teacher ? "Enseignant" : "Étudiant"}</span>
+        <span className={styles.spacer} />
+        {teacher ? (
+          <button type="button" className={`${styles.btn} ${styles.primary}`} onClick={() => go(`salle/${id}`)}>Salle de TP en direct</button>
+        ) : (
+          <Link className={styles.btn} href={`/lab?salle=${id}`}>Laboratoire de la classe</Link>
+        )}
       </div>
       {teacher && (
         <section className={styles.card}>

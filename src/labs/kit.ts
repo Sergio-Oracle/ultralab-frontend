@@ -32,8 +32,18 @@ export interface ParamSpec {
 
 export type Values = Record<string, number>;
 
-type ParamObserver = (key: string, id: string, value: number) => void;
+type ParamObserver = (key: string, id: string, value: number, remote: boolean) => void;
 const observers = new Set<ParamObserver>();
+let remoteDepth = 0;
+/** Exécute un réglage venu d'ailleurs (enseignant, projection) : les observateurs savent qu'il n'est pas de la main de l'étudiant. */
+export function asRemote<T>(fn: () => T): T {
+  remoteDepth++;
+  try {
+    return fn();
+  } finally {
+    remoteDepth--;
+  }
+}
 /** Observe tous les changements de réglage de tous les équipements (journal d'actions d'un devoir). Renvoie la désinscription. */
 export function observeParams(fn: ParamObserver): () => void {
   observers.add(fn);
@@ -269,7 +279,7 @@ export function createEquipment(spec: Spec): Equipment {
       if (clean !== values[id]) {
         values[id] = clean;
         behaviour.apply(values);
-        observers.forEach((f) => f(spec.key, id, clean));
+        observers.forEach((f) => f(spec.key, id, clean, remoteDepth > 0));
       }
       return clean;
     },

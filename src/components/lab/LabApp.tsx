@@ -8,6 +8,7 @@ import { BackdropMenu } from "./BackdropMenu";
 import { BrandMark, BrandName, BRAND } from "@/brand";
 import { Drawer } from "./Drawer";
 import { AssignmentBar } from "./AssignmentBar";
+import { RoomBridge } from "./RoomBridge";
 import styles from "./lab.module.css";
 
 const noop = () => () => {};
@@ -22,12 +23,21 @@ export function LabApp({ account }: { account?: { name: string; logout: () => vo
   const [fond, setFond] = useState(false);
   const [diag, setDiag] = useState(false);
   const [devoir, setDevoir] = useState<number | null>(null);
+  const [salle, setSalle] = useState<{ classId: number; mode: "student" | "follow" | "project"; uid?: number; assignmentId?: number } | null>(null);
 
   useEffect(() => {
     const c = new LabController(host.current!);
     c.attachCamera(video.current, overlay.current);
     setCtl(c);
-    const d = Number(new URLSearchParams(location.search).get("devoir"));
+    const q = new URLSearchParams(location.search);
+    const cid = Number(q.get("salle"));
+    if (Number.isInteger(cid) && cid > 0) {
+      const suivre = Number(q.get("suivre"));
+      if (Number.isInteger(suivre) && suivre > 0) setSalle({ classId: cid, mode: "follow", uid: suivre });
+      else if (q.get("projeter") === "1") setSalle({ classId: cid, mode: "project" });
+      else setSalle({ classId: cid, mode: "student" });
+    }
+    const d = Number(q.get("devoir"));
     if (Number.isInteger(d) && d > 0) {
       setDevoir(d);
       setDrawer(false);
@@ -96,7 +106,10 @@ export function LabApp({ account }: { account?: { name: string; logout: () => vo
       </header>
 
       {ctl && fond && <BackdropMenu ctl={ctl} value={state.backdrop} onClose={() => setFond(false)} />}
-      {ctl && devoir !== null && <AssignmentBar ctl={ctl} id={devoir} />}
+      {ctl && devoir !== null && (
+        <AssignmentBar ctl={ctl} id={devoir} onClass={(classId, role) => role === "student" && setSalle((s) => s ?? { classId, mode: "student", assignmentId: devoir })} />
+      )}
+      {ctl && salle && <RoomBridge ctl={ctl} classId={salle.classId} mode={salle.mode} uid={salle.uid} assignmentId={salle.assignmentId} />}
       {ctl && drawer && <Drawer ctl={ctl} state={state} onClose={() => setDrawer(false)} />}
 
       {state.toast && (

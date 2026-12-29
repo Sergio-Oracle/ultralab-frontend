@@ -43,19 +43,26 @@ const HEADERS = {
 const GATEWAY_PORT = Number(process.env.GATEWAY_PORT ?? 8090);
 function proxyAuth(req, res) {
   const headers = { "content-type": req.headers["content-type"] ?? "", "content-length": req.headers["content-length"] ?? "0", cookie: req.headers.cookie ?? "", "x-forwarded-for": req.socket.remoteAddress ?? "" };
-  if (Number(headers["content-length"]) > 4096) { res.writeHead(413, HEADERS).end(); return; }
+  // Comptes : 4 Ko ; classes, devoirs et rendus (cahier de mesures, journal) : 256 Ko
+  const limit = /^\/api\/(classes|assignments|submissions)/.test(req.url ?? "") ? 262144 : req.url?.startsWith("/lti/") ? 65536 : 4096;
+  if (Number(headers["content-length"]) > limit) { res.writeHead(413, HEADERS).end(); return; }
   const up = httpRequest({ host: "127.0.0.1", port: GATEWAY_PORT, path: req.url, method: req.method, headers }, (r) => {
-    const out = { ...HEADERS, "Content-Type": r.headers["content-type"] ?? "application/json", "Cache-Control": "no-store" };
+    const out = { ...HEADERS, "Content-Type": r.headers["content-type"] ?? "application/json", "Cache-Control": "no-store", "X-Accel-Buffering": "no" };
     if (r.headers["set-cookie"]) out["Set-Cookie"] = r.headers["set-cookie"];
+    // LTI : redirections vers l'application et pages HTML de la passerelle (avec leur politique de sécurité)
+    if (r.headers.location) out.Location = r.headers.location;
+    if (r.headers["content-security-policy"]) out["Content-Security-Policy"] = r.headers["content-security-policy"];
     res.writeHead(r.statusCode ?? 502, out);
     r.pipe(res);
   });
   up.on("error", () => { res.writeHead(503, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...HEADERS }).end(JSON.stringify({ error: "Service de comptes indisponible" })); });
+  // Flux continus (salle de TP) : si le navigateur part, on coupe aussi la connexion vers la passerelle.
+  res.on("close", () => { if (!up.destroyed) up.destroy(); });
   req.pipe(up);
 }
 
 createServer({ cert: readFileSync(process.env.CERT), key: readFileSync(process.env.KEY) }, (req, res) => {
-  if (req.url?.startsWith("/api/auth/")) { proxyAuth(req, res); return; }
+  if (/^\/api\/(auth|classes|assignments|submissions|rooms)(\/|$|\?)/.test(req.url ?? "") || req.url?.startsWith("/lti/")) { proxyAuth(req, res); return; }
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.writeHead(405, { Allow: "GET, HEAD", ...HEADERS }).end();
     return;

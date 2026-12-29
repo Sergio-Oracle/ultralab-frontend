@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { CATALOG, build } from "../catalog";
-import { TPS } from "./index";
+import { TPS, tpById } from "./index";
 
 beforeAll(() => {
   (globalThis as unknown as { document: unknown }).document = {
@@ -198,5 +198,64 @@ describe("corrigé confronté à l'instrument", () => {
   it("thermo-01 : avant d'être plongé, le capteur est dans l'air", () => {
     const e = build("thermometres");
     expect(e.readout()[0].value).toMatch(/air ambiant/);
+  });
+});
+
+describe("optique : le corrigé est celui de l'instrument", () => {
+  const val = (e: ReturnType<typeof build>, re: RegExp) => {
+    const m = e.readout().find((r) => re.test(r.label));
+    expect(m, String(re)).toBeDefined();
+    return m!.value;
+  };
+  it("optb-01 : l'écran du corrigé donne une image nette à 30, 40 et 50 cm", () => {
+    const rows = tpById("optb-01-conjugaison")!.corrige();
+    [30, 40, 50].forEach((xl, i) => {
+      const xe = parseFloat(/vers ([\d,]+) cm/.exec(rows[i].value)![1].replace(",", "."));
+      const e = build("banc-optique");
+      e.setParam("lens", 1);
+      e.setParam("xl", xl);
+      e.setParam("xe", xe);
+      expect(val(e, /^Image$/)).toMatch(/^nette/);
+    });
+  });
+  it("optb-03 : aux deux positions de Bessel, l'image est nette sur l'écran à 90 cm", () => {
+    const rows = tpById("optb-03-bessel")!.corrige();
+    for (const i of [0, 1]) {
+      const xl = parseFloat(rows[i].value.replace(",", "."));
+      const e = build("banc-optique");
+      e.setParam("lens", 1);
+      e.setParam("xe", 90);
+      e.setParam("xl", xl);
+      expect(val(e, /^Image$/)).toMatch(/^nette/);
+    }
+  });
+  it("optb-02 : en autocollimation, l'image est nette au milieu de l'intervalle du corrigé", () => {
+    const e = build("banc-optique");
+    e.setParam("lens", 2);
+    e.setParam("mode", 1);
+    e.setParam("xl", 20.4);
+    expect(val(e, /^Image$/)).toMatch(/^nette/);
+    e.setParam("xl", 24);
+    expect(val(e, /^Image$/)).toMatch(/^floue/);
+  });
+  it("gonio-01 : les lectures du corrigé sont celles de l'instrument (ordre 1)", () => {
+    const e = build("goniometre");
+    const droite = val(e, /ordre \+1/);
+    const gauche = val(e, /ordre −1/);
+    const c = tpById("gonio-01-pas-du-reseau")!.corrige()[0].value;
+    expect(c).toContain(droite.split(" (")[0]);
+    expect(c).toContain(gauche.split(" (")[0]);
+  });
+  it("mich-01 : le compteur vaut 2Δd/λ à 0,1 près", () => {
+    const e = build("michelson");
+    e.setParam("x", 100);
+    const n = parseFloat(val(e, /^Compteur/).replace(",", "."));
+    expect(Math.abs(n - (2 * 100000) / 632.8)).toBeLessThan(0.1);
+  });
+  it("mich-03 : le contraste est presque nul aux brouillages du corrigé", () => {
+    const e = build("michelson");
+    e.setParam("src", 2);
+    e.setParam("x", 105);
+    expect(parseInt(val(e, /^Contraste/), 10)).toBeLessThan(10);
   });
 });

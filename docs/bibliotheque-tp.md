@@ -27,6 +27,16 @@ Chaque TP est un **devoir guidé prêt à l'emploi** pour un instrument : énonc
 
 Le corrigé de chaque TP vient des fonctions de `src/labs/sim/basics.ts` (23 tests de physique : lecture du vernier, loi de Nernst, 63 % de l'écart à t = τ, 147 / 1 413 / 12 896 µS/cm pour le KCl, etc.).
 
+## Vague 3 : optique (14 TP, 3 nouveaux instruments)
+
+| Instrument | Ce qui est vraiment modélisé | TP |
+|---|---|---|
+| Banc d'optique de 2 m | focales réelles (10,18 / 14,86 / 20,35 cm) différentes des valeurs marquées, netteté jugée sur une zone (cercle de flou ≤ 0,2 mm) dont la largeur dépend du diaphragme, autocollimation avec miroir plan, doublet convergente + divergente | relation de conjugaison · autocollimation · Bessel · diaphragme et profondeur de champ · grandissement · doublet et vergences |
+| Goniomètre à réseau | vernier à la minute d'arc, zéro du cercle inconnu, pas réel (299,1 / 601,8 / 1203,5 traits/mm) différent du marqué, lampes mercure et cadmium, ordres qui n'existent pas, réseau tourné de 5° | pas du réseau · raies du cadmium · réseau mal réglé · doublet jaune et résolution |
+| Interféromètre de Michelson | vis micrométrique avec une erreur de gain (+0,4 %), compteur d'anneaux à 0,1 près, anneaux ou coin d'air, doublet du sodium (brouillages tous les 289 µm) | λ du He-Ne · étalonnage de la vis · doublet du sodium · coin d'air et laser vert |
+
+Les modèles sont dans `src/labs/sim/optbench.ts` (15 tests). Le corrigé des TP d'optique est confronté à l'instrument dans `tp.test.ts` (image nette aux positions du corrigé, positions de Bessel, compteur d'anneaux = 2Δd/λ, contraste nul aux brouillages).
+
 ## Pourquoi « exact »
 - Le **corrigé n'est pas écrit à la main** : chaque valeur est calculée par les mêmes fonctions que l'instrument (`src/labs/sim/benchtop.ts`).
 - Les tests (`src/labs/tp/tp.test.ts`, 124) vérifient : paramètres et valeurs valides ; une seule condition automatique par paramètre ; le réglage de référence valide toutes les conditions ; **aucune étape automatique déjà vraie au départ** ; et, pour plusieurs TP, que l'instrument affiche bien ce que dit le corrigé (gain du passe-bas à 6 fréquences à moins de 8 %, ondulation 2A·tanh(T/4τ), effet de charge, courant avec shunt, rapport 2 du GBF…).
@@ -37,4 +47,5 @@ Le corrigé de chaque TP vient des fonctions de `src/labs/sim/basics.ts` (23 tes
 - Le corrigé est dans le code de la page : un étudiant averti pourrait le retrouver. Ce n'est pas un coffre-fort.
 - Une étape automatique n'est pas « verrouillée » : si l'étudiant change ensuite le réglage, elle se défait. C'est pourquoi les TP n'utilisent qu'une condition par paramètre.
 - Les valeurs de la vague 2 viennent de tables usuelles et de lois classiques (Nernst, Kohlrausch tabulé) : conductivité du KCl interpolée entre les points tabulés, tampons supposés exacts à toute température, coefficients d'immersion et de serrage fixés comme ordres de grandeur. **À faire relire par un enseignant de chimie-physique.**
-- Restent à faire : banc d'optique de 2 m, goniomètre, interféromètre de Michelson, conductimétrie et dosages avancés, et les autres laboratoires.
+- Vague 3 : la netteté est un critère simple (diamètre du cercle de flou), sans aberrations ni diffraction ; le réseau est idéal (pas de recouvrement d'ordres, intensités ignorées) ; les focales et les pas réels sont choisis comme ordres de grandeur de tolérances. **À faire relire par un enseignant de physique (optique).**
+- Restent à faire : conductimétrie et dosages avancés, mécanique, thermique, et les autres laboratoires.

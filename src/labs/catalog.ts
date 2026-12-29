@@ -38,6 +38,7 @@ import { calorimetre, spectrophotometre, viscosimetre } from "./equipment/bench-
 import { chuteLibre, penduleTorsion, ressort } from "./equipment/bench-meca";
 import { helmholtz, pontWheatstone, transformateur } from "./equipment/bench-elec";
 import { ccm, dosageRedox, polarimetre } from "./equipment/bench-chimie";
+import { croissance, electrophorese, microscope } from "./equipment/bench-bio";
 import { gripperArm } from "./equipment/gripper-arm";
 import { createEquipment, type Equipment, type LabId, type Spec } from "./kit";
 
@@ -56,6 +57,7 @@ export const CATALOG: readonly Spec[] = [
   ressort, chuteLibre, penduleTorsion,
   pontWheatstone, helmholtz, transformateur,
   dosageRedox, polarimetre, ccm,
+  microscope, electrophorese, croissance,
   sortingBench, cacheBench, tcpBench, firewallBench, hashBench, classicCipher, trussBench, bucklingBench, diffDrive,
 ];
 

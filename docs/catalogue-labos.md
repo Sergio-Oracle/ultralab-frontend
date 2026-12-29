@@ -53,7 +53,7 @@ Légende : ✅ fourni · ⬜ prévu.
 - ✅ Croisements de Mendel et échiquier de Punnett, un ou deux gènes, tirage de 100 descendants (exact)
 - ✅ Dérive génétique et sélection (modèle de Wright-Fisher, aléatoire reproductible)
 - ✅ Cinétique enzymatique de Michaelis-Menten, inhibiteurs compétitif et non compétitif, Lineweaver-Burk (exact)
-- ⬜ Croissance bactérienne · ⬜ Électrophorèse sur gel · ⬜ Transcription et traduction
+- ✅ Croissance bactérienne (DO600 et UFC) · ✅ Électrophorèse sur gel · ✅ Microscope et réticule · ⬜ Transcription et traduction
 
 ### Archéologie
 - ✅ Amphore, mesure de capacité (volume de révolution)
@@ -128,4 +128,5 @@ Un équipement peut être **fonctionnel** (le calcul est juste, la forme est sch
 | E5 | + 3 instruments de mécanique (72 au total) : ressort, chute libre à chronomètre électronique, pendule de torsion ; 12 TP de plus (77 au total) | livré, à faire relire |
 | E6 | + 3 instruments d'électricité et de magnétisme (75 au total) : pont de Wheatstone, bobines de Helmholtz avec teslamètre et boussole, transformateur ; 12 TP de plus (89 au total) | livré, à faire relire |
 | E7 | + 3 instruments de chimie avancée (78 au total) : dosage potentiométrique redox, polarimètre avec inversion du saccharose, chromatographie sur couche mince ; 12 TP de plus (101 au total) | livré, à faire relire |
+| E8 | + 3 instruments de biologie (81 au total) : microscope avec réticule, électrophorèse sur gel, croissance bactérienne ; 12 TP de plus (113 au total) | livré, à faire relire |
 | suivants | un lot = environ dix équipements ⬜ de cette liste, par ordre de priorité de l'université | à planifier avec les enseignants |

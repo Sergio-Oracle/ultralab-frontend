@@ -464,3 +464,56 @@ describe("chimie avancée : le corrigé est celui de l'instrument", () => {
     expect(tpById("ccm-01-rapports-frontaux")!.corrige()[1].value).toContain(`d = ${String(num(d)).replace(".", ",")} cm`);
   });
 });
+
+describe("biologie : le corrigé est celui de l'instrument", () => {
+  const val = (e: ReturnType<typeof build>, re: RegExp) => {
+    const m = e.readout().find((r) => re.test(r.label));
+    expect(m, String(re)).toBeDefined();
+    return m!.value;
+  };
+  const num = (s: string) => parseFloat(s.replace("−", "-").replace(",", "."));
+  it("gel-01 : la distance de la bande inconnue est celle du corrigé", () => {
+    const e = build("electrophorese");
+    const d = /^([\d,]+) mm/.exec(val(e, /^Bande de l'échantillon/))![1];
+    expect(tpById("gel-01-taille-par-echelle")!.corrige()[2].value).toContain(`distance ${d} mm`);
+  });
+  it("gel-03 : à 150 V pendant 90 min la bande de 250 pb est sortie du gel", () => {
+    const e = build("electrophorese");
+    e.setParam("U", 150);
+    e.setParam("t", 90);
+    expect(val(e, /^Échelle de taille/)).toContain("250 pb : sortie du gel");
+    expect(tpById("gel-03-tension-et-duree")!.corrige()[3].value).toContain("250 pb");
+  });
+  it("bact-01 : la DO lue à 120 min et la culture à 300 min pure sont celles du corrigé", () => {
+    const e = build("croissance-bacterienne");
+    e.setParam("blanc", 1);
+    e.setParam("t", 300);
+    const lue = num(val(e, /^DO600 lue/).split(" ")[0]);
+    const corr = num(tpById("bact-01-courbe-de-croissance")!.corrige()[1].value.split(" ")[0]);
+    expect(Math.abs(lue - corr)).toBeLessThan(0.01);
+  });
+  it("bact-04 : le nombre de colonies à 150 min (10⁻⁶) est cohérent avec le dénombrement de l'instrument", () => {
+    const e = build("croissance-bacterienne");
+    e.setParam("blanc", 1);
+    e.setParam("t", 180);
+    e.setParam("dil", 6);
+    const n = parseInt(val(e, /^Boîte étalée/), 10);
+    expect(tpById("bact-04-do-et-ufc")!.corrige()[2].value).toContain(`${n} colonies`);
+  });
+  it("mic-01 : la lecture de la lame étalon à ×40 est celle du corrigé", () => {
+    const e = build("microscope");
+    e.setParam("obj", 2);
+    e.setParam("mp", 44);
+    const v = val(e, /^Lame étalon/);
+    const div = /couvrent ([\d,]+) divisions/.exec(v)![1];
+    expect(tpById("mic-01-etalonnage-du-reticule")!.corrige()[2].value).toContain(`couvrent ${div} divisions`);
+  });
+  it("mic-04 : l'image floue interdit la lecture, l'huile est exigée avec le ×100", () => {
+    const e = build("microscope");
+    e.setParam("obj", 3);
+    e.setParam("mp", 57);
+    expect(val(e, /^Image$/)).toContain("huile");
+    e.setParam("huile", 1);
+    expect(e.readout().some((r) => /^Lame étalon/.test(r.label))).toBe(true);
+  });
+});

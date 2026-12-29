@@ -44,7 +44,8 @@ Légende : ✅ fourni · ⬜ prévu.
 - ✅ Dosage acide-base à la burette (exact à 25 °C, solutions diluées)
 - ✅ Cinétique chimique : ordre 1 et 2, loi d'Arrhenius (exact pour les lois énoncées)
 - ✅ Pile Daniell : équation de Nernst, décharge accélérée (simplifié : résistance interne fixe, sans polarisation)
-- ⬜ Équilibre chimique · ⬜ Spectres (IR, UV-visible) · ⬜ Verrerie et mélanges
+- ✅ Dosage potentiométrique redox Fe²⁺/Ce⁴⁺ (équilibre exact, bruit et défauts réalistes) · ✅ Polarimètre et inversion du saccharose (loi de Biot, cinétique d'ordre 1) · ✅ Chromatographie sur couche mince (front en √t, Rf selon l'éluant)
+- ⬜ Équilibre chimique · ⬜ Spectres IR · ⬜ Verrerie et mélanges
 
 ### Biologie
 - ✅ ADN, double hélice (forme B)
@@ -126,4 +127,5 @@ Un équipement peut être **fonctionnel** (le calcul est juste, la forme est sch
 | E4 | + 3 instruments (69 au total) : spectrophotomètre UV-visible, viscosimètre à chute de bille, calorimètre ; 13 TP de plus (65 au total) | livré, à faire relire |
 | E5 | + 3 instruments de mécanique (72 au total) : ressort, chute libre à chronomètre électronique, pendule de torsion ; 12 TP de plus (77 au total) | livré, à faire relire |
 | E6 | + 3 instruments d'électricité et de magnétisme (75 au total) : pont de Wheatstone, bobines de Helmholtz avec teslamètre et boussole, transformateur ; 12 TP de plus (89 au total) | livré, à faire relire |
+| E7 | + 3 instruments de chimie avancée (78 au total) : dosage potentiométrique redox, polarimètre avec inversion du saccharose, chromatographie sur couche mince ; 12 TP de plus (101 au total) | livré, à faire relire |
 | suivants | un lot = environ dix équipements ⬜ de cette liste, par ordre de priorité de l'université | à planifier avec les enseignants |

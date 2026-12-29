@@ -402,3 +402,65 @@ describe("électricité et magnétisme : le corrigé est celui de l'instrument",
     expect(e.readout().some((r) => r.warn && /surcharge/.test(r.value))).toBe(true);
   });
 });
+
+describe("chimie avancée : le corrigé est celui de l'instrument", () => {
+  const val = (e: ReturnType<typeof build>, re: RegExp) => {
+    const m = e.readout().find((r) => re.test(r.label));
+    expect(m, String(re)).toBeDefined();
+    return m!.value;
+  };
+  const num = (s: string) => parseFloat(s.replace("−", "-").replace("+", "").replace(",", "."));
+  it("redox-01 : le potentiel lu à 5 mL est celui du corrigé", () => {
+    const e = build("dosage-redox");
+    e.setParam("V", 5);
+    const mV = parseInt(val(e, /^Potentiel lu/), 10);
+    expect(tpById("redox-01-courbe-et-equivalence")!.corrige()[5].value).toContain(`${mV} mV`);
+  });
+  it("redox-02 : à la demi-équivalence l'instrument donne 0,683 V contre l'ENH", () => {
+    const e = build("dosage-redox");
+    e.setParam("sol", 1);
+    for (const [k, v] of Object.entries(tpById("redox-02-potentiels-formels")!.solution)) e.setParam(k, v);
+    const mV = parseInt(val(e, /^Potentiel lu/), 10);
+    expect(Math.abs((mV + 241) / 1000 - 0.68)).toBeLessThan(0.01);
+    expect(tpById("redox-02-potentiels-formels")!.corrige()[1].value).toContain(`${mV} mV`);
+  });
+  it("redox-03 : sans agitation, la lecture à 3 mL est celle de l'instrument et le bruit est plus fort", () => {
+    const e = build("dosage-redox");
+    e.setParam("agit", 0);
+    e.setParam("V", 3);
+    const a = parseInt(val(e, /^Potentiel lu/), 10);
+    e.setParam("agit", 1);
+    const b = parseInt(val(e, /^Potentiel lu/), 10);
+    expect(Math.abs(a - b)).toBeLessThan(40);
+    const c = tpById("redox-03-agitation-et-points")!.corrige();
+    expect(num(c[0].value)).toBeGreaterThan(num(c[1].value) * 2);
+  });
+  it("polar-01 : la rotation à 20 g/100 mL est celle du corrigé", () => {
+    const e = build("polarimetre");
+    e.setParam("zero", 1);
+    e.setParam("c", 20);
+    const a = num(val(e, /^Rotation lue/));
+    const ligne = tpById("polar-01-loi-de-biot")!.corrige()[3].value;
+    expect(Math.abs(num(ligne.replace(/^α = /, "")) - a)).toBeLessThan(0.006);
+  });
+  it("polar-03 : le relevé de l'instrument à 20 min est celui du corrigé", () => {
+    const e = build("polarimetre");
+    e.setParam("zero", 1);
+    e.setParam("mode", 1);
+    e.setParam("go", 1);
+    for (let i = 0; i < 24; i++) e.update?.(1);
+    const tab = val(e, /^Relevés toutes les cinq minutes/);
+    const m = /20 : ([+−][\d,]+)/.exec(tab);
+    expect(m).not.toBeNull();
+    const corr = tpById("polar-03-inversion-cinetique")!.corrige()[1].value;
+    const m2 = /20 : ([+−][\d,]+)/.exec(corr);
+    expect(Math.abs(num(m![1]) - num(m2![1]))).toBeLessThan(0.006);
+  });
+  it("ccm-01 : la distance de la tache jaune est celle du corrigé", () => {
+    const e = build("ccm");
+    e.setParam("vol", 0);
+    const v = val(e, /^Tache jaune$/);
+    const d = /centre à ([\d,]+) cm/.exec(v)![1];
+    expect(tpById("ccm-01-rapports-frontaux")!.corrige()[1].value).toContain(`d = ${String(num(d)).replace(".", ",")} cm`);
+  });
+});

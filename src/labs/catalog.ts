@@ -36,6 +36,7 @@ import { piedACoulisse, micrometreBench, balancePrecision, thermometres, phMetre
 import { bancOptique, goniometreReseau, michelsonBench } from "./equipment/bench-optique";
 import { calorimetre, spectrophotometre, viscosimetre } from "./equipment/bench-analyse";
 import { chuteLibre, penduleTorsion, ressort } from "./equipment/bench-meca";
+import { helmholtz, pontWheatstone, transformateur } from "./equipment/bench-elec";
 import { gripperArm } from "./equipment/gripper-arm";
 import { createEquipment, type Equipment, type LabId, type Spec } from "./kit";
 
@@ -52,6 +53,7 @@ export const CATALOG: readonly Spec[] = [
   bancOptique, goniometreReseau, michelsonBench,
   spectrophotometre, viscosimetre, calorimetre,
   ressort, chuteLibre, penduleTorsion,
+  pontWheatstone, helmholtz, transformateur,
   sortingBench, cacheBench, tcpBench, firewallBench, hashBench, classicCipher, trussBench, bucklingBench, diffDrive,
 ];
 

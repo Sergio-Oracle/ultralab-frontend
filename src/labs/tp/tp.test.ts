@@ -352,3 +352,53 @@ describe("mécanique : le corrigé est celui de l'instrument", () => {
     expect(Math.abs(t - 48.89)).toBeLessThan(0.5);
   });
 });
+
+describe("électricité et magnétisme : le corrigé est celui de l'instrument", () => {
+  const val = (e: ReturnType<typeof build>, re: RegExp) => {
+    const m = e.readout().find((r) => re.test(r.label));
+    expect(m, String(re)).toBeDefined();
+    return m!.value;
+  };
+  it("wheat-01 : à la solution du TP, le galvanomètre est à zéro", () => {
+    const tp = tpById("wheat-01-mesure-de-rx")!;
+    const e = build("pont-wheatstone");
+    for (const [k, v] of Object.entries(tp.solution)) e.setParam(k, v);
+    expect(val(e, /^Courant dans le galvanomètre/)).toMatch(/^0 µA/);
+    expect(val(e, /^Équilibre/)).toMatch(/intervalle/);
+  });
+  it("wheat-03 : la résistance de cuivre dérive à 12 V sur l'instrument", () => {
+    const e = build("pont-wheatstone");
+    e.setParam("rx", 0);
+    e.setParam("a", 4);
+    e.setParam("f", 73);
+    e.setParam("E", 12);
+    expect(e.readout().some((r) => /Échauffement/.test(r.label) && r.warn)).toBe(true);
+  });
+  it("helm-01 : B à 0,4 A, zéro fait, est celui du corrigé", () => {
+    const e = build("helmholtz");
+    e.setParam("zero", 1);
+    e.setParam("I", 0.4);
+    const lu = val(e, /^Champ lu/).split(" ")[0];
+    expect(tpById("helm-01-champ-au-centre")!.corrige()[0].value).toContain(lu.replace(/0+$/, "").replace(/,$/, ""));
+  });
+  it("helm-03 : angle de la boussole à 40 mA", () => {
+    const e = build("helmholtz");
+    e.setParam("mode", 1);
+    e.setParam("I", 0.04);
+    expect(val(e, /^Angle de la boussole/)).toContain("44°");
+    expect(tpById("helm-03-champ-terrestre")!.corrige()[3].value).toContain("44°");
+  });
+  it("transfo-01 : U₂ à vide sous 100 V est celle du corrigé", () => {
+    const e = build("transformateur");
+    e.setParam("U1", 100);
+    const sec = val(e, /^Secondaire/);
+    const u2 = /U₂ = ([\d,]+) V/.exec(sec)![1];
+    expect(tpById("transfo-01-rapport-de-transformation")!.corrige()[1].value).toContain(u2);
+  });
+  it("transfo-04 : la surcharge est signalée à 2,2 Ω", () => {
+    const e = build("transformateur");
+    e.setParam("U1", 230);
+    e.setParam("charge", 7);
+    expect(e.readout().some((r) => r.warn && /surcharge/.test(r.value))).toBe(true);
+  });
+});

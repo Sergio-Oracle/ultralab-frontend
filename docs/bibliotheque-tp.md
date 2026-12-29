@@ -57,6 +57,16 @@ Les modèles sont dans `src/labs/sim/analyse.ts` (22 tests). Les corrigés sont 
 
 Les modèles sont dans `src/labs/sim/meca.ts` (13 tests). Le corrigé est confronté aux instruments dans `tp.test.ts` (lecture de la règle, amplitudes amorties, durée de chute affichée, dix oscillations du pendule).
 
+## Vague 6 : électricité et magnétisme (12 TP, 3 nouveaux instruments)
+
+| Instrument | Ce qui est vraiment modélisé | TP |
+|---|---|---|
+| Pont de Wheatstone | boîte à décades R₃ (dizaines + dixièmes d'ohm), rapports des bras exacts à 0,2 % seulement, galvanomètre de 100 Ω à deux sensibilités (résolution 0,5 ou 5 µA), échauffement d'une résistance de cuivre (0,39 %/K, 25 K/W), permutation des bras | mesurer Rx · sensibilité · échauffement · permutation (Rx² = R₃R₃') |
+| Bobines de Helmholtz | Biot-Savart exact sur l'axe (une bobine, Helmholtz, 2R), rayon réel 15,4 cm au lieu des 15,0 cm annoncés, sonde de Hall à défaut de zéro (0,05 mT) et gain de +1,2 %, boussole à lecture au degré (loi des tangentes, BH = 31 µT) | B = f(I) · profil axial · champ terrestre · défauts du teslamètre |
+| Transformateur 230/12 V | circuit équivalent complexe (R₁, X₁, R₂, X₂, Rfe, Xm), rapport réel 0,0508 au lieu de 12/230, saturation du noyau au-dessus de 230 V, wattmètres à incertitude, surcharge signalée, court-circuit | rapport à vide · essai à vide (pertes fer) · essai en court-circuit · rendement |
+
+Les modèles sont dans `src/labs/sim/elec.ts` (16 tests : équilibre du pont, plateau de Helmholtz à 1 %, conservation de l'énergie du transformateur, etc.). Les corrigés sont confrontés aux instruments dans `tp.test.ts`.
+
 ## Pourquoi « exact »
 - Le **corrigé n'est pas écrit à la main** : chaque valeur est calculée par les mêmes fonctions que l'instrument (`src/labs/sim/benchtop.ts`).
 - Les tests (`src/labs/tp/tp.test.ts`, 124) vérifient : paramètres et valeurs valides ; une seule condition automatique par paramètre ; le réglage de référence valide toutes les conditions ; **aucune étape automatique déjà vraie au départ** ; et, pour plusieurs TP, que l'instrument affiche bien ce que dit le corrigé (gain du passe-bas à 6 fréquences à moins de 8 %, ondulation 2A·tanh(T/4τ), effet de charge, courant avec shunt, rapport 2 du GBF…).
@@ -70,4 +80,5 @@ Les modèles sont dans `src/labs/sim/meca.ts` (13 tests). Le corrigé est confro
 - Vague 3 : la netteté est un critère simple (diamètre du cercle de flou), sans aberrations ni diffraction ; le réseau est idéal (pas de recouvrement d'ordres, intensités ignorées) ; les focales et les pas réels sont choisis comme ordres de grandeur de tolérances. **À faire relire par un enseignant de physique (optique).**
 - Vague 4 : coefficients d'absorption, viscosités de la glycérine, de l'huile et de l'eau glycérinée, chaleurs massiques, valeur en eau et constantes de pertes sont des ordres de grandeur de tables usuelles ; la viscosité suit une loi d'Arrhenius unique (écart de 10 % environ avec la glycérine réelle) ; la masse volumique du fluide ne dépend pas de la température ; pas de bande passante finie du monochromateur. **À faire relire par un enseignant de chimie analytique et de physique.**
 - Vague 5 : g local, raideurs, module de cisaillement, retard de l'aimant et amortissements sont des ordres de grandeur ; le ressort n'a pas d'hystérésis ; l'amplitude du pendule de torsion est supposée petite et non amortie. Dans le TP de régression h(t²), l'ordonnée presque nulle est une compensation fortuite entre diamètre de la bille et retard de l'aimant : c'est voulu, mais à faire relire. **À faire relire par un enseignant de physique (mécanique).**
-- Restent à faire : conductimétrie et dosages avancés, électricité et magnétisme, et les autres laboratoires.
+- Vague 6 : valeurs du transformateur (R₁, Rfe, Xm, saturation), rayon réel des bobines, défauts de la sonde et du champ terrestre sont des ordres de grandeur ; le transformateur est monophasé à 50 Hz et ne modélise pas l'échauffement dans le temps ; la boussole est idéale. **À faire relire par un enseignant de physique (électricité).**
+- Restent à faire : conductimétrie et dosages avancés, et les autres laboratoires.

@@ -317,3 +317,38 @@ describe("analyse, fluides, thermique : le corrigé est celui de l'instrument", 
     expect(Math.abs(mx - attendu)).toBeLessThan(0.2);
   });
 });
+
+describe("mécanique : le corrigé est celui de l'instrument", () => {
+  const val = (e: ReturnType<typeof build>, re: RegExp) => {
+    const m = e.readout().find((r) => re.test(r.label));
+    expect(m, String(re)).toBeDefined();
+    return m!.value;
+  };
+  it("res-01 : la lecture de la règle à 120 g est celle du corrigé", () => {
+    const e = build("ressort");
+    e.setParam("ressort", 0);
+    e.setParam("m", 120);
+    const lu = val(e, /^Lecture de la règle/).split(" ")[0];
+    expect(tpById("res-01-loi-de-hooke")!.corrige()[2].value).toContain(`lecture ${lu} cm`);
+  });
+  it("res-04 : les amplitudes du corrigé sont celles affichées", () => {
+    const e = build("ressort");
+    e.setParam("mode", 1);
+    e.setParam("amort", 1);
+    expect(val(e, /^Amplitude lue/)).toContain("après 5 oscillations : 0,2 cm");
+    expect(tpById("res-04-amortissement")!.corrige()[1].value).toContain("4 ; 0,2");
+  });
+  it("chute-01 : la durée du premier lâcher est celle du corrigé", () => {
+    const e = build("chute-libre");
+    e.setParam("go", 1);
+    for (let i = 0; i < 40; i++) e.update?.(0.05);
+    const t = val(e, /^Dernier temps affiché/).split(" ")[0];
+    expect(tpById("chute-01-valeur-de-g")!.corrige()[0].value).toContain(t);
+  });
+  it("tors-01 : dix oscillations ≈ 48,9 s sur l'instrument", () => {
+    const e = build("pendule-torsion");
+    e.setParam("go", 1);
+    const t = parseFloat(val(e, /^Dernier temps de dix/).replace(",", "."));
+    expect(Math.abs(t - 48.89)).toBeLessThan(0.5);
+  });
+});

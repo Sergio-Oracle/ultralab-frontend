@@ -124,4 +124,5 @@ Un équipement peut être **fonctionnel** (le calcul est juste, la forme est sch
 | E2 | + 6 instruments de mesure de base (63 au total) : pied à coulisse, micromètre, balance, thermomètres, pH-mètre, conductimètre ; 19 TP de plus (38 au total) | livré, à faire relire |
 | E3 | + 3 instruments d'optique (66 au total) : banc d'optique de 2 m, goniomètre à réseau, interféromètre de Michelson ; 14 TP de plus (52 au total) | livré, à faire relire |
 | E4 | + 3 instruments (69 au total) : spectrophotomètre UV-visible, viscosimètre à chute de bille, calorimètre ; 13 TP de plus (65 au total) | livré, à faire relire |
+| E5 | + 3 instruments de mécanique (72 au total) : ressort, chute libre à chronomètre électronique, pendule de torsion ; 12 TP de plus (77 au total) | livré, à faire relire |
 | suivants | un lot = environ dix équipements ⬜ de cette liste, par ordre de priorité de l'université | à planifier avec les enseignants |

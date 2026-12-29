@@ -47,6 +47,16 @@ Les modèles sont dans `src/labs/sim/optbench.ts` (15 tests). Le corrigé des TP
 
 Les modèles sont dans `src/labs/sim/analyse.ts` (22 tests). Les corrigés sont confrontés aux instruments dans `tp.test.ts` (absorbance, maximum du bleu de méthylène, alerte A > 2, temps chronométré, maximum de température).
 
+## Vague 5 : mécanique (12 TP, 3 nouveaux instruments)
+
+| Instrument | Ce qui est vraiment modélisé | TP |
+|---|---|---|
+| Ressort | trois raideurs réelles (12,4 / 25,6 / 48,9 N/m), règle au mm dont le zéro n'est pas au bout du ressort, masses marquées un peu légères, limite élastique à 30 cm d'allongement, période en m + ms/3, amortisseur à huile, chronomètre à main (± 0,1 s sur dix périodes) | loi de Hooke · T² en fonction de m · limite élastique · décrément logarithmique |
+| Chute libre | g local de Dakar (9,783 m/s²), compteur au 0,1 ms avec gigue de 0,4 ms, retard de l'électro-aimant (8 ms), hauteur parcourue = hauteur lue − diamètre de la bille, traînée quadratique exacte (acosh) pour trois balles | valeur de g et erreurs systématiques · régression h(t²) · retard de l'aimant · résistance de l'air |
+| Pendule de torsion | C = Gπd⁴/(32L) avec G = 78,6 GPa, disque ½MR², masselottes de 50 g à 3 et 5 cm (Huygens-Steiner), deux fils (0,50 et 0,80 mm, rapport de raideur 6,5), diamètre lu au micromètre avec son défaut | constante de torsion · T² ∝ L · module de cisaillement et budget d'incertitude · Huygens-Steiner |
+
+Les modèles sont dans `src/labs/sim/meca.ts` (13 tests). Le corrigé est confronté aux instruments dans `tp.test.ts` (lecture de la règle, amplitudes amorties, durée de chute affichée, dix oscillations du pendule).
+
 ## Pourquoi « exact »
 - Le **corrigé n'est pas écrit à la main** : chaque valeur est calculée par les mêmes fonctions que l'instrument (`src/labs/sim/benchtop.ts`).
 - Les tests (`src/labs/tp/tp.test.ts`, 124) vérifient : paramètres et valeurs valides ; une seule condition automatique par paramètre ; le réglage de référence valide toutes les conditions ; **aucune étape automatique déjà vraie au départ** ; et, pour plusieurs TP, que l'instrument affiche bien ce que dit le corrigé (gain du passe-bas à 6 fréquences à moins de 8 %, ondulation 2A·tanh(T/4τ), effet de charge, courant avec shunt, rapport 2 du GBF…).
@@ -59,4 +69,5 @@ Les modèles sont dans `src/labs/sim/analyse.ts` (22 tests). Les corrigés sont 
 - Les valeurs de la vague 2 viennent de tables usuelles et de lois classiques (Nernst, Kohlrausch tabulé) : conductivité du KCl interpolée entre les points tabulés, tampons supposés exacts à toute température, coefficients d'immersion et de serrage fixés comme ordres de grandeur. **À faire relire par un enseignant de chimie-physique.**
 - Vague 3 : la netteté est un critère simple (diamètre du cercle de flou), sans aberrations ni diffraction ; le réseau est idéal (pas de recouvrement d'ordres, intensités ignorées) ; les focales et les pas réels sont choisis comme ordres de grandeur de tolérances. **À faire relire par un enseignant de physique (optique).**
 - Vague 4 : coefficients d'absorption, viscosités de la glycérine, de l'huile et de l'eau glycérinée, chaleurs massiques, valeur en eau et constantes de pertes sont des ordres de grandeur de tables usuelles ; la viscosité suit une loi d'Arrhenius unique (écart de 10 % environ avec la glycérine réelle) ; la masse volumique du fluide ne dépend pas de la température ; pas de bande passante finie du monochromateur. **À faire relire par un enseignant de chimie analytique et de physique.**
-- Restent à faire : conductimétrie et dosages avancés, mécanique, et les autres laboratoires.
+- Vague 5 : g local, raideurs, module de cisaillement, retard de l'aimant et amortissements sont des ordres de grandeur ; le ressort n'a pas d'hystérésis ; l'amplitude du pendule de torsion est supposée petite et non amortie. Dans le TP de régression h(t²), l'ordonnée presque nulle est une compensation fortuite entre diamètre de la bille et retard de l'aimant : c'est voulu, mais à faire relire. **À faire relire par un enseignant de physique (mécanique).**
+- Restent à faire : conductimétrie et dosages avancés, électricité et magnétisme, et les autres laboratoires.

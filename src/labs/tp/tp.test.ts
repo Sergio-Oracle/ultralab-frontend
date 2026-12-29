@@ -1,0 +1,159 @@
+import { beforeAll, describe, expect, it } from "vitest";
+import { CATALOG, build } from "../catalog";
+import { TPS } from "./index";
+
+beforeAll(() => {
+  (globalThis as unknown as { document: unknown }).document = {
+    createElement: () => ({ width: 0, height: 0, getContext: () => new Proxy({}, { get: () => () => {}, set: () => true }) }),
+  };
+});
+
+const bad = /NaN|undefined|Infinity|null/;
+
+describe("bibliothèque de TP", () => {
+  it("identifiants uniques, au moins quinze TP en électronique", () => {
+    expect(new Set(TPS.map((t) => t.id)).size).toBe(TPS.length);
+    expect(TPS.filter((t) => t.lab === "physique").length).toBeGreaterThanOrEqual(15);
+  });
+
+  for (const tp of TPS) {
+    describe(tp.id, () => {
+      const spec = CATALOG.find((s) => s.key === tp.equipment);
+      it("instrument connu, textes présents, critères sans points imposés", () => {
+        expect(spec, `équipement ${tp.equipment}`).toBeDefined();
+        expect(tp.titre.length).toBeGreaterThan(10);
+        expect(tp.enonce.length).toBeGreaterThan(80);
+        expect(tp.objectifs.length).toBeGreaterThanOrEqual(2);
+        expect(tp.criteres.length).toBeGreaterThanOrEqual(3);
+        expect(tp.steps.length).toBeGreaterThanOrEqual(3);
+        expect(tp.duree).toBeGreaterThan(0);
+        expect(spec?.lab).toBe(tp.lab);
+      });
+      it("réglages des étapes valides (paramètre existant, valeur dans l'intervalle et sur le pas)", () => {
+        const ids = new Map(spec!.params.map((p) => [p.id, p]));
+        for (const s of tp.steps) {
+          expect(s.text.length).toBeGreaterThan(5);
+          if (s.set) {
+            const p = ids.get(s.set.param);
+            expect(p, `set ${s.set.param}`).toBeDefined();
+            expect(s.set.value).toBeGreaterThanOrEqual(p!.min);
+            expect(s.set.value).toBeLessThanOrEqual(p!.max);
+            expect(Math.abs((s.set.value - p!.min) / p!.step - Math.round((s.set.value - p!.min) / p!.step))).toBeLessThan(1e-6);
+          }
+          if (s.when) {
+            const p = ids.get(s.when.param);
+            expect(p, `when ${s.when.param}`).toBeDefined();
+            expect(s.when.min).toBeGreaterThanOrEqual(p!.min);
+            expect(s.when.max).toBeLessThanOrEqual(p!.max);
+          }
+        }
+      });
+      it("une seule condition automatique par paramètre (sinon l'étape précédente se « défait »)", () => {
+        const w = tp.steps.filter((s) => s.when).map((s) => s.when!.param);
+        expect(new Set(w).size).toBe(w.length);
+      });
+      it("le réglage de référence valide toutes les conditions automatiques et reste sans mesure absurde", () => {
+        const e = build(tp.equipment);
+        for (const [k, v] of Object.entries(tp.solution)) {
+          expect(spec!.params.some((p) => p.id === k), `solution ${k}`).toBe(true);
+          e.setParam(k, v);
+        }
+        for (const s of tp.steps) if (s.when) {
+          const v = e.getParam(s.when.param);
+          expect(v, `étape « ${s.text} »`).toBeGreaterThanOrEqual(s.when.min - 1e-9);
+          expect(v, `étape « ${s.text} »`).toBeLessThanOrEqual(s.when.max + 1e-9);
+        }
+        for (const m of e.readout()) expect(`${m.label} ${m.value}`).not.toMatch(bad);
+      });
+      it("aucune étape automatique n'est déjà validée au départ (sinon l'étudiant n'a rien à faire)", () => {
+        const e = build(tp.equipment);
+        for (const st of tp.steps) if (st.when) {
+          const v = e.getParam(st.when.param);
+          expect(v >= st.when.min - 1e-9 && v <= st.when.max + 1e-9, `« ${st.text} » est déjà vraie aux réglages par défaut`).toBe(false);
+        }
+      });
+      it("corrigé calculé : valeurs finies, jamais de texte absurde", () => {
+        const c = tp.corrige();
+        expect(c.length).toBeGreaterThan(0);
+        for (const a of c) expect(`${a.label} ${a.value}`).not.toMatch(bad);
+      });
+    });
+  }
+});
+
+// Le corrigé n'est pas qu'un texte : on le confronte à ce que l'instrument affiche réellement.
+describe("corrigé confronté à l'instrument", () => {
+  const first = (e: ReturnType<typeof build>, re: RegExp): number => {
+    const m = e.readout().find((r) => re.test(r.label));
+    expect(m, String(re)).toBeDefined();
+    return parseFloat(m!.value.replace(/\s/g, "").replace(",", "."));
+  };
+  const scope = (set: Record<string, number>) => {
+    const e = build("oscilloscope");
+    for (const [k, v] of Object.entries(set)) e.setParam(k, v);
+    return e;
+  };
+  const ix = (arr: readonly number[], v: number) => arr.indexOf(v);
+  const F = [100, 200, 500, 1e3, 2e3, 5e3, 1e4, 2e4, 5e4, 1e5];
+  const T = [1e-5, 2e-5, 5e-5, 1e-4, 2e-4, 5e-4, 1e-3, 2e-3, 5e-3, 1e-2];
+
+  it("osc-01 : 4 V crête à crête sur CH1, avec le réglage de référence", () => {
+    const e = scope(TPS.find((t) => t.id === "osc-01-premier-signal")!.solution);
+    expect(first(e, /CH1.*amplitude/)).toBeCloseTo(4, 0);
+  });
+  it("osc-04 : gain mesuré = gain théorique du passe-bas à 6 fréquences (écart < 8 %)", () => {
+    const tau = 1e3 * 1e-7;
+    for (const f of [100, 500, 1e3, 2e3, 5e3, 1e4]) {
+      const per = 1 / f;
+      const tdiv = T.find((t) => 12 * t >= 2 * per)!;
+      const e = scope({ f: ix(F, f), tdiv: ix(T, tdiv), vdiv: 3 });
+      const g = first(e, /CH2.*amplitude/) / first(e, /CH1.*amplitude/);
+      const th = 1 / Math.sqrt(1 + (2 * Math.PI * f * tau) ** 2);
+      expect(Math.abs(g - th) / th, `${f} Hz`).toBeLessThan(0.08);
+    }
+  });
+  it("osc-06 : l'ondulation de CH2 vaut 4·tanh(T/4τ)", () => {
+    const e = scope(TPS.find((t) => t.id === "osc-06-carre-triangle")!.solution);
+    const th = 4 * Math.tanh(1e-4 / (4 * 1e-4));
+    expect(Math.abs(first(e, /CH2.*amplitude/) - th) / th).toBeLessThan(0.1);
+  });
+  it("osc-07 : CH2 et CH4 restent lisibles à 20 kHz avec 0,1 V par division", () => {
+    const e = scope(TPS.find((t) => t.id === "osc-07-pente")!.solution);
+    expect(first(e, /CH2.*amplitude/)).toBeGreaterThan(0.1);
+    expect(first(e, /CH4.*amplitude/)).toBeGreaterThan(0.01);
+  });
+  it("alim-01 : le point de fonctionnement du corrigé est celui de l'appareil", () => {
+    const e = build("alimentation");
+    for (const [k, v] of Object.entries(TPS.find((t) => t.id === "alim-01-limitation")!.solution)) e.setParam(k, v);
+    expect(e.readout().some((r) => /courant limité/.test(r.value))).toBe(true);
+    expect(first(e, /Tension de sortie/)).toBeCloseTo(5, 0);
+  });
+  it("mm-01 : l'appareil lit moins que la tension exacte à cause des 10 MΩ", () => {
+    const e = build("multimetre");
+    for (const [k, v] of Object.entries(TPS.find((t) => t.id === "mm-01-effet-de-charge")!.solution)) e.setParam(k, v);
+    expect(first(e, /Affichage/)).toBeLessThan(4.9);
+    expect(first(e, /Affichage/)).toBeGreaterThan(4.6);
+  });
+  it("gbf-01 : rapport réel/affiché = 2 à vide réglé 50 Ω", () => {
+    const e = build("gbf");
+    for (const [k, v] of Object.entries(TPS.find((t) => t.id === "gbf-01-charge-50")!.solution)) e.setParam(k, v);
+    expect(first(e, /Rapport réel/)).toBeCloseTo(2, 2);
+  });
+  it("mm-02 : lecture du courant dans l'incertitude du corrigé (4,975 mA)", () => {
+    const e = build("multimetre");
+    for (const [k, v] of Object.entries(TPS.find((t) => t.id === "mm-02-courant-serie")!.solution)) e.setParam(k, v);
+    const lu = first(e, /Affichage/); // en mA ou A selon le formatage
+    const mA = lu < 0.5 ? lu * 1e3 : lu;
+    expect(Math.abs(mA - 4.975)).toBeLessThan(0.2);
+  });
+  it("lcr-01 : le corrigé reproduit exactement l'affichage de l'appareil", () => {
+    const tp = TPS.find((t) => t.id === "lcr-01-identifier")!;
+    const e = build("rlc-metre");
+    e.setParam("freq", 1);
+    [0, 1, 2, 3].forEach((p, i) => {
+      e.setParam("part", p);
+      const shown = e.readout().map((r) => r.value).join(" ");
+      expect(shown).toContain(tp.corrige()[i].value.split(" = ")[1]);
+    });
+  });
+});

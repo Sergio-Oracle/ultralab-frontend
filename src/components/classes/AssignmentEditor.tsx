@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { CATALOG } from "@/labs/catalog";
 import { LABS } from "@/labs/kit";
+import { TPS, tpById, type TP } from "@/labs/tp";
 import { ApiError, MODE_HELP, MODE_NAMES, api, fmtNum, maxPoints, type Assignment, type Criterion, type Mode, type Step } from "@/lib/classes";
 import { Crumbs } from "./ClassesApp";
 import styles from "./classes.module.css";
@@ -30,6 +31,7 @@ export function AssignmentEditor({ classId, assignmentId, go }: { classId?: numb
   const [published, setPublished] = useState(true);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const [tp, setTp] = useState<TP | null>(null);
 
   useEffect(() => {
     if (!assignmentId) return;
@@ -50,6 +52,20 @@ export function AssignmentEditor({ classId, assignmentId, go }: { classId?: numb
       })
       .catch((e: ApiError) => setErr(e.message));
   }, [assignmentId]);
+
+  /** Remplit le devoir avec un TP de la bibliothèque : tout reste modifiable, et les points restent à fixer par l'enseignant. */
+  const applyTp = (id: string) => {
+    const t = tpById(id) ?? null;
+    setTp(t);
+    if (!t) return;
+    setTitle(t.titre);
+    setEquipment(t.equipment);
+    setMode("guide");
+    setInstructions(t.enonce);
+    setDuration(String(t.duree));
+    setSteps(t.steps.map((x) => ({ ...x })));
+    setRubric(t.criteres.map((label) => ({ label, points: 0 })));
+  };
 
   const spec = CATALOG.find((s) => s.key === equipment);
   const params = spec?.params ?? [];
@@ -90,6 +106,30 @@ export function AssignmentEditor({ classId, assignmentId, go }: { classId?: numb
     <>
       <Crumbs items={[{ to: "", label: "Mes classes" }, { to: `classe/${cid}`, label: "Classe" }, { label: assignmentId ? "Modifier le devoir" : "Nouveau devoir" }]} />
       <h1>{assignmentId ? "Modifier le devoir" : "Nouveau devoir"}</h1>
+      {!assignmentId && (
+        <section className={`${styles.card} ${styles.form}`} aria-label="Bibliothèque de TP">
+          <label>
+            Partir d'un TP de la bibliothèque (facultatif)
+            <select value={tp?.id ?? ""} onChange={(e) => applyTp(e.target.value)}>
+              <option value="">Je pars d'une page blanche</option>
+              {[...new Set(TPS.map((t) => t.equipment))].map((k) => (
+                <optgroup key={k} label={CATALOG.find((s) => s.key === k)?.name ?? k}>
+                  {TPS.filter((t) => t.equipment === k).map((t) => <option key={t.id} value={t.id}>{t.niveau} · {t.titre}</option>)}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+          {tp && (
+            <>
+              <p className={styles.small}>Durée conseillée {tp.duree} min · niveau {tp.niveau}. Objectifs : {tp.objectifs.join(" ; ")}. <b>Les points du barème restent à fixer par toi</b> : les critères sont proposés, à 0 point.</p>
+              <details>
+                <summary>Corrigé (valeurs exactes du modèle de l'instrument, à garder pour toi)</summary>
+                <ul>{tp.corrige().map((a) => <li key={a.label}><b>{a.label}</b> : {a.value}</li>)}</ul>
+              </details>
+            </>
+          )}
+        </section>
+      )}
       <form className={styles.form} onSubmit={(e) => void submit(e)}>
         <section className={`${styles.card} ${styles.form}`}>
           <label>

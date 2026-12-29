@@ -120,4 +120,5 @@ Un équipement peut être **fonctionnel** (le calcul est juste, la forme est sch
 | B | + 5 instruments de paillasse d'électronique (57 au total) : oscilloscope 4 voies, GBF 50 Ω, multimètre, alimentation CV/CC, RLC-mètre | livré |
 | C | classes virtuelles : classes à code, devoirs guidé / libre / évaluation, rendus avec cahier de mesures et journal, notation par critères fixés par l'enseignant, export CSV, compte rendu imprimable | livré |
 | D | salle de TP partagée sans avatars : paillasses en direct, main levée, suivi et dépannage, projection à la classe | livré (classe, pas centaines d'étudiants) |
+| E1 | bibliothèque de 19 TP d'électronique (corrigé calculé par le modèle, points laissés à l'enseignant) | livré, à faire relire |
 | suivants | un lot = environ dix équipements ⬜ de cette liste, par ordre de priorité de l'université | à planifier avec les enseignants |

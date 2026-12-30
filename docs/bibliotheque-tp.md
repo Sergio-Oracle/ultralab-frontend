@@ -102,6 +102,16 @@ Les modèles sont dans `src/labs/sim/queue.ts` (13 tests), `codage.ts` (18 tests
 - Les tests (`src/labs/tp/tp.test.ts`, 124) vérifient : paramètres et valeurs valides ; une seule condition automatique par paramètre ; le réglage de référence valide toutes les conditions ; **aucune étape automatique déjà vraie au départ** ; et, pour plusieurs TP, que l'instrument affiche bien ce que dit le corrigé (gain du passe-bas à 6 fréquences à moins de 8 %, ondulation 2A·tanh(T/4τ), effet de charge, courant avec shunt, rapport 2 du GBF…).
 - Ces vérifications ont déjà corrigé deux TP : une pente à 100 kHz illisible (CH4 sous la résolution du convertisseur) et un calibre sensible qui écrêtait à cause de la composante continue (il faut le couplage AC).
 
+## Vague 10 : bâtiment (12 TP, 3 nouveaux instruments)
+
+| Instrument | Ce qui est vraiment modélisé | TP |
+|---|---|---|
+| Paroi multicouche | R = e/λ par couche, résistances superficielles 0,13 et 0,04, U = 1/ΣR, flux, température à chaque interface, point de rosée (Magnus), isolant intérieur ou extérieur | résistance et flux · épaisseur d'isolant · condensation ITI/ITE · climat chaud |
+| Poutre en béton armé | hauteur utile, As, bloc rectangulaire EC2 (fcd = fck/1,5, fyd = 500/1,15), x/d et ductilité, moment résistant, moment de fissuration, poids propre pondéré, charge de rupture | moment résistant · sous/sur-armée · dimensionnement · hauteur et classe |
+| Ensoleillement | déclinaison de Cooper, hauteur et azimut (heure solaire vraie), durée du jour, éclairement ASHRAE sur façade verticale, ombre d'un débord par l'angle de profil, énergie journalière | hauteur à midi · zénith · orientation des façades · profondeur de débord |
+
+Les modèles sont dans `src/labs/sim/paroi.ts`, `beton.ts` et `soleil.ts` (41 tests). Les corrigés sont confrontés aux instruments dans `tp.test.ts`.
+
 ## Limites assumées (non validées)
 - Les valeurs sont celles du **modèle**, pas de mesures de TP réels : un enseignant de physique doit relire les énoncés et les ordres de grandeur.
 - Le corrigé est dans le code de la page : un étudiant averti pourrait le retrouver. Ce n'est pas un coffre-fort.
@@ -114,4 +124,5 @@ Les modèles sont dans `src/labs/sim/queue.ts` (13 tests), `codage.ts` (18 tests
 - Vague 7 : potentiels formels, constante d'équilibre idéale (pas de coefficients d'activité ni de complexation par les sulfates), oxydation du fer(II) fixée à 0,2 %, pouvoirs rotatoires indépendants de la température et de la longueur d'onde, α∞ de l'inversion et vitesse de réaction supposés fixes, Rf₀ des pigments et loi Rf₀^(1/ε) choisis comme ordres de grandeur (la vraie chromatographie dépend de l'humidité et de la saturation de la cuve). Le suivi de l'inversion est accéléré (une seconde = une minute). **À faire relire par un enseignant de chimie (analytique et organique).**
 - Vague 8 : constantes de migration, taux de croissance, températures cardinales, rendements (DO par cellule), Rf et tailles de cellules sont des ordres de grandeur ; le modèle de Baranyi donne un μ mesuré inférieur d'environ 10 % à μ_max, ce que les corrigés expliquent ; l'électrophorèse ne modélise ni l'intensité des bandes ni le « sourire » en détail ; le microscope ne simule pas l'aberration et dessine un flou simplifié. **À faire relire par un enseignant de biologie.**
 - Vague 9 : arrivées de Poisson et services exponentiels, un seul serveur, discipline FIFO ; canal gaussien à décision dure sans fading ni synchronisation ; code de Hamming à mot nul émis (code linéaire, canal symétrique) ; la valeur du castor à 5 états (4 098 uns, 47 176 870 pas) est reprise de la littérature, pas recalculée ici ; énoncés à faire relire par des enseignants de réseaux, de télécommunications et d'informatique théorique.
+- Vague 10 : λ, résistances superficielles, fck, fyd, enrobage et constantes ASHRAE sont des ordres de grandeur de tables usuelles (non issus d'un document réglementaire à jour) ; paroi en régime permanent 1D sans pont thermique ni inertie ni diffusion de vapeur (pas de méthode de Glaser : la condensation interne n'est qu'un indicateur) ; béton armé en flexion simple ELU seulement (ni effort tranchant, ni flèche, ni ancrage, ni armatures comprimées) ; soleil en heure solaire vraie, ciel clair, sans réflexion du sol. **À faire relire par des enseignants de génie civil et de thermique du bâtiment.**
 - Restent à faire : les autres laboratoires.

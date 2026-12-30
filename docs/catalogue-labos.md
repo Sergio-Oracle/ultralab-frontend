@@ -101,7 +101,9 @@ Légende : ✅ fourni · ⬜ prévu.
 - ✅ Poutre en flexion (Euler-Bernoulli, petites déformations, poids propre négligé : simplifié)
 - ✅ Treillis de Warren : efforts des barres par l'équilibre des nœuds (exact pour un treillis isostatique à articulations parfaites)
 - ✅ Flambement d'un poteau : charge d'Euler, écrasement, appuis (acier ; section carrée pleine)
-- ⬜ Thermique d'une paroi · ⬜ Béton armé · ⬜ Ensoleillement
+- ✅ Thermique d'une paroi multicouche (conduction 1D en régime permanent, R, U, profil de température, point de rosée de Magnus ; pas de Glaser ni de pont thermique : simplifié)
+- ✅ Poutre en béton armé (flexion simple à l'ELU, bloc rectangulaire de l'Eurocode 2, ductilité, fissuration ; ni effort tranchant ni flèche réglementaire : simplifié)
+- ✅ Ensoleillement d'une façade (déclinaison de Cooper, hauteur et azimut en heure solaire vraie, éclairement ASHRAE par ciel clair, ombre d'un débord : géométrie exacte, ciel d'ordre de grandeur)
 
 ## Réalisme des instruments
 
@@ -132,5 +134,6 @@ Un équipement peut être **fonctionnel** (le calcul est juste, la forme est sch
 | E6 | + 3 instruments d'électricité et de magnétisme (75 au total) : pont de Wheatstone, bobines de Helmholtz avec teslamètre et boussole, transformateur ; 12 TP de plus (89 au total) | livré, à faire relire |
 | E7 | + 3 instruments de chimie avancée (78 au total) : dosage potentiométrique redox, polarimètre avec inversion du saccharose, chromatographie sur couche mince ; 12 TP de plus (101 au total) | livré, à faire relire |
 | E8 | + 3 instruments de biologie (81 au total) : microscope avec réticule, électrophorèse sur gel, croissance bactérienne ; 12 TP de plus (113 au total) | livré, à faire relire |
+| E10 | + 3 instruments (87 au total) : paroi thermique, poutre en béton armé, ensoleillement (bâtiment) ; 12 TP de plus (137 au total) | livré, à faire relire |
 | E9 | + 3 instruments (84 au total) : file d'attente d'un routeur (réseaux), codage de canal (télécoms), machine de Turing (informatique) ; 12 TP de plus (125 au total) | livré, à faire relire |
 | suivants | un lot = environ dix équipements ⬜ de cette liste, par ordre de priorité de l'université | à planifier avec les enseignants |

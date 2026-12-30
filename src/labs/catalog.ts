@@ -40,6 +40,7 @@ import { helmholtz, pontWheatstone, transformateur } from "./equipment/bench-ele
 import { ccm, dosageRedox, polarimetre } from "./equipment/bench-chimie";
 import { croissance, electrophorese, microscope } from "./equipment/bench-bio";
 import { codageCanal, fileAttente, machineTuring } from "./equipment/bench-info";
+import { ensoleillement, paroiThermique, poutreBeton } from "./equipment/bench-bat";
 import { gripperArm } from "./equipment/gripper-arm";
 import { createEquipment, type Equipment, type LabId, type Spec } from "./kit";
 
@@ -60,6 +61,7 @@ export const CATALOG: readonly Spec[] = [
   dosageRedox, polarimetre, ccm,
   microscope, electrophorese, croissance,
   fileAttente, codageCanal, machineTuring,
+  paroiThermique, poutreBeton, ensoleillement,
   sortingBench, cacheBench, tcpBench, firewallBench, hashBench, classicCipher, trussBench, bucklingBench, diffDrive,
 ];
 

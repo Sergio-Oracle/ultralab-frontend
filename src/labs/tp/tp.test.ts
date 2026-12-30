@@ -594,3 +594,97 @@ describe("vague 9 : le corrigé est celui de l'instrument", () => {
     expect(val(e, /^Statut/)).toContain("état REJ après 6 pas");
   });
 });
+
+describe("vague 10 : le corrigé est celui de l'instrument", () => {
+  const val = (e: ReturnType<typeof build>, re: RegExp) => {
+    const m = e.readout().find((r) => re.test(r.label));
+    expect(m, String(re)).toBeDefined();
+    return m!.value;
+  };
+  const num = (s: string) => parseFloat(s.replace("−", "-").replace(",", "."));
+  const rowOf = (id: string, re: RegExp) => tpById(id)!.corrige().find((a) => re.test(a.label))!.value;
+  it("paroi-01 : U et flux du corrigé = ceux de l'instrument", () => {
+    const e = build("paroi-thermique");
+    expect(rowOf("paroi-01-resistance-et-flux", /^Coefficient U/)).toContain(`= ${val(e, /^Coefficient de transmission/).split(" ")[0]} W`);
+    expect(Math.abs(num(rowOf("paroi-01-resistance-et-flux", /^Flux pour 20/)) - num(val(e, /^Densité de flux/)))).toBeLessThan(0.06);
+  });
+  it("paroi-02 : avec l'épaisseur trouvée, U ≤ 0,30 ; avec un centimètre de moins, U > 0,30", () => {
+    const e = build("paroi-thermique");
+    e.setParam("iso", 1);
+    const { solution } = tpById("paroi-02-epaisseur-isolant")!;
+    e.setParam("eIso", solution.eIso);
+    expect(num(val(e, /^Coefficient de transmission/))).toBeLessThanOrEqual(0.3);
+    e.setParam("eIso", solution.eIso - 1);
+    expect(num(val(e, /^Coefficient de transmission/))).toBeGreaterThan(0.3);
+  });
+  it("paroi-03 : le mur nu condense à 70 %, le mur isolé non ; même surface en ITI et en ITE", () => {
+    const e = build("paroi-thermique");
+    e.setParam("hr", 70);
+    expect(e.readout().some((r) => r.label === "Condensation")).toBe(true);
+    e.setParam("iso", 2); e.setParam("eIso", 8);
+    const iti = val(e, /^Température de la surface intérieure/);
+    expect(e.readout().some((r) => r.label === "Condensation")).toBe(false);
+    e.setParam("pos", 1);
+    expect(val(e, /^Température de la surface intérieure/)).toBe(iti);
+    expect(rowOf("paroi-03-condensation-iti-ite", /^ITI/)).toContain(`surface ${iti.replace(" °C", "").replace(/(\d+,\d)\d$/, "$1")} °C`);
+  });
+  it("paroi-04 : flux du béton nu dans le corrigé = flux de l'instrument à 26 / 38 °C", () => {
+    const e = build("paroi-thermique");
+    e.setParam("Ti", 26); e.setParam("Te", 38);
+    const flux = val(e, /^Densité de flux/);
+    expect(flux).toContain("apports");
+    const corrige = /flux ([\d,]+) W\/m²/.exec(rowOf("paroi-04-climat-chaud", /^Béton plein/))![1];
+    expect(Math.abs(num(corrige) - num(flux))).toBeLessThan(0.06);
+  });
+  it("beton-01 : MRd et charge de rupture du corrigé = ceux de l'instrument", () => {
+    const e = build("poutre-beton-arme");
+    expect(rowOf("beton-01-moment-resistant", /^Moment résistant/)).toContain(val(e, /^Moment résistant/).replace(" kN·m", ""));
+    e.setParam("q", tpById("beton-01-moment-resistant")!.solution.q);
+    expect(val(e, /^État/)).toBe("rupture");
+    e.setParam("q", 20);
+    expect(val(e, /^État/)).not.toBe("rupture");
+  });
+  it("beton-02 : section sur-armée à partir du nombre de barres du corrigé", () => {
+    const e = build("poutre-beton-arme");
+    e.setParam("diam", 5);
+    const n = tpById("beton-02-sous-et-sur-armee")!.solution.nb;
+    e.setParam("nb", n);
+    expect(e.readout().some((r) => r.label === "Section sur-armée")).toBe(true);
+    e.setParam("nb", n - 1);
+    expect(e.readout().some((r) => r.label === "Section sur-armée")).toBe(false);
+  });
+  it("beton-03 : le nombre minimal de barres tient pour q = 40 kN/m et une barre de moins rompt", () => {
+    const e = build("poutre-beton-arme");
+    const { nb } = tpById("beton-03-dimensionner-armatures")!.solution;
+    e.setParam("q", 40); e.setParam("nb", nb);
+    expect(val(e, /^État/)).not.toBe("rupture");
+    e.setParam("nb", nb - 1);
+    expect(val(e, /^État/)).toBe("rupture");
+  });
+  it("soleil-01 : hauteur du soleil à midi du corrigé = celle de l'instrument (jour 172)", () => {
+    const e = build("ensoleillement");
+    e.setParam("jour", 172);
+    const corrige = /hauteur de l'instrument ([\d,]+)°/.exec(rowOf("soleil-01-hauteur-a-midi", /^Jour 172/))![1];
+    expect(Math.abs(num(corrige) - num(val(e, /^Hauteur du soleil à midi/)))).toBeLessThan(0.06);
+  });
+  it("soleil-02 : le premier jour de zénith donne plus de 89,5° à midi à Dakar", () => {
+    const e = build("ensoleillement");
+    e.setParam("jour", tpById("soleil-02-passage-au-zenith")!.solution.jour);
+    e.setParam("heure", 12);
+    expect(num(val(e, /^Hauteur du soleil à midi/))).toBeGreaterThan(89.5);
+  });
+  it("soleil-03 : énergie journalière de la façade nord en juin = celle du corrigé", () => {
+    const e = build("ensoleillement");
+    e.setParam("jour", 172); e.setParam("orient", 0);
+    const kwh = /([\d,]+) kWh\/m²/.exec(val(e, /^Énergie reçue dans la journée/))![1];
+    expect(rowOf("soleil-03-orientation-des-facades", /^21 juin, façade nord/)).toContain(kwh);
+  });
+  it("soleil-04 : au débord du corrigé, la fenêtre est ombrée à 100 % ; 0,1 m de moins, non", () => {
+    const e = build("ensoleillement");
+    const sol = tpById("soleil-04-profondeur-du-debord")!.solution;
+    for (const [k, v] of Object.entries(sol)) e.setParam(k, v);
+    expect(val(e, /^Fenêtre ombrée/)).toMatch(/^100 %/);
+    e.setParam("debord", sol.debord - 0.1);
+    expect(val(e, /^Fenêtre ombrée/)).not.toMatch(/^100 %/);
+  });
+});

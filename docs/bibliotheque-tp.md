@@ -132,6 +132,16 @@ Les modèles sont dans `src/labs/sim/strati.ts`, `photogram.ts` et `poterie.ts` 
 
 Les modèles sont dans `src/labs/sim/rentree.ts`, `couverture.ts` et `constellation.ts` (33 tests). Les corrigés sont confrontés aux instruments dans `tp.test.ts`.
 
+## Vague 13 : robotique (12 TP, 3 nouveaux instruments)
+
+| Instrument | Ce qui est vraiment modélisé | TP |
+|---|---|---|
+| Bras à 6 axes : directe et singularités | bras anthropomorphe à poignet sphérique (d1 35 cm, bras 45 cm, avant-bras 40 cm, outil 10 cm), produit de rotations, déterminant de la jacobienne a2·a3·\|sin q3\|·\|ρ\|·\|sin q5\| (vérifié contre la jacobienne numérique), manipulabilité, portée | cinématique directe · singularité de poignet · bras tendu · singularité d'épaule |
+| Bras à 6 axes : inverse | 8 solutions (épaule, coude, poignet), butées ±170/120/140/180/120/180°, poignet singulier, cible hors d'atteinte (couronne de 5 à 85 cm), aller-retour exact avec la directe | huit solutions · limite de portée · poignet retourné · cible sur l'axe |
+| Lidar 2D | balayage 360° par lancer de rayon (murs, obstacles ronds), résolution 0,5 à 5°, portée, bruit gaussien, extraction de droites, nombre de rayons par poteau, recalage ICP point à point | résolution · bruit · portée · recalage et couloir |
+
+Les modèles sont dans `src/labs/sim/bras6.ts` (20 tests) et `lidar.ts` (31 tests en tout). Les corrigés sont confrontés aux instruments dans `tp.test.ts`.
+
 ## Limites assumées (non validées)
 - Les valeurs sont celles du **modèle**, pas de mesures de TP réels : un enseignant de physique doit relire les énoncés et les ordres de grandeur.
 - Le corrigé est dans le code de la page : un étudiant averti pourrait le retrouver. Ce n'est pas un coffre-fort.
@@ -147,4 +157,5 @@ Les modèles sont dans `src/labs/sim/rentree.ts`, `couverture.ts` et `constellat
 - Vague 10 : λ, résistances superficielles, fck, fyd, enrobage et constantes ASHRAE sont des ordres de grandeur de tables usuelles (non issus d'un document réglementaire à jour) ; paroi en régime permanent 1D sans pont thermique ni inertie ni diffusion de vapeur (pas de méthode de Glaser : la condensation interne n'est qu'un indicateur) ; béton armé en flexion simple ELU seulement (ni effort tranchant, ni flèche, ni ancrage, ni armatures comprimées) ; soleil en heure solaire vraie, ciel clair, sans réflexion du sol. **À faire relire par des enseignants de génie civil et de thermique du bâtiment.**
 - Vague 11 : les trois sites de stratigraphie, leurs objets et leurs datations sont des cas d'école inventés (pas de fouille réelle) ; le terminus post quem est la seule borne rigoureuse, la borne haute d'un comblement n'est pas calculée ; la photogrammétrie suppose un terrain plat, un vol parfaitement vertical, un capteur de drone courant, 5 m/s et 2 s d'intervalle minimal, sans flou de bougé ni points d'appui ; les formes de vases sont quatre profils types, pas des relevés. **À faire relire par des enseignants d'archéologie et de topographie.**
 - Vague 12 : la rentrée est balistique (sans portance, sans rotation de la Terre), l'atmosphère est exponentielle à une seule hauteur d'échelle (7,2 km) et le chauffage est convectif au point d'arrêt seulement (le rayonnement du plasma, dominant à 11 km/s, est ignoré : les chiffres de retour lunaire sont donc des ordres de grandeur) ; les orbites sont des deux-corps sans aplatissement de la Terre (pas de précession : la « polaire » n'est pas héliosynchrone, l'inclinaison critique de Molniya n'est pas illustrée) ; la couverture des constellations est calculée sur une grille grossière (5° × 10°) moyennée sur quatre instants, sans précession ni excentricité. **À faire relire par des enseignants de mécanique spatiale.**
+- Vague 13 : les longueurs du bras (35/45/40/10 cm) et les butées sont choisies pour l'enseignement, pas celles d'un robot du commerce ; pas de décalage d'épaule ni de coude (famille PUMA sans offsets), pas de dynamique, de collision ni de planification de trajectoire ; la cinématique inverse est analytique mais ne choisit pas la meilleure configuration. Le lidar est idéal : pas de surfaces vitrées ou noires, pas d'inclinaison, pas de distorsion de mouvement, bruit gaussien indépendant de la distance et de l'incidence ; l'ICP est point à point (le point à ligne ferait mieux), sans pondération : le « piège du couloir » est vrai en principe mais ses valeurs chiffrées dépendent de cet algorithme. **À faire relire par des enseignants de robotique.**
 - Restent à faire : les autres laboratoires.

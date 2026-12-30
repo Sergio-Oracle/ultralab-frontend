@@ -885,3 +885,129 @@ describe("vague 12 : le corrigé est celui de l'instrument", () => {
     expect(rowOf("const-04-positionnement", /^12×12, ε = 5°/)).toContain(`au moins 4 : ${String(Math.round(c4 * 10) / 10).replace(".", ",")} %`);
   });
 });
+
+describe("vague 13 : le corrigé est celui de l'instrument", () => {
+  const val = (e: ReturnType<typeof build>, re: RegExp) => {
+    const m = e.readout().find((r) => re.test(r.label));
+    expect(m, String(re)).toBeDefined();
+    return m!.value;
+  };
+  const rowOf = (id: string, re: RegExp) => tpById(id)!.corrige().find((a) => re.test(a.label))!.value;
+  const set = (e: ReturnType<typeof build>, o: Record<string, number>) => Object.entries(o).forEach(([k, v]) => e.setParam(k, v));
+  it("bras6-01 : position de l'outil du corrigé = celle de l'instrument", () => {
+    const e = build("bras-6-axes");
+    set(e, tpById("bras6-01-cinematique-directe")!.solution);
+    expect(val(e, /^Position de l'outil/)).toBe(rowOf("bras6-01-cinematique-directe", /^Position de l'outil/).split(" :")[0]);
+    expect(val(e, /^Centre du poignet/)).toContain(rowOf("bras6-01-cinematique-directe", /^Centre du poignet/));
+  });
+  it("bras6-02 : déterminant et axe x du corrigé = ceux de l'instrument", () => {
+    const e = build("bras-6-axes");
+    e.setParam("q5", 15);
+    expect(val(e, /^Déterminant/)).toContain(rowOf("bras6-02-singularite-de-poignet", /^q5 = 15°/).split(",")[0].replace("déterminant ", ""));
+    set(e, tpById("bras6-02-singularite-de-poignet")!.solution);
+    expect(val(e, /^Déterminant/)).toContain("0,00");
+    expect(val(e, /^Axe x de l'outil/)).toBe(rowOf("bras6-02-singularite-de-poignet", /^Axe x de l'outil pour q4 = 30°, q6 = −30°/).split(" :")[0]);
+    e.setParam("q6", 30);
+    expect(val(e, /^Axe x de l'outil/)).toBe(rowOf("bras6-02-singularite-de-poignet", /^Axe x de l'outil pour q4 = 30°, q6 = \+30°/).split(" :")[0]);
+  });
+  it("bras6-03 : distance poignet–épaule du corrigé = celle de l'instrument (q3 = 30° et 0°)", () => {
+    const e = build("bras-6-axes");
+    e.setParam("q2", 90);
+    for (const q3 of [30, 0]) {
+      e.setParam("q3", q3);
+      const d = /à ([\d,]+) m de l'épaule/.exec(val(e, /^Centre du poignet/))![1];
+      expect(rowOf("bras6-03-bras-tendu", new RegExp(`^q3 = ${q3}°`))).toContain(`distance poignet–épaule ${d} m`);
+    }
+    expect(val(e, /^Singularité de coude/)).toContain("0,000");
+  });
+  it("bras6-04 : ρ et position du poignet du corrigé = celles de l'instrument", () => {
+    const e = build("bras-6-axes");
+    set(e, { q1: 0, q2: 40, q3: -85 });
+    const rho = /ρ = ([-\d,]+) m/.exec(val(e, /^Singularité d'épaule/))![1];
+    const mm = parseFloat(/= ([-\d,]+) mm/.exec(rowOf("bras6-04-singularite-d-epaule", /^Distance du poignet/))![1].replace(",", "."));
+    expect(Math.abs(mm - parseFloat(rho.replace(",", ".")) * 1000)).toBeLessThan(0.5);
+    expect(val(e, /^Centre du poignet/)).toContain(rowOf("bras6-04-singularite-d-epaule", /^Centre du poignet, base à 0°/));
+    e.setParam("q1", 170);
+    expect(val(e, /^Centre du poignet/)).toContain(rowOf("bras6-04-singularite-d-epaule", /^Centre du poignet, base à 170°/));
+  });
+  it("ik6-01 : par défaut quatre solutions valides sur huit ; chaque configuration du corrigé est celle de l'instrument", () => {
+    const e = build("bras-6-axes-inverse");
+    expect(val(e, /^Solutions mathématiques/)).toBe("8 ; valides (dans les butées) : 4");
+    expect(rowOf("ik6-01-huit-solutions", /^Nombre/)).toContain("8 solutions mathématiques ; 4 valides");
+    for (let i = 0; i < 8; i++) {
+      const r = e.readout().find((x) => x.label.startsWith(`Configuration ${i + 1} :`))!;
+      expect(rowOf("ik6-01-huit-solutions", new RegExp(`^Configuration ${i + 1} :`))).toBe(r.value);
+    }
+  });
+  it("ik6-02 : nombre de solutions et distance du corrigé = ceux de l'instrument", () => {
+    const e = build("bras-6-axes-inverse");
+    set(e, tpById("ik6-02-limite-de-portee")!.solution);
+    expect(val(e, /^Solutions/)).toContain("5,0 cm trop loin");
+    expect(rowOf("ik6-02-limite-de-portee", /^x = 1,00/)).toContain("5,0 cm trop loin");
+    e.setParam("x", 0.9);
+    expect(val(e, /^Solutions mathématiques/)).toContain("8");
+    expect(rowOf("ik6-02-limite-de-portee", /^x = 0,90/)).toContain("8 solutions");
+    e.setParam("x", 0.95);
+    expect(val(e, /^Centre du poignet/)).toContain("0,850 m");
+    expect(rowOf("ik6-02-limite-de-portee", /^x = 0,95/)).toContain("0,850 m");
+    e.setParam("x", 1);
+    expect(e.readout().some((r) => r.label === "Solutions" && r.warn)).toBe(true);
+  });
+  it("ik6-02 : sur l'axe, z = 0,45 est inatteignable et z = 0,55 ne l'est pas", () => {
+    const e = build("bras-6-axes-inverse");
+    set(e, { x: 0, y: 0, el: 90, az: 0, z: 0.45 });
+    expect(e.readout().some((r) => r.label === "Solutions" && r.warn)).toBe(true);
+    e.setParam("z", 0.55);
+    expect(val(e, /^Solutions mathématiques/)).toContain("8");
+  });
+  it("ik6-03 : configuration 2 de l'instrument = celle du corrigé", () => {
+    const e = build("bras-6-axes-inverse");
+    const r = e.readout().find((x) => x.label.startsWith("Configuration 2 :"))!.value.split(" —")[0];
+    expect(rowOf("ik6-03-poignet-retourne", /^Configuration 2/)).toBe(r);
+    set(e, tpById("ik6-03-poignet-retourne")!.solution);
+    expect(val(e, /^Contrôle par la cinématique directe/)).toContain("configuration 2");
+  });
+  it("ik6-04 : sur l'axe, les configurations 1 et 5 sont identiques", () => {
+    const e = build("bras-6-axes-inverse");
+    set(e, tpById("ik6-04-cible-sur-l-axe")!.solution);
+    const c = (i: number) => e.readout().find((x) => x.label.startsWith(`Configuration ${i} :`))!.value;
+    expect(c(1)).toBe(c(5));
+    expect(rowOf("ik6-04-cible-sur-l-axe", /^Solutions distinctes/)).toContain("4 seulement");
+  });
+  it("lid-01 : comptes de rayons sur les poteaux du corrigé = ceux de l'instrument (1° et 5°)", () => {
+    const e = build("lidar-2d");
+    e.setParam("carte", 2);
+    const n = (i: number) => /^(\d+) rayon/.exec(val(e, new RegExp(`^Poteau ${i} `)))![1];
+    expect(rowOf("lid-01-resolution-angulaire", /^Résolution 1,0°/)).toContain(`poteaux 1 à 4 : ${[1, 2, 3, 4].map(n).join(", ")} ;`);
+    e.setParam("res", 5);
+    expect(rowOf("lid-01-resolution-angulaire", /^Résolution 5,0°/)).toContain(`poteaux 1 à 4 : ${[1, 2, 3, 4].map(n).join(", ")} ;`);
+    expect(e.readout().some((r) => r.label === "Poteau manqué")).toBe(true);
+  });
+  it("lid-02 : écart-type du bruit du corrigé = celui de l'instrument (5 cm)", () => {
+    const e = build("lidar-2d");
+    e.setParam("sigma", 5);
+    const sd = /écart-type ([\d,]+) cm/.exec(val(e, /^Bruit mesuré/))![1];
+    const mur = val(e, /^Mur le plus net/);
+    const row = rowOf("lid-02-bruit-de-mesure", /^Bruit 5,0 cm/);
+    expect(row).toContain(`écart-type mesuré ${sd} cm`);
+    expect(row).toContain(/([\d,]+) cm sur (\d+) points/.exec(mur)![0]);
+  });
+  it("lid-03 : nombre d'échos du corrigé = celui de l'instrument (5 m)", () => {
+    const e = build("lidar-2d");
+    e.setParam("portee", 5);
+    const n = /^(\d+) sur 360/.exec(val(e, /^Échos reçus/))![1];
+    expect(rowOf("lid-03-portee-maximale", /^Portée 5 m/)).toContain(`${n} échos sur 360`);
+  });
+  it("lid-04 : déplacement estimé du corrigé = celui de l'instrument ; le couloir donne une erreur", () => {
+    const e = build("lidar-2d");
+    e.setParam("dep", 1);
+    expect(val(e, /^Recalage ICP/)).toContain(/tx = [-\d,]+ cm/.exec(rowOf("lid-04-recalage-et-couloir", /^Salle avec une table, déplacement 1,0/))![0]);
+    e.setParam("carte", 1);
+    expect(val(e, /^Recalage ICP/)).toContain(/tx = [-\d,]+ cm/.exec(rowOf("lid-04-recalage-et-couloir", /^Couloir de 40 m, déplacement 1,0/))![0]);
+    expect(e.readout().some((r) => r.label.startsWith("Couloir : position non observable"))).toBe(true);
+  });
+  it("lidar : le bruit est déterministe pour un même tirage", () => {
+    const a = build("lidar-2d"), b = build("lidar-2d");
+    expect(val(a, /^Bruit mesuré/)).toBe(val(b, /^Bruit mesuré/));
+  });
+});

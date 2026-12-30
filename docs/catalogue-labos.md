@@ -18,7 +18,9 @@ Légende : ✅ fourni · ⬜ prévu.
 - ✅ Bras robot à pince : saisir et ranger des cubes (Rapier : doigts à moteur limité en force, frottement, cinématique inverse, cycle automatique ; la pince doit serrer assez : masse retenue ≤ 2·μ·F/g)
 - ✅ Banc d'asservissement : moteur et régulateur PID (deux retards, saturation de la commande, perturbation de charge ; simplifié)
 - ✅ Robot mobile à deux roues et capteur à ultrasons (modèle cinématique exact, capteur par lancer de rayon, évitement)
-- ⬜ Bras à 6 axes · ⬜ Lidar 2D
+- ✅ Bras à 6 axes, cinématique directe et singularités (produit de rotations, exact ; déterminant de la jacobienne a2·a3·sin q3·ρ·sin q5, vérifié contre la jacobienne numérique ; singularités de coude, d'épaule et de poignet)
+- ✅ Bras à 6 axes, cinématique inverse à poignet sphérique (jusqu'à 8 solutions, butées articulaires, cible sur l'axe de la base ; aller-retour exact avec la cinématique directe)
+- ✅ Lidar 2D : balayage 360° par lancer de rayon, résolution, portée, bruit gaussien, extraction de droites (séparation et fusion), recalage de deux balayages par ICP point à point (couloir : position non observable) ; pas de verre ni de surface noire, pas de mouvement pendant le balayage
 
 ### Physique
 - ✅ Pendule simple (Runge-Kutta 4, exact aux erreurs numériques près)
@@ -138,6 +140,7 @@ Un équipement peut être **fonctionnel** (le calcul est juste, la forme est sch
 | E6 | + 3 instruments d'électricité et de magnétisme (75 au total) : pont de Wheatstone, bobines de Helmholtz avec teslamètre et boussole, transformateur ; 12 TP de plus (89 au total) | livré, à faire relire |
 | E7 | + 3 instruments de chimie avancée (78 au total) : dosage potentiométrique redox, polarimètre avec inversion du saccharose, chromatographie sur couche mince ; 12 TP de plus (101 au total) | livré, à faire relire |
 | E8 | + 3 instruments de biologie (81 au total) : microscope avec réticule, électrophorèse sur gel, croissance bactérienne ; 12 TP de plus (113 au total) | livré, à faire relire |
+| E13 | + 3 instruments (96 au total) : bras à 6 axes (cinématique directe et singularités), bras à 6 axes (cinématique inverse, 8 configurations), lidar 2D (robotique) ; 12 TP de plus (173 au total) | livré, à faire relire |
 | E12 | + 3 instruments (93 au total) : rentrée atmosphérique, couverture d'un satellite, constellation de Walker (spatial) ; 12 TP de plus (161 au total) | livré, à faire relire |
 | E11 | + 3 instruments (90 au total) : stratigraphie, photogrammétrie d'un site, tesson de poterie (archéologie) ; 12 TP de plus (149 au total) | livré, à faire relire |
 | E10 | + 3 instruments (87 au total) : paroi thermique, poutre en béton armé, ensoleillement (bâtiment) ; 12 TP de plus (137 au total) | livré, à faire relire |

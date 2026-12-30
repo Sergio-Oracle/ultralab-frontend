@@ -32,7 +32,7 @@ Légende : ✅ fourni · ⬜ prévu.
 - ✅ Lentille mince, banc d'optique (paraxial, simplifié : pas d'aberrations)
 - ✅ Cylindre à piston : gaz parfait et van der Waals (CO₂), isothermes, température critique (équation d'état ; le palier de liquéfaction n'est pas tracé par la construction de Maxwell)
 - ✅ Fentes d'Young : interférences et diffraction (champ lointain, exact)
-- ⬜ Circuits en courant continu (Kirchhoff) · ⬜ Champ électrique et magnétique
+- ✅ Circuits en courant continu : deux mailles, lois de Kirchhoff, superposition, Thévenin, bilan de puissance (sources idéales, résistances parfaites) · ✅ Champ électrique de deux charges ponctuelles : lignes de champ, équipotentielles, sonde, dipôle, Gauss (2D, vide, pas de conducteur) · ⬜ Champ magnétique
 
 ### Spatial
 - ✅ Orbite autour du Soleil (Kepler, exact)
@@ -49,7 +49,7 @@ Légende : ✅ fourni · ⬜ prévu.
 - ✅ Cinétique chimique : ordre 1 et 2, loi d'Arrhenius (exact pour les lois énoncées)
 - ✅ Pile Daniell : équation de Nernst, décharge accélérée (simplifié : résistance interne fixe, sans polarisation)
 - ✅ Dosage potentiométrique redox Fe²⁺/Ce⁴⁺ (équilibre exact, bruit et défauts réalistes) · ✅ Polarimètre et inversion du saccharose (loi de Biot, cinétique d'ordre 1) · ✅ Chromatographie sur couche mince (front en √t, Rf selon l'éluant)
-- ⬜ Équilibre chimique · ⬜ Spectres IR · ⬜ Verrerie et mélanges
+- ✅ Équilibre chimique : estérification, N₂O₄ ⇌ 2 NO₂, synthèse de NH₃ (K°(T) de van't Hoff à ΔH° constante, gaz parfaits, pas de cinétique) · ⬜ Spectres IR · ⬜ Verrerie et mélanges
 
 ### Biologie
 - ✅ ADN, double hélice (forme B)
@@ -141,6 +141,7 @@ Un équipement peut être **fonctionnel** (le calcul est juste, la forme est sch
 | E7 | + 3 instruments de chimie avancée (78 au total) : dosage potentiométrique redox, polarimètre avec inversion du saccharose, chromatographie sur couche mince ; 12 TP de plus (101 au total) | livré, à faire relire |
 | E8 | + 3 instruments de biologie (81 au total) : microscope avec réticule, électrophorèse sur gel, croissance bactérienne ; 12 TP de plus (113 au total) | livré, à faire relire |
 | E13 | + 3 instruments (96 au total) : bras à 6 axes (cinématique directe et singularités), bras à 6 axes (cinématique inverse, 8 configurations), lidar 2D (robotique) ; 12 TP de plus (173 au total) | livré, à faire relire |
+| E14 | + 3 instruments (99 au total) : circuit de Kirchhoff (physique), champ électrique de deux charges (physique), équilibre chimique (chimie) ; 12 TP de plus (185 au total) | livré, à faire relire |
 | E12 | + 3 instruments (93 au total) : rentrée atmosphérique, couverture d'un satellite, constellation de Walker (spatial) ; 12 TP de plus (161 au total) | livré, à faire relire |
 | E11 | + 3 instruments (90 au total) : stratigraphie, photogrammétrie d'un site, tesson de poterie (archéologie) ; 12 TP de plus (149 au total) | livré, à faire relire |
 | E10 | + 3 instruments (87 au total) : paroi thermique, poutre en béton armé, ensoleillement (bâtiment) ; 12 TP de plus (137 au total) | livré, à faire relire |

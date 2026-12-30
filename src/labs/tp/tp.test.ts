@@ -1011,3 +1011,154 @@ describe("vague 13 : le corrigé est celui de l'instrument", () => {
     expect(val(a, /^Bruit mesuré/)).toBe(val(b, /^Bruit mesuré/));
   });
 });
+
+describe("vague 14 : le corrigé est celui de l'instrument", () => {
+  const val = (e: ReturnType<typeof build>, re: RegExp) => {
+    const m = e.readout().find((r) => re.test(r.label));
+    expect(m, String(re)).toBeDefined();
+    return m!.value;
+  };
+  const rowOf = (id: string, re: RegExp) => {
+    const a = tpById(id)!.corrige().find((x) => re.test(x.label));
+    expect(a, `${id} ${re}`).toBeDefined();
+    return a!.value;
+  };
+  const set = (e: ReturnType<typeof build>, o: Record<string, number>) => Object.entries(o).forEach(([k, v]) => e.setParam(k, v));
+  const num = (re: RegExp, s: string) => parseFloat(re.exec(s)![1].replace(",", "."));
+  const has = (e: ReturnType<typeof build>, re: RegExp) => e.readout().some((r) => re.test(r.label));
+
+  it("kir-01 : V_A, courants et mailles du corrigé = ceux de l'instrument", () => {
+    const e = build("circuit-kirchhoff");
+    expect(val(e, /^Potentiel du nœud A/)).toContain(rowOf("kir-01-noeuds-et-mailles", /^Potentiel du nœud A/));
+    const row = rowOf("kir-01-noeuds-et-mailles", /^Courants/);
+    for (const k of [1, 2, 3]) expect(num(new RegExp(`I${k} = ([-\\d,]+) mA`), row)).toBeCloseTo(num(/([-\d,]+) mA/, val(e, new RegExp(`^Courant I${k}`))), 1);
+    set(e, tpById("kir-01-noeuds-et-mailles")!.solution);
+    expect(num(/([-\d,]+) mA/, val(e, /^Courant I2/))).toBeLessThan(0);
+    expect(rowOf("kir-01-noeuds-et-mailles", /^Avec E2 = 0 V/)).toContain(`V_A = ${/V_A = ([\d,]+) V/.exec(val(e, /^Potentiel du nœud A/))![1]} V`);
+  });
+  it("kir-02 : I3 de E1 seule et de E2 seule = celui de l'instrument", () => {
+    const e = build("circuit-kirchhoff");
+    e.setParam("mode", 1);
+    expect(num(/I3 = ([-\d,]+) mA/, rowOf("kir-02-superposition", /^E1 seule/))).toBeCloseTo(num(/([-\d,]+) mA/, val(e, /^Courant I3/)), 1);
+    e.setParam("mode", 2);
+    expect(num(/I3 = ([-\d,]+) mA/, rowOf("kir-02-superposition", /^E2 seule/))).toBeCloseTo(num(/([-\d,]+) mA/, val(e, /^Courant I3/)), 1);
+    e.setParam("mode", 0);
+    expect(num(/I3 = ([-\d,]+) mA/, rowOf("kir-02-superposition", /^Somme des deux/))).toBeCloseTo(num(/([-\d,]+) mA/, val(e, /^Courant I3/)), 1);
+  });
+  it("kir-03 : Thévenin et puissance maximale du corrigé = ceux de l'instrument", () => {
+    const e = build("circuit-kirchhoff");
+    set(e, tpById("kir-03-thevenin-puissance-maximale")!.solution);
+    const th = val(e, /^Dipôle de Thévenin/);
+    expect(th).toContain(`E_th = ${/= ([\d,]+) V ; R_th/.exec(rowOf("kir-03-thevenin-puissance-maximale", /^Dipôle de Thévenin/))![1]} V`);
+    expect(num(/R_th = ([\d,]+) Ω/, th)).toBeCloseTo(68.75, 2);
+    const pr3 = num(/R3 : ([\d,]+) mW/, val(e, /^Puissance dissipée/));
+    expect(num(/R3 = 70 Ω : ([\d,]+) mW/, rowOf("kir-03-thevenin-puissance-maximale", /^Puissance dans R3$/))).toBeCloseTo(pr3, 0);
+    expect(has(e, /^R3 en surchauffe/)).toBe(true);
+    // 70 Ω est la valeur du pas la plus proche de R_th : sa puissance bat celle de 60 et de 80 Ω
+    const p = (r: number) => { e.setParam("R3", r); return num(/R3 : ([\d,]+) mW/, val(e, /^Puissance dissipée/)); };
+    expect(p(70)).toBeGreaterThan(p(60));
+    expect(p(70)).toBeGreaterThan(p(80));
+  });
+  it("kir-04 : la plus grande tension sans surchauffe du corrigé est vérifiée sur l'instrument", () => {
+    const e = build("circuit-kirchhoff");
+    const best = parseInt(/^(\d+) V/.exec(rowOf("kir-04-bilan-puissance-surchauffe", /^Plus grand E1/))![1], 10);
+    expect(best).toBe(13);
+    e.setParam("E1", best);
+    expect(has(e, /en surchauffe/)).toBe(false);
+    e.setParam("E1", best + 1);
+    expect(has(e, /en surchauffe/)).toBe(true);
+    e.setParam("E1", 12);
+    expect(has(e, /^Source qui reçoit de l'énergie/)).toBe(true);
+    expect(val(e, /^Bilan d'énergie/)).toContain("0,000 µW");
+  });
+  it("chp-01 : E des trois points du corrigé = celui de l'instrument", () => {
+    const e = build("champ-electrique");
+    set(e, tpById("chp-01-charge-ponctuelle")!.solution);
+    for (const px of [5, 10, 15]) {
+      e.setParam("px", px);
+      const E = /E = ([\d,]+) V\/m/.exec(val(e, /^Champ à la sonde/))![1];
+      expect(rowOf("chp-01-charge-ponctuelle", new RegExp(`^r = ${px + 5} cm`))).toContain(`E = ${E} V/m`);
+    }
+  });
+  it("chp-02 : point neutre et champ nul du corrigé = ceux de l'instrument", () => {
+    const e = build("champ-electrique");
+    set(e, { q1: 4, q2: 4, px: 0, py: 0 });
+    expect(val(e, /^Champ à la sonde/)).toContain("E = 0,0 V/m");
+    expect(rowOf("chp-02-superposition-point-neutre", /^Charges égales/)).toContain("E = 0,0 V/m");
+    set(e, tpById("chp-02-superposition-point-neutre")!.solution);
+    expect(val(e, /^Point où le champ/)).toContain("x = 1,00 cm");
+    expect(rowOf("chp-02-superposition-point-neutre", /^Point neutre/)).toContain("x = 1,00 cm");
+    expect(num(/E = ([\d,]+) V\/m/, val(e, /^Champ à la sonde/))).toBeLessThan(0.01);
+  });
+  it("chp-03 : approximation dipolaire du corrigé = celle de l'instrument (8 cm, 16 cm)", () => {
+    const e = build("champ-electrique");
+    set(e, tpById("chp-03-dipole")!.solution);
+    for (const px of [8, 16]) {
+      e.setParam("px", px);
+      const row = rowOf("chp-03-dipole", new RegExp(`^Sur l'axe, r = ${px} cm`));
+      const ap = /2kp\/r³ = ([\d,]+) V\/m/.exec(row)![1];
+      expect(val(e, /^Dipôle : approximation/)).toContain(`= ${ap} V/m à r = ${px},0 cm`);
+      expect(row).toContain(`E = ${/E ≈ .* \(valeur exacte ([\d,]+) V\/m/.exec(val(e, /^Dipôle : approximation/))![1]} V/m`);
+    }
+    expect(val(e, /^Dipôle : moment dipolaire/)).toContain(rowOf("chp-03-dipole", /^Moment dipolaire/).replace("p = |q|·d = ", "").replace(" nC·m", ""));
+  });
+  it("chp-04 : potentiel du corrigé = celui de l'instrument ; V = 0 sur la médiatrice", () => {
+    const e = build("champ-electrique");
+    set(e, tpById("chp-04-potentiel-equipotentielles")!.solution);
+    e.setParam("py", 4);
+    expect(val(e, /^Potentiel à la sonde/)).toMatch(/^V = 0,00 V/);
+    expect(rowOf("chp-04-potentiel-equipotentielles", /^Sur la médiatrice/)).toContain("V = 0,00 V");
+    e.setParam("px", 6);
+    const V = /V = ([-\d,]+) V/.exec(val(e, /^Potentiel à la sonde/))![1];
+    expect(rowOf("chp-04-potentiel-equipotentielles", /^Au point \(6 ; 4\)/)).toContain(`V = ${V} V`);
+    expect(val(e, /^Flux total/)).toContain("= 0,0 V·m");
+  });
+  it("eq-01 : quantités, K et τ du corrigé = ceux de l'instrument", () => {
+    const e = build("equilibre-chimique");
+    expect(num(/éthanoïque ([\d,]+) mol/, val(e, /^État d'équilibre/))).toBeCloseTo(num(/acide ([\d,]+) mol/, rowOf("eq-01-constante-esterification", /^1 mol/)), 3);
+    expect(val(e, /^Taux d'avancement/)).toContain("66,67 %");
+    expect(rowOf("eq-01-constante-esterification", /^Taux d'avancement/)).toContain("66,67 %");
+    expect(rowOf("eq-01-constante-esterification", /^Constante calculée/)).toContain("= 4,000");
+    e.setParam("n0", 2);
+    expect(num(/d'éthyle ([\d,]+) mol/, val(e, /^État d'équilibre/))).toBeCloseTo(num(/ester ([\d,]+) mol/, rowOf("eq-01-constante-esterification", /^2 mol/)), 3);
+  });
+  it("eq-02 : τ pour les excès du corrigé = celui de l'instrument ; départ à l'équilibre", () => {
+    const e = build("equilibre-chimique");
+    for (const x of [1, 2, 4]) {
+      e.setParam("exces", x);
+      const t = num(/= ([\d,]+) %$/, val(e, /^Taux d'avancement/));
+      expect(num(/τ = ([\d,]+) %/, rowOf("eq-02-deplacer-par-concentration", new RegExp(`^Excès d'acide de ${x} mol`)))).toBeCloseTo(t, 1);
+    }
+    e.setParam("exces", 0);
+    set(e, tpById("eq-02-deplacer-par-concentration")!.solution);
+    expect(val(e, /^Quotient de réaction initial/)).toContain("déjà à l'équilibre");
+    e.setParam("exces", 0);
+    expect(val(e, /^Avancement à l'équilibre/)).toContain("ξ = 0,0000 mol");
+  });
+  it("eq-03 : K° et τ à 0, 25 et 100 °C du corrigé = ceux de l'instrument", () => {
+    const e = build("equilibre-chimique");
+    e.setParam("reaction", 1);
+    for (const t of [0, 25, 100]) {
+      e.setParam("tC", t);
+      const row = rowOf("eq-03-temperature-van-t-hoff", new RegExp(`^${t} °C`));
+      expect(row).toContain(`K° = ${/^([\d,]+)/.exec(val(e, /^Constante d'équilibre/))![1]}`);
+      expect(num(/τ = ([\d,]+) %/, row)).toBeCloseTo(num(/= ([\d,]+) %$/, val(e, /^Taux d'avancement/)), 1);
+    }
+    expect(rowOf("eq-03-temperature-van-t-hoff", /^Enthalpie/)).toContain("57,2 kJ/mol (valeur");
+  });
+  it("eq-04 : τ et pression du corrigé = ceux de l'instrument (NH₃, 400 °C)", () => {
+    const e = build("equilibre-chimique");
+    set(e, { reaction: 2, tC: 400 });
+    for (const V of [20, 10, 2]) {
+      e.setParam("V", V);
+      const row = rowOf("eq-04-pression-ammoniac", new RegExp(`^400 °C, ${V} L`));
+      expect(num(/τ = ([\d,]+) %/, row)).toBeCloseTo(num(/= ([\d,]+) %$/, val(e, /^Taux d'avancement/)), 1);
+      expect(num(/pression totale ([\d,]+) bar/, row)).toBeCloseTo(num(/([\d,]+) bar/, val(e, /^Pression totale/)), 1);
+    }
+    e.setParam("reaction", 0);
+    e.setParam("V", 2);
+    const a = val(e, /^Taux d'avancement/);
+    e.setParam("V", 20);
+    expect(val(e, /^Taux d'avancement/)).toBe(a);
+  });
+});

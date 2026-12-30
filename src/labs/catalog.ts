@@ -1,3 +1,5 @@
+import { circuitKirchhoff, champElectrique } from "./equipment/bench-circuits";
+import { equilibreChimique } from "./equipment/bench-equilibre";
 import { acidBaseTitration } from "./equipment/acid-base-titration";
 import { beamBending } from "./equipment/beam-bending";
 import { hohmannTransfer } from "./equipment/hohmann-transfer";
@@ -68,6 +70,7 @@ export const CATALOG: readonly Spec[] = [
   stratigraphie, photogrammetrie, tessonPoterie,
   rentreeAtmospherique, couvertureSatellite, constellationWalker,
   bras6Axes, bras6Inverse, lidar2D,
+  circuitKirchhoff, champElectrique, equilibreChimique,
   sortingBench, cacheBench, tcpBench, firewallBench, hashBench, classicCipher, trussBench, bucklingBench, diffDrive,
 ];
 

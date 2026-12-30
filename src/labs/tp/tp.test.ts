@@ -517,3 +517,80 @@ describe("biologie : le corrigé est celui de l'instrument", () => {
     expect(e.readout().some((r) => /^Lame étalon/.test(r.label))).toBe(true);
   });
 });
+
+describe("vague 9 : le corrigé est celui de l'instrument", () => {
+  const val = (e: ReturnType<typeof build>, re: RegExp) => {
+    const m = e.readout().find((r) => re.test(r.label));
+    expect(m, String(re)).toBeDefined();
+    return m!.value;
+  };
+  const num = (s: string) => parseFloat(s.replace("−", "-").replace(",", "."));
+  const rowOf = (id: string, re: RegExp) => tpById(id)!.corrige().find((a) => re.test(a.label))!.value;
+  it("file-01 : à λ = 80 sur 500 s, L mesuré est celui du corrigé", () => {
+    const e = build("file-attente");
+    e.setParam("lam", 80);
+    e.setParam("T", 500);
+    const L = num(val(e, /^Nombre moyen/));
+    expect(Math.abs(L - num(rowOf("file-01-charge-et-delai", /^λ = 80/).split("L = ")[1]))).toBeLessThan(0.006);
+  });
+  it("file-02 : paquets servis et perdus du corrigé = ceux de l'instrument (tampon de 10, λ = 120)", () => {
+    const e = build("file-attente");
+    e.setParam("lam", 120);
+    e.setParam("K", 1);
+    e.setParam("T", 500);
+    const [, , perdus, servis] = /(\d+) arrivés, (\d+) perdus, (\d+) servis/.exec(val(e, /^Paquets$/))!.map(Number);
+    expect(rowOf("file-02-loi-de-little", /^Tampon de 10/)).toContain(`${servis} paquets servis et ${perdus} perdus`);
+  });
+  it("file-04 : la mesure à 20 s, graine 3, est la troisième valeur du corrigé", () => {
+    const e = build("file-attente");
+    e.setParam("lam", 80);
+    e.setParam("T", 20);
+    e.setParam("graine", 3);
+    const L = num(val(e, /^Nombre moyen/).split(" ")[0]);
+    const liste = rowOf("file-04-fluctuations-de-mesure", /^Durée 20 s$/).replace("L = ", "").split(" ; ").map(num);
+    expect(Math.abs(L - liste[2])).toBeLessThan(0.006);
+  });
+  it("code-01 : à 6 dB sur 1 000 000 de bits, le nombre d'erreurs est celui du corrigé", () => {
+    const e = build("codage-canal");
+    e.setParam("vol", 3);
+    e.setParam("eb", 6);
+    const n = /^(\d+) erreurs/.exec(val(e, /^Erreurs sur les bits d'information/))![1];
+    expect(rowOf("code-01-ber-sans-codage", /^Eb\/N0 = 6 dB/)).toContain(`${n} erreurs sur 1 000 000`);
+  });
+  it("code-04 : mot reçu et syndrome de l'instrument (erreur en position 5)", () => {
+    const e = build("codage-canal");
+    e.setParam("err", 5);
+    const recu = /^(\d{7})/.exec(val(e, /^Mot reçu/))![1];
+    expect(rowOf("code-04-syndrome-de-hamming", /^Une erreur en position 5/)).toContain(`mot reçu ${recu}, syndrome 5`);
+    expect(val(e, /^Syndrome/)).toContain("position 5");
+    expect(val(e, /^Quartet décodé/)).toContain("juste");
+  });
+  it("code-04 : deux erreurs donnent un quartet faux", () => {
+    const e = build("codage-canal");
+    e.setParam("err", 8);
+    expect(val(e, /^Quartet décodé/)).toContain("FAUX");
+  });
+  it("tur-01 : l'entrée n°4 s'arrête après 16 pas sur 10000000", () => {
+    const e = build("machine-turing");
+    e.setParam("entree", 3);
+    e.setParam("pas", 250);
+    expect(val(e, /^Statut/)).toContain("après 16 pas");
+    expect(val(e, /^Ruban$/)).toBe("10000000");
+    expect(rowOf("tur-01-incrementer-binaire", /^Entrée n°4/)).toContain("arrêt après 16 pas ; ruban final 10000000");
+  });
+  it("tur-04 : le castor à 4 états écrit 13 uns en 107 pas", () => {
+    const e = build("machine-turing");
+    e.setParam("prog", 4);
+    e.setParam("pas", 250);
+    expect(val(e, /^Nombre de 1/)).toBe("13");
+    expect(val(e, /^Statut/)).toContain("après 107 pas");
+    expect(rowOf("tur-04-castors-affaires", /^Castor à 4 états/)).toContain("107 pas avec 13");
+  });
+  it("tur-02 : abab est rejetée par la machine, après 6 pas", () => {
+    const e = build("machine-turing");
+    e.setParam("prog", 1);
+    e.setParam("entree", 1);
+    e.setParam("pas", 250);
+    expect(val(e, /^Statut/)).toContain("état REJ après 6 pas");
+  });
+});

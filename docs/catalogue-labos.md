@@ -67,8 +67,9 @@ Légende : ✅ fourni · ⬜ prévu.
 - ✅ Commutateur Ethernet 24 ports : apprentissage MAC, inondation, diffusion, VLAN (exact, sans STP ni trunk)
 - ✅ Algorithmes de tri : bulles, insertion, sélection, rapide, fusion (comptes exacts, animation)
 - ✅ Mémoire cache à ensembles, LRU, cinq motifs d'accès (exact pour un cache à une seule couche)
+- ✅ Machine de Turing : incrément binaire, palindromes, addition unaire, castors affairés à 3 et 4 états (exact, sans hasard ; les résultats des castors sont recalculés par les tests : 6 uns en 14 pas, 13 uns en 107 pas)
 - ⬜ Baie de brassage et onduleur (autonomie) · ⬜ Serveur : charge, température, ventilateurs · ⬜ Stockage SAN/NAS et sauvegardes
-- ⬜ Automates et machine de Turing · ⬜ Pipeline d'un processeur
+- ⬜ Automates finis · ⬜ Pipeline d'un processeur
 
 ### Télécommunications
 - ✅ Liaison radio point à point (espace libre + parabole, simplifié)
@@ -77,7 +78,8 @@ Légende : ✅ fourni · ⬜ prévu.
 - ✅ Liaison en fibre optique et OTDR : budget de puissance de modules 10 Gbit/s, soudures, connecteurs, trace, cassure (la dispersion n'est pas modélisée : signalée seulement par la portée normalisée)
 - ✅ Antenne réseau à pointage électronique : facteur de réseau, dépointage, pondération, lobes de réseau (exact pour un réseau linéaire d'éléments isotropes)
 - ✅ Modulation numérique et bruit (BPSK à 64-QAM, canal gaussien, théorie + simulation)
-- ⬜ Antenne parabolique et cornet : diagramme 3D · ⬜ Station de base 4G/5G et couverture · ⬜ Réflectomètre de câble coaxial et analyseur de spectre · ⬜ Multiplexage, OFDM, WDM · ⬜ Codage correcteur d'erreurs
+- ✅ Codage de canal : répétition ×3 et ×5, Hamming (7,4), BPSK sur canal gaussien à décision dure (taux d'erreur exact par somme binomiale et énumération, mesure par Monte-Carlo ; syndrome de Hamming à la main) ; pas de décision souple ni de codes convolutifs
+- ⬜ Antenne parabolique et cornet : diagramme 3D · ⬜ Station de base 4G/5G et couverture · ⬜ Réflectomètre de câble coaxial et analyseur de spectre · ⬜ Multiplexage, OFDM, WDM
 
 ### Réseaux
 - ✅ Réseau routé avec pannes (Dijkstra)
@@ -85,7 +87,8 @@ Légende : ✅ fourni · ⬜ prévu.
 - ✅ Routeur Linux à vraies commandes (v86 : ip, route, ifconfig, sysctl, arp, ping s'exécutent dans le vrai noyau ; ce noyau n'a pas de filtrage de paquets netfilter, donc pas d'iptables)
 - ✅ Pare-feu à règles : ordre des règles, politique par défaut, suivi de connexion (modèle TypeScript testé, pas du netfilter)
 - ✅ Contrôle de congestion TCP Reno (simplifié : un seul flux, pertes par débordement du tampon)
-- ⬜ File d'attente M/M/1 · ⬜ OSPF et BGP
+- ✅ File d'attente d'un routeur : M/M/1 et M/M/1/K, vraie simulation à événements discrets (exacte en régime permanent ; démarrage à vide, une seule file, arrivées de Poisson et services exponentiels)
+- ⬜ OSPF et BGP
 
 ### Cybersécurité
 - ✅ Coffre à code, force brute (entropie)
@@ -129,4 +132,5 @@ Un équipement peut être **fonctionnel** (le calcul est juste, la forme est sch
 | E6 | + 3 instruments d'électricité et de magnétisme (75 au total) : pont de Wheatstone, bobines de Helmholtz avec teslamètre et boussole, transformateur ; 12 TP de plus (89 au total) | livré, à faire relire |
 | E7 | + 3 instruments de chimie avancée (78 au total) : dosage potentiométrique redox, polarimètre avec inversion du saccharose, chromatographie sur couche mince ; 12 TP de plus (101 au total) | livré, à faire relire |
 | E8 | + 3 instruments de biologie (81 au total) : microscope avec réticule, électrophorèse sur gel, croissance bactérienne ; 12 TP de plus (113 au total) | livré, à faire relire |
+| E9 | + 3 instruments (84 au total) : file d'attente d'un routeur (réseaux), codage de canal (télécoms), machine de Turing (informatique) ; 12 TP de plus (125 au total) | livré, à faire relire |
 | suivants | un lot = environ dix équipements ⬜ de cette liste, par ordre de priorité de l'université | à planifier avec les enseignants |

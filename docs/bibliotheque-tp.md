@@ -122,6 +122,16 @@ Les modèles sont dans `src/labs/sim/paroi.ts`, `beton.ts` et `soleil.ts` (41 te
 
 Les modèles sont dans `src/labs/sim/strati.ts`, `photogram.ts` et `poterie.ts` (52 tests). Les corrigés sont confrontés aux instruments dans `tp.test.ts`.
 
+## Vague 12 : spatial (12 TP, 3 nouveaux instruments)
+
+| Instrument | Ce qui est vraiment modélisé | TP |
+|---|---|---|
+| Rentrée atmosphérique | trajectoire balistique (RK4), pesanteur en 1/r², atmosphère exponentielle (H = 7,2 km), β = m/(Cd·A), décélération, flux de Sutton-Graves, charge thermique, ricochet ; comparaison avec Allen-Eggers | angle d'entrée · coefficient balistique · retour lunaire · rayon du nez |
+| Couverture d'un satellite | orbites képlériennes (5 types), Terre sphérique tournante, trace au sol, empreinte λ, élévation vue d'une ville, passages, temps d'attente | empreinte · basse orbite · géostationnaire et latitude · Molniya |
+| Constellation de Walker | P plans × S satellites, déphasage F, couverture ≥ 1, 2, 4 pondérée par l'aire, par latitude, efficacité face à la borne sans recouvrement | nombre de satellites · altitude · inclinaison · positionnement |
+
+Les modèles sont dans `src/labs/sim/rentree.ts`, `couverture.ts` et `constellation.ts` (33 tests). Les corrigés sont confrontés aux instruments dans `tp.test.ts`.
+
 ## Limites assumées (non validées)
 - Les valeurs sont celles du **modèle**, pas de mesures de TP réels : un enseignant de physique doit relire les énoncés et les ordres de grandeur.
 - Le corrigé est dans le code de la page : un étudiant averti pourrait le retrouver. Ce n'est pas un coffre-fort.
@@ -136,4 +146,5 @@ Les modèles sont dans `src/labs/sim/strati.ts`, `photogram.ts` et `poterie.ts` 
 - Vague 9 : arrivées de Poisson et services exponentiels, un seul serveur, discipline FIFO ; canal gaussien à décision dure sans fading ni synchronisation ; code de Hamming à mot nul émis (code linéaire, canal symétrique) ; la valeur du castor à 5 états (4 098 uns, 47 176 870 pas) est reprise de la littérature, pas recalculée ici ; énoncés à faire relire par des enseignants de réseaux, de télécommunications et d'informatique théorique.
 - Vague 10 : λ, résistances superficielles, fck, fyd, enrobage et constantes ASHRAE sont des ordres de grandeur de tables usuelles (non issus d'un document réglementaire à jour) ; paroi en régime permanent 1D sans pont thermique ni inertie ni diffusion de vapeur (pas de méthode de Glaser : la condensation interne n'est qu'un indicateur) ; béton armé en flexion simple ELU seulement (ni effort tranchant, ni flèche, ni ancrage, ni armatures comprimées) ; soleil en heure solaire vraie, ciel clair, sans réflexion du sol. **À faire relire par des enseignants de génie civil et de thermique du bâtiment.**
 - Vague 11 : les trois sites de stratigraphie, leurs objets et leurs datations sont des cas d'école inventés (pas de fouille réelle) ; le terminus post quem est la seule borne rigoureuse, la borne haute d'un comblement n'est pas calculée ; la photogrammétrie suppose un terrain plat, un vol parfaitement vertical, un capteur de drone courant, 5 m/s et 2 s d'intervalle minimal, sans flou de bougé ni points d'appui ; les formes de vases sont quatre profils types, pas des relevés. **À faire relire par des enseignants d'archéologie et de topographie.**
+- Vague 12 : la rentrée est balistique (sans portance, sans rotation de la Terre), l'atmosphère est exponentielle à une seule hauteur d'échelle (7,2 km) et le chauffage est convectif au point d'arrêt seulement (le rayonnement du plasma, dominant à 11 km/s, est ignoré : les chiffres de retour lunaire sont donc des ordres de grandeur) ; les orbites sont des deux-corps sans aplatissement de la Terre (pas de précession : la « polaire » n'est pas héliosynchrone, l'inclinaison critique de Molniya n'est pas illustrée) ; la couverture des constellations est calculée sur une grille grossière (5° × 10°) moyennée sur quatre instants, sans précession ni excentricité. **À faire relire par des enseignants de mécanique spatiale.**
 - Restent à faire : les autres laboratoires.

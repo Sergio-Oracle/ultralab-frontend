@@ -788,3 +788,100 @@ describe("vague 11 : le corrigé est celui de l'instrument", () => {
     expect(rowOf("pot-04-capacite-du-vase", /^Cruche reconstituée/)).toContain(`vraie : ${vraie} L`);
   });
 });
+
+describe("vague 12 : le corrigé est celui de l'instrument", () => {
+  const val = (e: ReturnType<typeof build>, re: RegExp) => {
+    const m = e.readout().find((r) => re.test(r.label));
+    expect(m, String(re)).toBeDefined();
+    return m!.value;
+  };
+  const num = (s: string) => parseFloat(s.replace("−", "-").replace(",", "."));
+  const rowOf = (id: string, re: RegExp) => tpById(id)!.corrige().find((a) => re.test(a.label))!.value;
+  it("rentrée : par défaut la décélération est sous 10 g (pas d'alerte au démarrage)", () => {
+    const e = build("rentree-atmospherique");
+    expect(e.readout().some((r) => r.warn)).toBe(false);
+  });
+  it("rent-01 : g maximal à 20° du corrigé = celui de l'instrument", () => {
+    const e = build("rentree-atmospherique");
+    e.setParam("gamma", 20);
+    const g = num(val(e, /^Décélération maximale/));
+    expect(rowOf("rent-01-angle-d-entree", /^γ = 20°/)).toContain(`${String(Math.round(g * 10) / 10).replace(".", ",")} g à`);
+  });
+  it("rent-02 : la décélération maximale ne dépend pas de β, l'altitude du maximum baisse", () => {
+    const e = build("rentree-atmospherique");
+    e.setParam("gamma", 20);
+    e.setParam("beta", 100);
+    const g1 = num(val(e, /^Décélération maximale/)), h1 = num(/à ([\d,]+) km/.exec(val(e, /^Décélération maximale/))![1]);
+    e.setParam("beta", 3000);
+    const g2 = num(val(e, /^Décélération maximale/)), h2 = num(/à ([\d,]+) km/.exec(val(e, /^Décélération maximale/))![1]);
+    expect(Math.abs(g1 / g2 - 1)).toBeLessThan(0.02);
+    expect(h2).toBeLessThan(h1 - 15);
+  });
+  it("rent-03 : à l'angle limite la capsule reste dans l'atmosphère, un degré plus rasant elle ricoche", () => {
+    const e = build("rentree-atmospherique");
+    const sol = tpById("rent-03-retour-lunaire")!.solution;
+    e.setParam("v", sol.v); e.setParam("beta", 400); e.setParam("gamma", sol.gamma);
+    expect(val(e, /^Fin de la rentrée/)).toContain("arrivée");
+    e.setParam("gamma", sol.gamma - 1);
+    expect(val(e, /^Fin de la rentrée/)).toContain("ricochet");
+  });
+  it("rent-04 : flux × √Rn constant dans l'instrument", () => {
+    const e = build("rentree-atmospherique");
+    e.setParam("gamma", 10);
+    const q = (rn: number) => { e.setParam("rn", rn); return num(val(e, /^Flux de chaleur maximal/).split(" ")[0]) * Math.sqrt(rn); };
+    expect(Math.abs(q(0.3) / q(2) - 1)).toBeLessThan(0.01);
+  });
+  it("couv-01 : empreinte du géostationnaire à 0° dans l'instrument = corrigé", () => {
+    const e = build("couverture-satellite");
+    e.setParam("orb", 3); e.setParam("eps", 0);
+    expect(val(e, /^Empreinte/)).toContain("81,3°");
+    expect(rowOf("couv-01-empreinte", /^h = 35786 km, ε = 0°/)).toContain("81,3°");
+  });
+  it("couv-02 : nombre de passages sur 24 h du corrigé = celui de l'instrument (ε = 5°)", () => {
+    const e = build("couverture-satellite");
+    e.setParam("eps", 5);
+    const n = /^(\d+) en/.exec(val(e, /^Passages au-dessus/))![1];
+    expect(rowOf("couv-02-basse-orbite", /^Basse orbite de 550 km.*ε = 5°/)).toContain(`${n} passages`);
+  });
+  it("couv-03 : le géostationnaire est visible de Tromsø à 10°, plus à 15° ; jamais de Quito", () => {
+    const e = build("couverture-satellite");
+    e.setParam("orb", 3); e.setParam("ville", 3);
+    expect(e.readout().some((r) => r.label === "Jamais visible")).toBe(false);
+    e.setParam("eps", 15);
+    expect(e.readout().some((r) => r.label === "Jamais visible")).toBe(true);
+    e.setParam("eps", 10); e.setParam("ville", 2);
+    expect(e.readout().some((r) => r.label === "Jamais visible")).toBe(true);
+  });
+  it("couv-04 : fraction de temps visible de Tromsø par Molniya du corrigé = celle de l'instrument", () => {
+    const e = build("couverture-satellite");
+    e.setParam("orb", 4); e.setParam("ville", 3);
+    const v = Math.round(num(/visible ([\d,]+) %/.exec(val(e, /^Passages au-dessus/))![1]));
+    expect(rowOf("couv-04-molniya", /^Tromsø/)).toContain(`visible ${v} % du temps`);
+  });
+  it("const-01 : à la taille du corrigé la couverture passe 90 %, une taille plus bas non", () => {
+    const e = build("constellation-walker");
+    const n = tpById("const-01-combien-de-satellites")!.solution.P;
+    e.setParam("P", n); e.setParam("S", n);
+    expect(num(val(e, /^Couverture par au moins 1/))).toBeGreaterThanOrEqual(90);
+    e.setParam("P", n - 1); e.setParam("S", n - 1);
+    expect(num(val(e, /^Couverture par au moins 1/))).toBeLessThan(90);
+  });
+  it("const-02 : couverture à 600 km du corrigé = celle de l'instrument", () => {
+    const e = build("constellation-walker");
+    e.setParam("h", 600);
+    const c = num(val(e, /^Couverture par au moins 1/));
+    expect(rowOf("const-02-altitude", /^600 km/)).toContain(`couverture ${String(Math.round(c * 10) / 10).replace(".", ",")} %`);
+  });
+  it("const-03 : à 55° le pôle n'est pas couvert, à 90° il l'est", () => {
+    const a = build("constellation-walker");
+    expect(rowOf("const-03-inclinaison", /^55°/)).toContain("87,5° : 0 %");
+    a.setParam("inc", 90);
+    expect(rowOf("const-03-inclinaison", /^90°/)).toContain("87,5° : 100 %");
+  });
+  it("const-04 : couverture par au moins 4 pour 12×12 à 5° du corrigé = celle de l'instrument", () => {
+    const e = build("constellation-walker");
+    e.setParam("P", 12); e.setParam("S", 12); e.setParam("eps", 5);
+    const c4 = num(val(e, /^Couverture par au moins 4/));
+    expect(rowOf("const-04-positionnement", /^12×12, ε = 5°/)).toContain(`au moins 4 : ${String(Math.round(c4 * 10) / 10).replace(".", ",")} %`);
+  });
+});

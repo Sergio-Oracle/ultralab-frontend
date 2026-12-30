@@ -37,7 +37,9 @@ Légende : ✅ fourni · ⬜ prévu.
 - ✅ Moteur-fusée, tuyère de Laval (isentropique 1D, γ constant : simplifié)
 - ✅ Transfert de Hohmann et équation de Tsiolkovsky (deux impulsions instantanées : simplifié)
 - ✅ Fusée à étages : montée verticale avec pesanteur variable, traînée, Max Q (simplifié : pas de rotation de la fusée ni de vent)
-- ⬜ Rentrée atmosphérique · ⬜ Couverture d'un satellite (LEO, GEO, Molniya) · ⬜ Constellation
+- ✅ Rentrée atmosphérique balistique (Runge-Kutta, atmosphère exponentielle, décélération, flux de Sutton-Graves, charge thermique, ricochet ; sans portance, sans rayonnement du plasma : simplifié)
+- ✅ Couverture d'un satellite (cinq orbites types képlériennes, trace au sol, empreinte, passages sur une ville ; sans aplatissement de la Terre : simplifié)
+- ✅ Constellation de Walker (couverture ≥ 1, 2, 4 satellites, par latitude, efficacité ; grille 5° × 10°, sans précession : simplifié)
 
 ### Chimie
 - ✅ Molécules : eau, CO₂, méthane, ammoniac (géométrie expérimentale)
@@ -136,6 +138,7 @@ Un équipement peut être **fonctionnel** (le calcul est juste, la forme est sch
 | E6 | + 3 instruments d'électricité et de magnétisme (75 au total) : pont de Wheatstone, bobines de Helmholtz avec teslamètre et boussole, transformateur ; 12 TP de plus (89 au total) | livré, à faire relire |
 | E7 | + 3 instruments de chimie avancée (78 au total) : dosage potentiométrique redox, polarimètre avec inversion du saccharose, chromatographie sur couche mince ; 12 TP de plus (101 au total) | livré, à faire relire |
 | E8 | + 3 instruments de biologie (81 au total) : microscope avec réticule, électrophorèse sur gel, croissance bactérienne ; 12 TP de plus (113 au total) | livré, à faire relire |
+| E12 | + 3 instruments (93 au total) : rentrée atmosphérique, couverture d'un satellite, constellation de Walker (spatial) ; 12 TP de plus (161 au total) | livré, à faire relire |
 | E11 | + 3 instruments (90 au total) : stratigraphie, photogrammétrie d'un site, tesson de poterie (archéologie) ; 12 TP de plus (149 au total) | livré, à faire relire |
 | E10 | + 3 instruments (87 au total) : paroi thermique, poutre en béton armé, ensoleillement (bâtiment) ; 12 TP de plus (137 au total) | livré, à faire relire |
 | E9 | + 3 instruments (84 au total) : file d'attente d'un routeur (réseaux), codage de canal (télécoms), machine de Turing (informatique) ; 12 TP de plus (125 au total) | livré, à faire relire |

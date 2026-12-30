@@ -41,6 +41,7 @@ import { ccm, dosageRedox, polarimetre } from "./equipment/bench-chimie";
 import { croissance, electrophorese, microscope } from "./equipment/bench-bio";
 import { codageCanal, fileAttente, machineTuring } from "./equipment/bench-info";
 import { ensoleillement, paroiThermique, poutreBeton } from "./equipment/bench-bat";
+import { photogrammetrie, stratigraphie, tessonPoterie } from "./equipment/bench-arch";
 import { gripperArm } from "./equipment/gripper-arm";
 import { createEquipment, type Equipment, type LabId, type Spec } from "./kit";
 
@@ -62,6 +63,7 @@ export const CATALOG: readonly Spec[] = [
   microscope, electrophorese, croissance,
   fileAttente, codageCanal, machineTuring,
   paroiThermique, poutreBeton, ensoleillement,
+  stratigraphie, photogrammetrie, tessonPoterie,
   sortingBench, cacheBench, tcpBench, firewallBench, hashBench, classicCipher, trussBench, bucklingBench, diffDrive,
 ];
 

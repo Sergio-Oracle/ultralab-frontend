@@ -112,6 +112,16 @@ Les modèles sont dans `src/labs/sim/queue.ts` (13 tests), `codage.ts` (18 tests
 
 Les modèles sont dans `src/labs/sim/paroi.ts`, `beton.ts` et `soleil.ts` (41 tests). Les corrigés sont confrontés aux instruments dans `tp.test.ts`.
 
+## Vague 11 : archéologie (12 TP, 3 nouveaux instruments)
+
+| Instrument | Ce qui est vraiment modélisé | TP |
+|---|---|---|
+| Coupe stratigraphique | lecture d'une coupe, superposition, recoupement, scellement, matrice de Harris, rangs, terminus post quem, détection d'un objet intrusif et d'un objet résiduel | superposition · fosse · matrice de Harris · objets intrusifs |
+| Photogrammétrie par drone | GSD = H·p/f, emprise, base, espacement des lignes, nombre de photos, durée de vol, intervalle minimal, σZ = (H/B)·GSD·σ, 100 points de contrôle simulés | pixel au sol · recouvrement et précision · plan de vol · points de contrôle |
+| Tesson de bord | corde et flèche d'un arc, D = c²/(4s) + s, incertitude propagée (GUM), moyenne de n mesures, hauteur et capacité par troncs de cône | diamètre · part conservée · moyenne des mesures · capacité |
+
+Les modèles sont dans `src/labs/sim/strati.ts`, `photogram.ts` et `poterie.ts` (52 tests). Les corrigés sont confrontés aux instruments dans `tp.test.ts`.
+
 ## Limites assumées (non validées)
 - Les valeurs sont celles du **modèle**, pas de mesures de TP réels : un enseignant de physique doit relire les énoncés et les ordres de grandeur.
 - Le corrigé est dans le code de la page : un étudiant averti pourrait le retrouver. Ce n'est pas un coffre-fort.
@@ -125,4 +135,5 @@ Les modèles sont dans `src/labs/sim/paroi.ts`, `beton.ts` et `soleil.ts` (41 te
 - Vague 8 : constantes de migration, taux de croissance, températures cardinales, rendements (DO par cellule), Rf et tailles de cellules sont des ordres de grandeur ; le modèle de Baranyi donne un μ mesuré inférieur d'environ 10 % à μ_max, ce que les corrigés expliquent ; l'électrophorèse ne modélise ni l'intensité des bandes ni le « sourire » en détail ; le microscope ne simule pas l'aberration et dessine un flou simplifié. **À faire relire par un enseignant de biologie.**
 - Vague 9 : arrivées de Poisson et services exponentiels, un seul serveur, discipline FIFO ; canal gaussien à décision dure sans fading ni synchronisation ; code de Hamming à mot nul émis (code linéaire, canal symétrique) ; la valeur du castor à 5 états (4 098 uns, 47 176 870 pas) est reprise de la littérature, pas recalculée ici ; énoncés à faire relire par des enseignants de réseaux, de télécommunications et d'informatique théorique.
 - Vague 10 : λ, résistances superficielles, fck, fyd, enrobage et constantes ASHRAE sont des ordres de grandeur de tables usuelles (non issus d'un document réglementaire à jour) ; paroi en régime permanent 1D sans pont thermique ni inertie ni diffusion de vapeur (pas de méthode de Glaser : la condensation interne n'est qu'un indicateur) ; béton armé en flexion simple ELU seulement (ni effort tranchant, ni flèche, ni ancrage, ni armatures comprimées) ; soleil en heure solaire vraie, ciel clair, sans réflexion du sol. **À faire relire par des enseignants de génie civil et de thermique du bâtiment.**
+- Vague 11 : les trois sites de stratigraphie, leurs objets et leurs datations sont des cas d'école inventés (pas de fouille réelle) ; le terminus post quem est la seule borne rigoureuse, la borne haute d'un comblement n'est pas calculée ; la photogrammétrie suppose un terrain plat, un vol parfaitement vertical, un capteur de drone courant, 5 m/s et 2 s d'intervalle minimal, sans flou de bougé ni points d'appui ; les formes de vases sont quatre profils types, pas des relevés. **À faire relire par des enseignants d'archéologie et de topographie.**
 - Restent à faire : les autres laboratoires.

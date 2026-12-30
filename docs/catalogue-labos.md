@@ -58,7 +58,9 @@ Légende : ✅ fourni · ⬜ prévu.
 ### Archéologie
 - ✅ Amphore, mesure de capacité (volume de révolution)
 - ✅ Datation au carbone 14 : décroissance, incertitude de comptage, pollution (exact pour la décroissance ; pas de courbe d'étalonnage dendrochronologique)
-- ⬜ Stratigraphie et coupe · ⬜ Mesure et photogrammétrie d'un site · ⬜ Typologie de poteries
+- ✅ Stratigraphie et coupe (superposition, recoupement, matrice de Harris, terminus post quem, objets intrusifs et résiduels ; trois sites d'école écrits à la main, pas de fouille réelle)
+- ✅ Photogrammétrie d'un site par drone (GSD, emprise, base, nombre de photos, durée, précision en altitude σZ = (H/B)·GSD·σ ; terrain plat, vol vertical parfait : simplifié)
+- ✅ Tesson de bord et reconstitution d'un vase (D = c²/(4s) + s, incertitude propagée, capacité en D³ ; quatre profils types simplifiés, pas de relevés de céramiques réelles)
 
 ### Informatique
 - ✅ Unité arithmétique et logique 8 bits (exact)
@@ -134,6 +136,7 @@ Un équipement peut être **fonctionnel** (le calcul est juste, la forme est sch
 | E6 | + 3 instruments d'électricité et de magnétisme (75 au total) : pont de Wheatstone, bobines de Helmholtz avec teslamètre et boussole, transformateur ; 12 TP de plus (89 au total) | livré, à faire relire |
 | E7 | + 3 instruments de chimie avancée (78 au total) : dosage potentiométrique redox, polarimètre avec inversion du saccharose, chromatographie sur couche mince ; 12 TP de plus (101 au total) | livré, à faire relire |
 | E8 | + 3 instruments de biologie (81 au total) : microscope avec réticule, électrophorèse sur gel, croissance bactérienne ; 12 TP de plus (113 au total) | livré, à faire relire |
+| E11 | + 3 instruments (90 au total) : stratigraphie, photogrammétrie d'un site, tesson de poterie (archéologie) ; 12 TP de plus (149 au total) | livré, à faire relire |
 | E10 | + 3 instruments (87 au total) : paroi thermique, poutre en béton armé, ensoleillement (bâtiment) ; 12 TP de plus (137 au total) | livré, à faire relire |
 | E9 | + 3 instruments (84 au total) : file d'attente d'un routeur (réseaux), codage de canal (télécoms), machine de Turing (informatique) ; 12 TP de plus (125 au total) | livré, à faire relire |
 | suivants | un lot = environ dix équipements ⬜ de cette liste, par ordre de priorité de l'université | à planifier avec les enseignants |

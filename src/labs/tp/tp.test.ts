@@ -688,3 +688,103 @@ describe("vague 10 : le corrigé est celui de l'instrument", () => {
     expect(val(e, /^Fenêtre ombrée/)).not.toMatch(/^100 %/);
   });
 });
+
+describe("vague 11 : le corrigé est celui de l'instrument", () => {
+  const val = (e: ReturnType<typeof build>, re: RegExp) => {
+    const m = e.readout().find((r) => re.test(r.label));
+    expect(m, String(re)).toBeDefined();
+    return m!.value;
+  };
+  const num = (s: string) => parseFloat(s.replace("−", "-").replace(",", "."));
+  const rowOf = (id: string, re: RegExp) => tpById(id)!.corrige().find((a) => re.test(a.label))!.value;
+  it("strat-01 : terminus post quem de l'US 2 de la villa = celui de l'instrument", () => {
+    const e = build("stratigraphie");
+    e.setParam("z", 30);
+    expect(val(e, /^Terminus post quem/)).toContain("330 ap. J.-C.");
+    expect(rowOf("strat-01-superposition", /^US 2/)).toContain("terminus post quem 330 ap. J.-C.");
+  });
+  it("strat-02 : la fosse du tertre est lue dans la coupe aux positions du corrigé", () => {
+    const e = build("stratigraphie");
+    e.setParam("site", 1); e.setParam("x", 140); e.setParam("z", 60);
+    expect(val(e, /^Unité lue/)).toContain("F1");
+    expect(val(e, /^Terminus post quem/)).toContain("1226");
+    e.setParam("x", 50);
+    expect(val(e, /^Unité lue/)).toContain("US 3");
+    expect(rowOf("strat-02-fosse", /^Couches recoupées/)).toContain("US 2, US 3, US 4");
+  });
+  it("strat-04 : l'instrument signale le verre moderne de l'US 4 et le résiduel de l'US 3", () => {
+    const e = build("stratigraphie");
+    e.setParam("site", 2); e.setParam("z", 110);
+    expect(val(e, /^Contradiction/)).toContain("verre moderne");
+    e.setParam("z", 80);
+    expect(val(e, /^Objets plus anciens/)).toContain("tesson néolithique");
+    expect(rowOf("strat-04-objets-intrusifs", /^Objet intrusif/)).toContain("verre moderne");
+  });
+  it("strat-03 : rang d'une unité de l'instrument = rang du corrigé", () => {
+    const e = build("stratigraphie");
+    e.setParam("site", 2); e.setParam("x", 160); e.setParam("z", 100);
+    expect(val(e, /^Unité lue/)).toContain("F2");
+    expect(val(e, /^Rang/)).toContain(rowOf("strat-03-matrice-de-harris", /^F2$/).split(" (")[0].replace("rang ", ""));
+  });
+  it("phot-01 : à la hauteur du corrigé le GSD est de 1 cm au plus et l'intervalle est trop court à 80 %", () => {
+    const e = build("photogrammetrie");
+    const { H } = tpById("phot-01-pixel-au-sol")!.solution;
+    e.setParam("H", H);
+    expect(num(val(e, /^Taille du pixel/))).toBeLessThanOrEqual(1);
+    expect(e.readout().some((r) => r.label === "Intervalle trop court")).toBe(true);
+    e.setParam("ovL", 70);
+    expect(e.readout().some((r) => r.label === "Intervalle trop court")).toBe(false);
+    e.setParam("H", H + 5);
+    expect(num(val(e, /^Taille du pixel/))).toBeGreaterThan(1);
+  });
+  it("phot-02 : à 60 m σZ du corrigé = celle de l'instrument à 80 % de recouvrement", () => {
+    const e = build("photogrammetrie");
+    const corrige = /σZ = ([\d,]+) cm/.exec(rowOf("phot-02-recouvrement-et-precision", /^Recouvrement 80/))![1];
+    expect(Math.abs(num(corrige) - num(val(e, /^Précision en altitude/)))).toBeLessThan(0.006);
+  });
+  it("phot-03 : à la hauteur du corrigé le GSD ≤ 2 cm, 5 m plus haut non ; aucune alerte", () => {
+    const e = build("photogrammetrie");
+    const sol = tpById("phot-03-plan-de-vol")!.solution;
+    for (const [k, v] of Object.entries(sol)) e.setParam(k, v);
+    expect(num(val(e, /^Taille du pixel/))).toBeLessThanOrEqual(2);
+    expect(e.readout().some((r) => r.warn)).toBe(false);
+    e.setParam("H", sol.H + 5);
+    expect(num(val(e, /^Taille du pixel/))).toBeGreaterThan(2);
+  });
+  it("phot-04 : erreur de la graine 3 du corrigé = celle de l'instrument", () => {
+    const e = build("photogrammetrie");
+    e.setParam("sigma", 1.5); e.setParam("graine", 3);
+    const mine = num(val(e, /^Erreur sur 100 points/));
+    const liste = rowOf("phot-04-erreur-et-points-de-controle", /^Erreurs observées/).split(" ; ").map(num);
+    expect(Math.abs(liste[2] - mine)).toBeLessThan(0.006);
+  });
+  it("pot-01 : diamètre estimé du corrigé = celui de l'instrument", () => {
+    const e = build("tesson-poterie");
+    e.setParam("frac", 30); e.setParam("sigma", 0.5);
+    const D = num(val(e, /^Diamètre estimé/).split(" ")[0]);
+    expect(rowOf("pot-01-diametre-du-bord", /^Calcul à la main/)).toContain(`= ${String(D).replace(".", ",")} cm`);
+  });
+  it("pot-02 : l'incertitude à 5 % du bord est énorme (plus de 50 % du diamètre) et sous 5 % à 30 %", () => {
+    const e = build("tesson-poterie");
+    e.setParam("frac", 5);
+    const u = num(/± ([\d,]+)/.exec(val(e, /^Diamètre estimé/))![1]);
+    expect(u / 20).toBeGreaterThan(0.5);
+    e.setParam("frac", 30);
+    expect(num(/± ([\d,]+)/.exec(val(e, /^Diamètre estimé/))![1]) / 20).toBeLessThan(0.05);
+  });
+  it("pot-03 : 16 mesures divisent l'incertitude par 4", () => {
+    const e = build("tesson-poterie");
+    const u1 = num(/± ([\d,]+)/.exec(val(e, /^Diamètre estimé/))![1]);
+    e.setParam("n", 16);
+    const u16 = num(/± ([\d,]+)/.exec(val(e, /^Diamètre estimé/))![1]);
+    expect(u1 / u16).toBeGreaterThan(3.8);
+    expect(u1 / u16).toBeLessThan(4.2);
+  });
+  it("pot-04 : capacité vraie de la cruche du corrigé = celle de l'instrument", () => {
+    const e = build("tesson-poterie");
+    const sol = tpById("pot-04-capacite-du-vase")!.solution;
+    for (const [k, v] of Object.entries(sol)) e.setParam(k, v);
+    const vraie = /vraie : ([\d,]+) L/.exec(val(e, /^Capacité estimée/))![1];
+    expect(rowOf("pot-04-capacite-du-vase", /^Cruche reconstituée/)).toContain(`vraie : ${vraie} L`);
+  });
+});
